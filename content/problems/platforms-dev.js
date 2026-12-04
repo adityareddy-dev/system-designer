@@ -581,7 +581,7 @@ const problems = [
   events: [ { id: 'viral-spike', at: '11:00', params: { factor: 4 } }, { id: 'slow-dependency', at: '14:00', params: { target: 'el:model-server' } }, { id: 'cost-blowout', at: '16:00' }, { id: 'compliance-audit', at: '20:00', params: { checks: ['consent', 'encryption'] } } ],
   eventPool: ['cache-stampede', 'bad-deploy'],
   numbers: [
-    { label: 'Ad requests per second at peak', value: 42500, unit: 'req/s', how: '50,000 × 0.85', ask: true },
+    { label: 'Ad requests per second at peak', value: 42975, unit: 'req/s', how: '50,000 × 0.8595 = 42,975', ask: true },
     { label: 'Impression and click events per second', value: 7000, unit: 'events/s', how: '50,000 × 0.14', ask: true },
     { label: 'Campaign data in memory', value: 20, unit: 'GB', how: '2 million live campaigns × 10 KB ≈ 20 GB, kept in cache (approx.)', ask: true }
   ],
@@ -785,7 +785,7 @@ const problems = [
   clarify: [
     { q: 'How many measurements arrive?', a: 'About 17 million different series, each sampled every 15 seconds. That is around 1.1 million samples every second.' },
     { q: 'Is it OK to lose a few seconds of measurements?', a: 'About a minute is fine. But alerts must keep working during problems.' },
-    { q: 'How long do we keep data?', a: 'Fifteen days at full detail. Older data is summarised elsewhere.' },
+    { q: 'How long do we keep data?', a: 'Keep fifteen days at full detail. For the separate interview check, show the time-series database setting, the space for all three copies and where older rollups go. The traffic score covers availability, latency, data safety and cost.' },
     { q: 'What if one team creates a million new series by accident?', a: 'Limit new series per team so one mistake cannot hurt everyone.' }
   ],
   requirements: {

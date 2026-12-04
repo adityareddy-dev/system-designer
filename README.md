@@ -2,7 +2,7 @@
 
 **Build the system. Survive the day. See why it held.**
 
-System Designer is a free, open-source browser game for practising system design. You read a real problem (a URL shortener, a bank ledger, a concert ticket drop), draw an architecture from 99 building blocks, then fast-forward through a full day of traffic with viral spikes, outages and retry storms. Every request flows through your design as moving light. At the end a plain-words debrief scores uptime, speed, data safety and monthly cost, and explains each trade-off.
+System Designer is a free, open-source browser game for practising system design. You read a real problem (a URL shortener, a bank ledger, a concert ticket drop), draw an architecture from 99 building blocks, then fast-forward through a full day of traffic with viral spikes, outages and retry storms. Moving dots show the flow of requests through your design. At the end a plain-words debrief scores uptime, speed, data safety and monthly cost, and explains each trade-off.
 
 It is for everyone: students meeting a load balancer for the first time, interview candidates, junior and senior engineers, product people, and friends who want to beat each other's designs. Everything at https://systemdesigner.io is free to play without an account or email. Sign-in is optional for syncing progress across devices or posting a score to a Challenge leaderboard. Problem briefs are public. The reading pages for guides and lessons show an introduction, then ask for an email to read the rest. Weekly updates are a separate choice. The source is MIT licensed.
 
@@ -39,7 +39,7 @@ python3 -m http.server 8000
 # open http://localhost:8000/
 ```
 
-Opening `index.html` straight from disk will not work, because browsers block module imports from `file://` URLs. The page loads PixiJS 8.6.6 from jsDelivr and fonts from Google Fonts; everything else is in this folder. It runs as is on GitHub Pages, including under a sub-path.
+Opening `index.html` straight from disk will not work, because browsers block module imports from `file://` URLs. The canvas loads PixiJS 8.6.6 from jsDelivr. The fonts are served from `assets/fonts/`. It runs as is on GitHub Pages, including under a sub-path.
 
 ### Release build (optional)
 

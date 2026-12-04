@@ -40,7 +40,7 @@ export default {
         storageTb: 1,
         userRegions: { us: 1 },
         homeRegion: 'us',
-        notes: ['An invoice page is about 4 KB; a PDF copy is made later.', 'Month-end brings about 3 times the normal peak.'],
+        notes: ['An invoice page is about 4 KB; a PDF copy is made later.', 'The month-end surge builds to 3 times the traffic at that time of day.'],
       },
       traffic: { curve: 'business-hours', sources: { 'web-browser': 0.6, 'mobile-app': 0.25, 'cron-scheduler': 0.15 }, params: {} },
       requires: { payment: [['payment-processor']] },
@@ -55,7 +55,7 @@ export default {
       numbers: [
         { label: 'Invoice page reads at peak', value: 472, unit: 'req/s', how: '800 × 0.59 (approx.)' },
         { label: 'Card payments per second at peak', value: 80, unit: 'req/s', how: '800 × 0.10 (approx.)', ask: true },
-        { label: 'Peak during the month-end surge', value: 2400, unit: 'req/s', how: '800 × 3 (approx.)', ask: true },
+        { label: 'Arrivals near the month-end surge peak', value: 2045, unit: 'req/s', how: 'At 15:45 the business-hours curve is 0.875 and the six-hour ramp is almost complete: 800 × 0.875 × about 2.92 ≈ 2,045 requests/s.', ask: true },
       ],
       hints: [
         'Emails do not need to be sent while the customer waits. What could take a message and let someone else deliver it?',
@@ -141,8 +141,8 @@ export default {
       eventPool: ['dependency-outage', 'retry-storm'],
       numbers: [
         { label: 'Payments per second at peak', value: 720, unit: 'req/s', how: '2,400 × 0.30 (approx.)', ask: true },
-        { label: 'Rail limit while it is slowing you down', value: 500, unit: 'req/s', how: '1,000 × 0.5 (approx.)' },
-        { label: 'Payments waiting after one hour of the slowdown', value: 792000, unit: 'payments', how: '(720 − 500) × 3,600 s', ask: true },
+        { label: 'One rail’s 10:00 payment quota', value: 500, unit: 'req/s', how: '1,000 × 0.5 (approx.)' },
+        { label: 'Extra payment buffer needed from 10:00 to 11:00', value: 792000, unit: 'payments', how: 'The weekday curve stays at 1.0 for this hour, so about 720 payments/s arrive. One rail can send 500/s. An initially empty payments-only queue grows by (720 − 500) × 3,600 = 792,000 before retries. The reference queue also carries other work.', ask: true },
       ],
       hints: [
         'The rail can take 1,000 payments a second, and sometimes only 500. What can hold the extra payments safely until the rail is ready?',
@@ -443,9 +443,9 @@ export default {
       ],
       eventPool: ['duplicate-delivery', 'disk-full', 'poison-message'],
       numbers: [
-        { label: 'Photo uploads per second at the surge peak', value: 240, unit: 'req/s', how: '400 × 0.10 × 6 (approx.)', ask: true },
-        { label: 'Upload bandwidth at the surge peak', value: 720, unit: 'MB/s', how: '240 uploads/s × 3 MB (approx.)', ask: true },
-        { label: 'Claims saved per second at the surge peak', value: 240, unit: 'req/s', how: '400 × 0.10 × 6 (approx.)' },
+        { label: 'Photo uploads per second near the surge peak', value: 204, unit: 'req/s', how: 'Around 16:00 normal traffic is 85% of the day’s peak and the surge is about 6 times normal: 400 × 0.85 × 6 × 0.10 ≈ 204 uploads/s.', ask: true },
+        { label: 'Upload bandwidth near the surge peak', value: 613, unit: 'MB/s', how: 'About 204.3 uploads/s × 3 MB each ≈ 613 MB/s.', ask: true },
+        { label: 'Claims saved per second near the surge peak', value: 204, unit: 'req/s', how: '400 × 0.85 × 6 × 0.10 writes ≈ 204 saves/s before retries.' },
       ],
       hints: [
         'A claim should never be lost because a helper (email, a database) is slow. Where can a claim wait safely for a moment?',
@@ -538,7 +538,7 @@ export default {
       numbers: [
         { label: 'Decisions and first charges per second at peak', value: 600, unit: 'req/s', how: '3,000 × 0.20 (approx.)', ask: true },
         { label: 'Processor limit while it is slowing you down', value: 500, unit: 'req/s', how: '1,000 × 0.5 (approx.)' },
-        { label: 'Charges waiting after one hour of the slowdown', value: 360000, unit: 'charges', how: '(600 − 500) × 3,600 s', ask: true },
+        { label: 'Spare processor capacity when the noon limit begins', value: 140, unit: 'charges/s', how: 'The noon curve is 0.60. Expect 600 × 0.60 = 360 arrivals/s against a limit of 500/s, leaving 140 charges/s of capacity before retries.', ask: true },
       ],
       hints: [
         'The processor cannot keep up when it slows down. Who should be waiting: the shopper, your servers, or a line of saved charges?',
@@ -549,7 +549,7 @@ export default {
         summary: 'The decision is yours and fast: a model and a feature store answer in milliseconds. The charge is the slow, limited part. A queue lets the shopper hear "approved, charge pending" immediately while workers charge at the pace the processor allows, and an idempotency key makes retries harmless. A circuit breaker is the second shield: when the processor is failing, stop calling for a moment and let it recover instead of feeding a retry storm.',
         designs: [{
           name: 'Score now, charge from a queue',
-          why: 'Servers call the model and the feature store directly, then hand the charge to a queue. Workers consult the idempotency store, call the processor through a breaker with backoff, and a slowdown only makes the line longer.',
+          why: 'Servers call the model and the feature store directly, then hand the charge to a queue. Workers consult the idempotency store, call the processor through a breaker with backoff, and queued work can wait if a provider limit falls below arrivals.',
           graph: {
             nodes: [
               S('web', 'web-browser', -100), S('mobile', 'mobile-app', 20), S('cron', 'cron-scheduler', 140),
@@ -756,9 +756,9 @@ export default {
       ],
       eventPool: ['hot-key', 'retry-storm', 'bad-deploy'],
       numbers: [
-        { label: 'Orders per second at the opening rush', value: 13500, unit: 'req/s', how: '10,000 × 0.45 × 3 (approx.)', ask: true },
-        { label: 'Sequencer log written per second at the rush', value: 13.5, unit: 'MB/s', how: '13,500 orders/s × 1 KB (approx.)', ask: true },
-        { label: 'Write nodes needed for the opening rush', value: 6, unit: 'nodes', how: 'The orders per second above ÷ about 2,500 per node, rounded up (approx.)' },
+        { label: 'Orders per second at the opening rush', value: 12105, unit: 'req/s', how: 'The rush reaches full strength at 09:31, when the market-hours curve is about 0.897. 10,000 × 0.897 × 3 × 0.45 ≈ 12,105 orders/s.', ask: true },
+        { label: 'Sequencer log written per second at the rush', value: 12.1, unit: 'MB/s', how: 'About 12,105 orders/s × 1 KB ≈ 12.1 MB/s.', ask: true },
+        { label: 'Minimum write nodes for the opening rush', value: 5, unit: 'nodes', how: '12,105 orders/s ÷ 2,500 writes/s per node = 4.84. Round up to 5 before adding headroom.' },
       ],
       hints: [
         'Two machines cannot both decide who was first. What single thing can hold the agreed order?',

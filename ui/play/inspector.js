@@ -113,7 +113,7 @@ export function createInspector(host, { catalog, getNode, getHome, getProblem, o
     return row;
   }
 
-  const ttlText = (s) => (s < 60 ? `${s} s` : s < 3600 ? `${s / 60} min` : s < 86400 ? `${s / 3600} h` : '1 day');
+  const ttlText = (s) => (s < 60 ? `${s} s` : s < 3600 ? `${s / 60} min` : s < 86400 ? `${s / 3600} h` : s === 86400 ? '1 day' : `${s / 86400} days`);
 
   function costLines(el, node) {
     const c = el.cost || {};

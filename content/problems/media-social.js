@@ -230,7 +230,7 @@ const newsSite = {
   eventPool: ['bot-scraping', 'ddos-attack'],
   numbers: [
     { label: 'Page views per second at peak', value: 7600, unit: 'req/s', how: '8,000 x 0.95 (approx.)', ask: true },
-    { label: 'Page views per second in a breaking-news spike', value: 200000, unit: 'req/s', how: '8,000 x 25 (approx.)', ask: true },
+    { label: 'Page views per second at the breaking-news peak', value: 182875, unit: 'req/s', how: 'At 13:15 the weekday curve is 0.9625. The crowd is still at 25 times normal, so 8,000 × 0.9625 × 25 × 0.95 reads ≈ 183,000 views/s before traffic variation.', ask: true },
     { label: 'Different stories getting most of the views', value: 50, unit: 'pages', how: 'a few dozen headlines (approx.)' }
   ],
   hints: [
@@ -710,7 +710,7 @@ const commentsAndLikes = {
     { q: 'Must the like count be exact?', a: 'No. A count that is a few seconds behind or off by a few is fine. It rounds to "1.2M" anyway.' },
     { q: 'Must I see my own like straight away?', a: 'Yes. If you tap the heart and it does not light up, you will tap again.' },
     { q: 'Can a comment be lost?', a: 'Comments should be kept, but losing the last few seconds in a rare crash is acceptable.' },
-    { q: 'Do all posts get the same traffic?', a: 'No. One post may get 30 percent of all likes for an hour while a million others get none.' }
+    { q: 'Do all posts get the same traffic?', a: 'No. For the 13:00 hot-key estimate, assume 10 percent of incoming requests view or update the same post for an hour.' }
   ],
   requirements: {
     users: '10 million people a month',
@@ -740,7 +740,7 @@ const commentsAndLikes = {
   numbers: [
     { label: 'Reads per second at peak', value: 24000, unit: 'req/s', how: '30,000 x 0.8 (approx.)', ask: true },
     { label: 'Likes and comments per second at peak', value: 5400, unit: 'writes/s', how: '30,000 x 0.18 (approx.)', ask: true },
-    { label: 'Taps per second on the single hottest post', value: 3000, unit: 'req/s', how: '30,000 × 0.1 (approx.)' }
+    { label: 'Incoming requests/s for the hot post at 13:00', value: 1740, unit: 'req/s', how: '30,000 × 0.58 on the 13:00 traffic curve × 0.10 for one post = 1,740 requests/s before cache hits or write batching.' }
   ],
   hints: [
     'What if one row in your database got 10,000 writes per second?',
@@ -751,7 +751,7 @@ const commentsAndLikes = {
     summary: 'A like counter is a hot key in disguise. The fix is to stop treating each tap as a database write. Absorb the burst in a queue, add the taps up in workers, and serve the number from a cache. The database sees a few updates per second per post instead of thousands.',
     designs: [{
       name: 'Cache for reads, queue and batch for writes',
-      why: 'Reads of counts and comments come from a distributed cache. Likes go into a queue, and workers apply them in batches, so the hot post becomes a handful of updates per second. The key-value store stays comfortable even when the hottest post takes a tenth of all taps.',
+      why: 'Reads of counts and comments come from a distributed cache. Likes go into a queue, and workers apply them in batches, so the hot post becomes a handful of updates per second. The key-value store stays comfortable even when 10 percent of incoming requests target one post.',
       graph: {
         nodes: [A('app', -60), W('web', 60),
           N('api', 'vm-fleet', -300, 0, { units: 10, zones: 2, knobs: AUTO(6, 30) }),

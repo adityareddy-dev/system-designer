@@ -63,7 +63,7 @@ const fixes = {
     textReplace: [['Under 100 ms at the 99th percentile. Slower than that and typing feels laggy.', 'About 100 ms feels instant for people near the servers. Counting the trip across an ocean for everyone else, the target here is a 400 ms p99 (approx.).']],
     designs: { 0: { removeEdges: [['app', 'fn']], addNodes: [{ ref: 'fn2', type: 'edge-fn', x: -300, y: 120 }], addEdges: [['app', 'fn2'], ['fn2', 'cache'], ['fn2', 'es']] } },
   },
-  'comments-and-likes': { textReplace: [['30 percent of all likes', '10 percent of all likes']], events: [{ id: 'viral-spike', at: '20:00', params: { factor: 5 } }, { id: 'hot-key', at: '13:00', params: { share: 0.1 } }] },
+  'comments-and-likes': { events: [{ id: 'viral-spike', at: '20:00', params: { factor: 5 } }, { id: 'hot-key', at: '13:00', params: { share: 0.1 } }] },
   'fleet-telemetry': { designs: { 0: { addEdges: [['lb', 'qapi']] } } },
   'observability-platform': {},
   // Disk full stops writes until someone frees space; a queue lets sync writes wait instead of failing.
@@ -93,7 +93,7 @@ const fixes = {
     numbers: [
       { label: 'Browsing requests at peak (read + search)', value: 234, unit: 'req/s', how: '300 × (0.529 + 0.25) ≈ 234', ask: true },
       { label: 'Bookings at peak', value: 30, unit: 'req/s', how: '300 × 0.10 = 30', ask: false },
-      { label: 'Requests in the 8 am rush', value: 1400, unit: 'req/s', how: '300 × 0.8 (curve at 8 am) × 6 (rush) ≈ 1,400, approx.', ask: true },
+      { label: 'Arrival rate at the morning rush peak', value: 1490, unit: 'req/s', how: 'The six-times crowd still holds at 08:11. The weekday curve has reached 0.8275, so 300 × 0.8275 × 6 ≈ 1,490 requests/s before retries.', ask: true },
     ],
     designs: { 0: {
       removeNodes: ['cache'],
@@ -160,7 +160,7 @@ const fixes = {
     requirements: { mix: { read: 0.8595, event: 0.14, report: 0.0005 } },
     designs: { 0: {
       removeNodes: ['audit'],
-      addNodes: [{ ref: 'kms', type: 'kms', x: 400, y: -200 }, { ref: 'cb', type: 'circuit-breaker', x: 60, y: -50, knobs: { timeoutMs: 50 } }],
+      addNodes: [{ ref: 'cb', type: 'circuit-breaker', x: 60, y: -50, knobs: { timeoutMs: 50 } }],
       removeEdges: [['auction', 'ms']],
       addEdges: [['auction', 'kms'], ['auction', 'cb'], ['cb', 'ms']],
       nodes: { auction: { knobs: { timeoutMs: 100 } }, ms: { x: 240 } },

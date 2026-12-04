@@ -1,4 +1,4 @@
-// Click results and element bounds for the problems an independent review found: the header links, the phone gate, Editorial over the
+// Click results and element bounds for the problems an independent review found: the header links, guest play, Editorial over the
 // debrief, the phone traffic bar, the reading cards, the lesson label, the debrief cards and the signed-out wording.
 // Run from the app folder: node tests/reported-fixes-ui.mjs [siteUrl]
 import assert from 'node:assert/strict';
@@ -64,31 +64,36 @@ try {
     await page.close();
   }
 
-  // T2: the phone gate is one readable column
+  // T2: a phone guest can play immediately and open the optional sign-in dialog.
   {
     const page = await open(440, 956);
     await page.goto(site.base + '#/practice/url-shortener', { waitUntil: 'load' });
-    await page.waitForSelector('.ac-gate-copy', { timeout: 15000 });
-    await sleep(500);
-    const m = await page.evaluate(() => {
-      const box = (s) => { const e = document.querySelector(s); const r = e.getBoundingClientRect(); return { x: r.x, w: r.width, y: r.y, r: r.right }; };
-      return { copy: box('.ac-gate-copy'), side: box('.ac-gate-side'), provider: box('.ac-gate-side .ac-provider'), vw: innerWidth, cols: getComputedStyle(document.querySelector('.ac-gate')).gridTemplateColumns };
-    });
-    for (const k of ['copy', 'side', 'provider']) assert(m[k].w >= 280 && m[k].x >= 0 && m[k].r <= m.vw + 1, `phone gate ${k} is inside the screen and wide enough: ${JSON.stringify(m)}`);
-    assert(!/0px/.test(m.cols), 'no zero-width column: ' + m.cols);
-    assert(m.provider.y < 1100, 'the sign-in buttons are not pushed below a tall strip of text: ' + m.provider.y);
+    await page.waitForSelector('.pl-root', { visible: true });
+    assert.equal(await page.$('.ac-gate'), null);
+    await page.goto(site.base + '#/signin');
+    await page.waitForSelector('.ac-pop--modal .ac-provider', { visible: true });
+    const boxes = await page.$$eval('.ac-pop--modal, .ac-pop--modal .ac-provider', els => els.map(el => {
+      const r = el.getBoundingClientRect();
+      return { width: r.width, left: r.left, right: r.right, top: r.top, bottom: r.bottom };
+    }));
+    for (const box of boxes) {
+      assert(box.width >= 280 && box.left >= 0 && box.right <= 440 && box.top >= 0 && box.bottom <= 956,
+        'the optional sign-in dialog and its buttons fit the phone: ' + JSON.stringify(box));
+    }
     await page.close();
   }
 
-  // T10: signed-out challenge links and the share image do not promote the daily challenge
+  // T10: guests can open the daily challenge on desktop and phone.
   for (const [w, h] of [[1280, 800], [440, 956]]) {
     const page = await open(w, h);
     await page.goto(site.base + '#/challenge', { waitUntil: 'load' });
-    await page.waitForSelector('.ac-gate', { timeout: 15000 });
-    assert(!/daily/i.test(await visibleText(page)), `signed-out challenge link ${w}: no mention of the daily challenge`);
+    const play = await page.waitForSelector(w < 700 ? '.sh-quickplay' : '.sh-playmain', { visible: true });
+    await play.click();
+    await page.waitForSelector('.pl-root', { visible: true });
+    assert.equal(await page.$('.ac-gate'), null);
     await page.close();
   }
-  assert(!/Challenge/.test(fs.readFileSync(new URL('../assets/social-preview.svg', import.meta.url), 'utf8')), 'the share image does not advertise Challenge');
+  assert.match(fs.readFileSync(new URL('../assets/social-preview.svg', import.meta.url), 'utf8'), /Practice in your browser/);
 
   // T8: reading cards open on a tap anywhere in the card, and links in lists are 44px
   {
@@ -203,7 +208,7 @@ try {
     assert(e.allEditorial, `${w}: nothing of the debrief is on top of or between Editorial's content`);
     await page.close();
   }
-  console.log('Reported fixes: header links, phone gate, Editorial surface, phone traffic bar, reading cards, lesson label, debrief cards and signed-out wording passed.');
+  console.log('Reported fixes: header links, guest play, Editorial surface, phone traffic bar, reading cards, lesson label, debrief cards and signed-out wording passed.');
 } finally {
   await browser.close();
   await site.close();

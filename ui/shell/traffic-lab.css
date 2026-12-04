@@ -111,8 +111,8 @@
 .tl-legend time { margin-left: auto; color: var(--tl-text); }
 .tl-axis { display: block; position: relative; height: 15px; font-size: 10px; }
 .tl-axis span { position: absolute; }
-.tl-axis span:nth-child(2) { left: 25.16%; transform: translateX(-50%); }
-.tl-axis span:nth-child(3) { left: 62.89%; transform: translateX(-50%); }
+.tl-axis span:nth-child(2) { left: 25%; transform: translateX(-50%); }
+.tl-axis span:nth-child(3) { left: 62.5%; transform: translateX(-50%); }
 .tl-axis span:last-child { right: 0; }
 .tl-plot svg { display: block; width: 100%; height: clamp(58px, 6vw, 110px); }
 .tl-plot path { vector-effect: non-scaling-stroke; fill: none; }

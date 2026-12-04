@@ -384,7 +384,7 @@ const labResults = {
   numbers: [
     { label: 'Result views at peak', value: 406, unit: 'req/s', how: '700 × 0.58', ask: true },
     { label: 'Notices at peak', value: 84, unit: 'notices/s', how: '700 × 0.12', ask: false },
-    { label: 'Views in the 7 am rush', value: 5600, unit: 'req/s', how: '700 × 0.8 (curve at 7 am) × 10 (rush), approx.', ask: true }
+    { label: 'Result views per second at the morning rush peak', value: 2088, unit: 'req/s', how: 'The 10-times crowd still holds at 07:11, when the weekday curve reaches about 0.514. 700 × 0.514 × 10 × 0.58 reads ≈ 2,088 views/s.', ask: true }
   ],
   hints: [
     'Most traffic is reading the same result list again and again. What remembers an answer for a minute?',
@@ -548,8 +548,8 @@ const taxDeadlineSurge = {
   ],
   eventPool: ['db-failover', 'bot-scraping', 'bad-deploy'],
   numbers: [
-    { label: 'Final-hour peak', value: 24000, unit: 'req/s', how: '8,000 × 3 (rush)', ask: true },
-    { label: 'Payments in the final hour', value: 960, unit: 'payments/s', how: '24,000 × 0.04', ask: true },
+    { label: 'Final-hour peak', value: 22592, unit: 'req/s', how: 'The 3-times rush holds until 23:00. The deadline curve has reached about 0.9413 then: 8,000 × 0.9413 × 3 ≈ 22,592 arrivals/s.', ask: true },
+    { label: 'Payments per second at the final-hour peak', value: 904, unit: 'payments/s', how: '22,592 × 0.04 ≈ 904 payments/s before retries.', ask: true },
     { label: 'Forms stored', value: 80, unit: 'TB', how: '30M returns × about 2.7 MB each, approx.', ask: false }
   ],
   hints: [
@@ -721,9 +721,9 @@ const courseEnrollmentDay = {
   ],
   eventPool: ['db-failover', 'slow-dependency', 'bad-deploy'],
   numbers: [
-    { label: 'Rush at 9:00', value: 38000, unit: 'req/s', how: '4,000 × 0.8 (curve at 9) × 12', ask: true },
-    { label: 'Enroll attempts in the rush', value: 4600, unit: 'writes/s', how: '38,000 × 0.12', ask: true },
-    { label: 'Requests for the hottest course', value: 11000, unit: 'req/s', how: '38,000 × 0.3', ask: false }
+    { label: 'Arrival rate at the registration rush peak', value: 46200, unit: 'req/s', how: 'At 09:15 the weekday curve is 0.9625 and the crowd is still at full strength. 4,000 × 0.9625 × 12 = 46,200 requests/s before retries.', ask: true },
+    { label: 'Enroll attempts per second at the rush peak', value: 5544, unit: 'writes/s', how: '46,200 × 0.12 writes = 5,544 attempts/s before retries.', ask: true },
+    { label: 'Lookups/s if the hottest course draws 30% of lookups', value: 9980, unit: 'req/s', how: 'Reads and searches make up 72% of arrivals. 46,200 × (0.52 + 0.20) × 0.30 ≈ 9,980 lookups/s before cache hits.', ask: false }
   ],
   hints: [
     'A third of the traffic wants the same few rows. What keeps one row from being the whole database\'s problem?',
@@ -805,7 +805,7 @@ const benefitsPortal = {
   eventPool: ['slow-dependency', 'db-failover', 'disk-full'],
   numbers: [
     { label: 'Page views and saves at peak', value: 222, unit: 'req/s', how: '300 × (0.54 + 0.20)', ask: true },
-    { label: 'Evening surge peak', value: 1200, unit: 'req/s', how: '300 × 4', ask: true },
+    { label: 'Arrival rate near the afternoon surge peak', value: 767, unit: 'req/s', how: 'At 16:00 the weekday curve is 0.85 and the six-hour ramp is two-thirds complete. 300 × 0.85 × (1 + 3 × 2/3) ≈ 765 requests/s.', ask: true },
     { label: 'Documents stored', value: 10, unit: 'TB', how: '1.5M applicants × about 7 MB, approx.', ask: false }
   ],
   hints: [

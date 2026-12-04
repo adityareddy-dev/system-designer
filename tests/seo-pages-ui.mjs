@@ -9,6 +9,9 @@ const results = { layout: [], perf: [] };
 try {
   const page = await browser.newPage();
   await page.setJavaScriptEnabled(false);
+  await page.goto(site.base);
+  const staticTitle = await page.title();
+  assert.equal(staticTitle, 'System design simulator | System Designer');
   for (const width of [375, 768, 1440]) {
     await page.setViewport({ width, height: 900 });
     for (const [id] of interviewTopics) {
@@ -31,8 +34,23 @@ try {
   await page.waitForSelector('input[type=search]');
   assert.equal(await page.$eval('input[type=search]', input => input.value), 'chat');
   results.search = 'search action target opens the chat filter';
+  await page.setRequestInterception(true);
+  page.on('request', async request => {
+    if (new URL(request.url()).pathname.endsWith('/ui/shell/problem-page.js')) {
+      await new Promise(resolve => setTimeout(resolve, 500));
+    }
+    await request.continue();
+  });
+  await page.evaluate(() => {
+    const search = document.querySelector('input[type=search]');
+    search.value = 'URL shortener';
+    search.dispatchEvent(new Event('input'));
+    document.querySelector('.sh-results a[href="#/practice/url-shortener"]').click();
+  });
+  await page.waitForFunction(() => window.__game.getState().problemId === 'url-shortener');
+  assert.equal(await page.evaluate(() => location.hash), '#/practice/url-shortener', 'opening a result survives a pending search update');
   await page.close();
-  assert.equal(results.homeTitle, 'System design practice game | System Designer');
+  assert.equal(results.homeTitle, staticTitle, 'the interactive and static home have the same title');
   console.log('PASS: 18 no-script landing layouts, visible text, home title, public links, FAQs and search action');
 } finally {
   await browser.close();

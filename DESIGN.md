@@ -301,13 +301,13 @@ Totals: 19 Easy, 33 Medium, 30 Hard. Every group has at least one Hard problem.
 | Part | Points | How |
 |---|---|---|
 | Reliability | 400 | Share of real user requests that succeeded, versus the availability target. Full points at or above target. One "nine" short scores 200, two nines short scores 0. |
-| Latency | 200 | Traffic-weighted share of simulated minutes where the p99 met the target for interactive request types. |
-| Data safety | 200 | Starts at 200. Minus 100 for any lost acknowledged write under a no-loss requirement; minus 50 for any duplicate payment, message or other non-idempotent effect; minus 30 for stale reads above 1 percent where read-your-writes is required; minus 40 per failed compliance check. |
-| Cost | 200 | Full points at or under the monthly budget, falling linearly to 0 at twice the budget. |
+| Latency | 200 | Award 200 when the latency check passes. Otherwise award 200 times the traffic-weighted share of served interactive requests that met their p99 target. |
+| Data safety | 200 | Deduct 100 for lost writes under a no-loss requirement or 40 for exceeding a one-minute recovery allowance. Deduct 50 for duplicates, 30 for more than 0.1% stale reads under read-your-writes, and 40 for each failed compliance or data promise. The minimum is zero. |
+| Cost | 200 | Start at 200 within budget and fall linearly to zero at twice the budget. Deduct the idle-capacity penalty, with a minimum of zero. |
 
-**Pass** = availability at or above target; latency share at least 95 percent with every interactive type at least 80 percent; data safety at least 150 with no lost write beyond the rule, no duplicate, no failed compliance check and no stale reads over 1 percent where read-your-writes is required; cost at or under budget. Speed, safety and cost points are multiplied by the share of requests served. **Stars**: 1 for a pass, 2 for a pass with 800 or more, 3 for a pass with 920 or more.
+**Pass** requires meeting availability and budget. The aggregate latency threshold defaults to 90% on Easy and 95% otherwise. Each measured interactive request type must reach 80%. Data safety must reach 150 points before availability scaling. Losses must stay within the recovery allowance, with zero duplicate effects or failed compliance or data promises. A read-your-writes requirement permits up to 0.1% stale reads. When availability misses its target, multiply latency, safety and cost points by the share of requests served.
 
-Exact formulas live in `catalog/world.json` under `scoring`; sim and UI both read them from there.
+A passing design earns one star, two at 800 points or three at 920 points. The scoring weights and rubric live in `catalog/world.json`. The calculations live in `sim/score.js`.
 
 ### 7.2 Debrief layout (top to bottom)
 

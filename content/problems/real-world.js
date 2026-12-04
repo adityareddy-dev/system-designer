@@ -294,7 +294,7 @@ export default {
       numbers: [
         { label: 'Courier pings per second at peak', value: 1300, unit: 'req/s', how: '5,000 x 0.26', ask: true },
         { label: 'Payments per second at peak', value: 200, unit: 'req/s', how: '5,000 x 0.04', ask: true },
-        { label: 'Servers for 5,000 req/s at about 1,000 req/s each', value: 6, unit: 'servers', how: '5,000 / 1,000 = 5, plus one spare so a zone can fail', ask: true }
+        { label: 'Servers for 5,000 req/s at about 1,000 req/s each', value: 6, unit: 'servers', how: '5,000 ÷ 1,000 = 5 servers at capacity. Add one spare for a single server failure. For a zone outage, size the remaining zones to carry the full load.', ask: true }
       ],
       hints: [
         'A payment company that slows to 3 seconds will fill your servers with waiting requests. What can stop that?',

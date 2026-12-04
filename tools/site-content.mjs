@@ -112,10 +112,13 @@ export function lessonBody(l,problems,file,{skipFirstRead=false}={}) {
   const demos = l.steps.filter(s=>s.kind==='demo');
   const numbers = l.steps.filter(s=>s.kind==='numbers').flatMap(s=>s.rows);
   const checks = l.steps.filter(s=>s.kind==='quiz'||s.kind==='defend');
+  const related = problems.filter(p => p.concepts.includes(l.id)).slice(0, 4);
+  const practice = related.length ? problemCards(related, file)
+    : l.id === 'intro' ? listLinks([[relative(file, 'p/url-shortener/index.html'), 'Try the URL shortener next']]) : '';
   return `<div class="site-prose site-cols">${reads}${captions.length ? `<section><h2>Your first traffic day</h2>${list(captions)}</section>`:''}
 ${demos.length ? `<section><h2>Try the idea</h2>${demos.map(s=>para(s.prompt)).join('')}</section>`:''}
 ${numbers.length ? `<section><h2>Key numbers</h2><dl class="site-facts">${numbers.map(n=>field(n.label,`${n.value}. ${n.how}`)).join('')}</dl></section>`:''}
 <section><h2>Check your reasoning</h2>${para('Think through these questions before opening the lesson. In the game you can test the idea and compare your reasoning.')}${list(checks.map(s=>s.q))}</section>
 <section class="site-panel"><h2>The key point</h2>${para(l.takeaway)}</section></div>
-<section><h2>Practise this idea</h2>${problemCards(problems.filter(p=>p.concepts.includes(l.id)).slice(0,4),file)}${l.id==='intro' ? listLinks([[relative(file,'p/url-shortener/index.html'),'Try the URL shortener next']]):''}</section>`;
+${practice ? `<section><h2>Practise this idea</h2>${practice}</section>` : ''}`;
 }

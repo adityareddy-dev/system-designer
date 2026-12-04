@@ -42,8 +42,8 @@ export function renderSandbox(host, ctx, route0) {
     const bar = h('div', { class: 'sh-problem-bar' },
       h('a', { class: 'sh-back', href: '#/', 'aria-label': 'Home' }, ico('ui.home', 18), h('span', { class: 'sh-hide-sm', text: 'Home' })),
       h('div', { class: 'sh-problem-title' }, titleEl, h('span', { class: 'sh-problem-like sh-hide-sm', text: 'Any component, any traffic. No game over.' })),
-      h('button', { type: 'button', class: 'sh-btn sh-btn--ghost', onclick: openSlots, 'aria-haspopup': 'dialog' }, ico('ui.download', 18), h('span', { class: 'sh-hide-sm', text: 'Slots' })),
-      h('button', { type: 'button', class: 'sh-btn sh-btn--ghost', onclick: shareLink }, ico('ui.share', 18), h('span', { class: 'sh-hide-sm', text: 'Share' })));
+      h('button', { type: 'button', class: 'sh-btn sh-btn--ghost', onclick: openSlots, 'aria-label': 'Save slots', 'aria-haspopup': 'dialog' }, ico('ui.download', 18), h('span', { class: 'sh-hide-sm', text: 'Slots' })),
+      h('button', { type: 'button', class: 'sh-btn sh-btn--ghost', onclick: shareLink, 'aria-label': 'Share design' }, ico('ui.share', 18), h('span', { class: 'sh-hide-sm', text: 'Share' })));
     wrap = h('div', { class: 'sh-problem' }, bar);
     host.append(wrap);
     // A finished Practice day hands its design and traffic over once, through local storage.

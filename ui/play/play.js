@@ -497,7 +497,14 @@ export async function mountPlay(hostEl, ctx, opts = {}) {
     fitView(false);
   }
   let fitAllTimer = 0;
+  let fitRevision = 0;
+  function afterPanelLayout(fn, ms) {
+    const revision = fitRevision;
+    later(() => { if (revision === fitRevision) fn(); }, ms);
+  }
   function fitAll() {
+    // Fit supersedes any automatic reveal queued by an earlier placement or selection.
+    fitRevision++;
     S.manualViewUntil = performance.now() + 4000;
     if (isPhone()) { inspector.fold(true); toolbar.el.classList.remove('pl-toolbar--open'); reqCard?.toggle(false); trafficPanel?.fold(true); }
     clearTimeout(fitAllTimer); timers.delete(fitAllTimer);
@@ -547,12 +554,12 @@ export async function mountPlay(hostEl, ctx, opts = {}) {
         if (cover) { if (cover.x + cover.width / 2 > a.w / 2) insets.r = Math.max(insets.r, a.w - cover.x); else insets.l = Math.max(insets.l, cover.x + cover.width); }
         // room for the part, its connect handle and its name at the current zoom
         const zoom = scene.stats().zoom, edge = 74 * zoom + 14;
-        later(() => { if (!S.destroyed && !S.connectFrom) { try { scene.reveal(x, y, insets, { l: edge, r: edge, t: 36 * zoom + 44, b: 36 * zoom + 56 }); } catch { /* optional */ } } }, 60);
+        afterPanelLayout(() => { if (!S.destroyed && !S.connectFrom) { try { scene.reveal(x, y, insets, { l: edge, r: edge, t: 36 * zoom + 44, b: 36 * zoom + 56 }); } catch { /* optional */ } } }, 60);
         return;
       }
       // the part, its name under it and a little air must sit clear of the sheet and the bars
       const zoom = scene.stats().zoom, half = 36 * zoom;
-      if (sp.x - half < a.l + 4 || sp.x + half > a.w - a.r - 4 || sp.y - half < a.t + 4 || sp.y + half + 28 > a.h - a.b - 6) later(() => {
+      if (sp.x - half < a.l + 4 || sp.x + half > a.w - a.r - 4 || sp.y - half < a.t + 4 || sp.y + half + 28 > a.h - a.b - 6) afterPanelLayout(() => {
         if (S.destroyed || S.connectFrom || performance.now() < (S.editUntil || 0)) return;
         if (S.selected) {
           const area = freeArea();
@@ -830,7 +837,7 @@ export async function mountPlay(hostEl, ctx, opts = {}) {
     if (id) { inspector.show(id); inspector.update(S.sim.state().nodes.find(n => n.id === id)); toolbar.el.classList.remove('pl-toolbar--open'); try { reqCard?.toggle(false); } catch { /* not built yet */ } } else inspector.hide();
     // on small screens the sheet that opens must not cover the part it is about
     if (id) {
-      later(() => { const n = graph().nodes.find((q) => q.id === id); if (n && !S.destroyed && S.selected === id) revealIfHidden(n.x, n.y); }, 120);
+      afterPanelLayout(() => { const n = graph().nodes.find((q) => q.id === id); if (n && !S.destroyed && S.selected === id) revealIfHidden(n.x, n.y); }, 120);
     }
     root.classList.toggle('pl-has-selection', !!id);
     if (id && canStructure() && !S.captionNext && caption.hidden && !store.get('seenConnectHandle', false)) {

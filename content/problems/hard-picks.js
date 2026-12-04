@@ -30,9 +30,9 @@ export default {
   events: [ { id: 'flash-crowd', at: '12:00', params: { factor: 3 } }, { id: 'duplicate-delivery', at: '15:00' } ],
   eventPool: ['poison-message', 'db-failover'],
   numbers: [
-    { label: 'Jobs firing per second at the top of the hour', value: 840, unit: 'jobs/s', how: '1,200 × 0.7 (approx.)', ask: true },
+    { label: 'Jobs firing per second at a normal busy hour', value: 840, unit: 'jobs/s', how: '1,200 × 0.70 = 840 jobs/s before the noon crowd. The 3-times event raises this to 2,520 jobs/s.', ask: true },
     { label: 'Job records stored', value: 40, unit: 'GB', how: '40 million jobs × 1 KB ≈ 40 GB, small enough for one database (approx.)', ask: true },
-    { label: 'Workers to run the top of the hour', value: 24, unit: 'workers', how: 'Each worker finishes about 200 light jobs a second; 840 ÷ 200 ≈ 5, plus room for retries and the 3 times crowd (approx.)' }
+    { label: 'Workers for the noon crowd with retry headroom', value: 24, unit: 'workers', how: '840 normal jobs/s × 3 = 2,520 jobs/s. At 200 jobs/s per worker, 13 can carry that rate without retries. The reference uses 24, about 53% busy before retry and failure work.' }
   ],
   hints: [
     'Jobs come due in a wall at the top of the hour. What can hold the wall so the servers are not flooded?',
@@ -82,7 +82,7 @@ export default {
   events: [ { id: 'thundering-herd', at: '03:05', params: { factor: 3 } }, { id: 'network-partition', at: '14:00' } ],
   eventPool: ['cache-stampede', 'zone-outage'],
   numbers: [
-    { label: 'Piece requests per second at the start', value: 3300, unit: 'req/s', how: '6,000 × 0.55 (approx.)', ask: true },
+    { label: 'Piece requests per second in the 03:05 rush', value: 990, unit: 'req/s', how: 'The drop curve runs at one tenth of the 6,000/s setting. The 3-times synchronized rush multiplies reads: 6,000 × 0.1 × 0.55 × 3 = 990 pieces/s.', ask: true },
     { label: 'Data to send', value: 40, unit: 'TB', how: '1 million devices × 40 MB = 40 TB (approx.)', ask: true },
     { label: 'Share served from the edge copy', value: 0.99, unit: 'of pieces', how: 'Everyone asks for the same pieces, so an edge copy answers nearly all of them (approx.)' }
   ],
@@ -97,7 +97,7 @@ export default {
       graph: { nodes: [S('devices', 'iot-device', -20), S('ops', 'admin-console', 120),
         N('cdn', 'cdn', X[1], -100, { knobs: { ttlSec: 604800, coalesce: true } }), N('shield', 'origin-shield', X[2], -100), N('obj', 'object-storage', X[3], -100),
         N('lb', 'network-lb', X[1], 80, { zones: 2 }), N('rl', 'rate-limiter', X[2], 80), N('api', 'vm-fleet', X[3], 80, { units: 6, zones: 2 }),
-        N('es', 'event-stream', X[4], 80, { units: 2 }), N('wk', 'worker-pool', X[5], 80, { units: 4 }), N('db', 'kv-store', X[6], 80, { units: 3 }),
+        N('es', 'event-stream', X[4], 80, { units: 3 }), N('wk', 'worker-pool', X[5], 80, { units: 4 }), N('db', 'kv-store', X[6], 80, { units: 3 }),
         N('metrics', 'metrics', X[4], 220), N('alerts', 'alerting', X[5], 220)],
         edges: [['devices', 'cdn'], ['cdn', 'shield'], ['shield', 'obj'], ['devices', 'lb'], ['ops', 'lb'], ['lb', 'rl'], ['rl', 'api'], ['api', 'es'], ['es', 'wk'], ['wk', 'db'], ['api', 'db'], ['api', 'metrics'], ['metrics', 'alerts']] },
       expect: { score: 1000, costPerMonth: 5124 } } ],
@@ -126,7 +126,7 @@ export default {
     mix: { message: 0.65, read: 0.15, write: 0.1, login: 0.05, event: 0.05 }, latencyP99Ms: { default: 450, message: 450 }, availability: 0.999,
     dataSafety: 'rpo-1m', readYourWrites: true, compliance: [], budgetPerMonth: 30000, storageTb: 2,
     userRegions: { us: 0.4, eu: 0.35, apac: 0.25 }, homeRegion: 'us',
-    notes: ['A match has 100 players and sends about 10 position updates a second each (approx.).', 'Everyone opens the lobby count and the daily reward (approx.).', 'One app server handles about 1,000 requests a second (approx.).', 'All numbers are rough approximations.']
+    notes: ['At full scale, 3,000 matches × 100 players × 10 updates per player each second is about 3 million position updates/s. The practice server models a smaller traffic sample with 15,000 total requests/s at normal peak.', 'Everyone opens the lobby count and the daily reward (approx.).', 'One app server handles about 1,000 requests a second (approx.).', 'All numbers are rough approximations.']
   },
   traffic: { curve: 'consumer-evening', sources: { 'game-client': 0.9, 'web-browser': 0.1 }, params: {} },
   requires: {}, palette: null,
@@ -134,9 +134,9 @@ export default {
   events: [ { id: 'viral-spike', at: '20:00', params: { factor: 2 } }, { id: 'hot-key', at: '20:30', params: { share: 0.3 } } ],
   eventPool: ['zone-outage', 'cache-stampede'],
   numbers: [
-    { label: 'Position updates per second at peak', value: 9750, unit: 'msg/s', how: '15,000 × 0.65 (approx.)', ask: true },
-    { label: 'Servers for the request and login calls', value: 8, unit: 'servers', how: '15,000 × 0.35 other calls ÷ about 1,000 per server ≈ 5, plus room for the spike (approx.)', ask: true },
-    { label: 'Open connections at peak', value: 300000, unit: 'sockets', how: 'About 3,000 matches × 100 players = 300,000 (approx.)' }
+    { label: 'Simulated position updates per second at the normal peak', value: 9750, unit: 'msg/s', how: '15,000 simulated requests/s × 0.65 position messages = 9,750 updates/s before the launch spike.', ask: true },
+    { label: 'App servers at 70% utilization for uncached non-position traffic', value: 8, unit: 'servers', how: 'The sample has 15,000 × 0.35 = 5,250 other calls/s. At 1,000 calls/s × 0.70 utilization, round 5,250 ÷ 700 up to 8 servers before the launch spike. Caching can reduce the installed fleet.', ask: true },
+    { label: 'Open player connections at full scale', value: 300000, unit: 'sockets', how: '3,000 simultaneous matches × 100 connected players = 300,000 sockets. At 10 updates/s per player, the full deployment receives 3 million position updates/s.' }
   ],
   hints: [
     'Players stay connected for minutes. Which part holds a connection open, and which part answers the same question for everyone?',

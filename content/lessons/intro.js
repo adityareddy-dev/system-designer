@@ -83,7 +83,7 @@ export default {
       "beats": [
         {
           "at": 0,
-          "caption": "Build the back end of an app, then see what holds under traffic. Each moving dot is a request from a person using your app."
+          "caption": "Build the back end of an app, then see what holds under traffic. Moving dots show requests flowing through your design."
         },
         {
           "at": 0,

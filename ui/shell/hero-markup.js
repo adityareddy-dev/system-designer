@@ -55,8 +55,8 @@ export function heroHtml() {
         <div class="tl-plot">
           <div class="tl-legend"><span><i></i>Offered</span><span><i></i>Served</span><time>19:20</time></div>
           <svg viewBox="0 0 600 90" preserveAspectRatio="none" aria-hidden="true">
-            <path class="tl-grid" d="M0 1H600 M0 30H600 M0 60H600 M0 89H600 M38 0V90 M150 0V90 M377 0V90"/>
-            <path class="tl-marker" d="M38 0V90"/>
+            <path class="tl-grid" d="M0 1H600 M0 30H600 M0 60H600 M0 89H600 M37.5 0V90 M150 0V90 M375 0V90"/>
+            <path class="tl-marker" d="M37.5 0V90"/>
             <path class="tl-lost"/><path class="tl-offered"/><path class="tl-served"/>
           </svg>
           <div class="tl-axis"><span>19:20</span><span>20:00</span><span>21:00</span><span>22:00</span></div>

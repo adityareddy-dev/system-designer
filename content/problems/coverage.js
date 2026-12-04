@@ -81,7 +81,7 @@ export default {
   events: [ { id: 'thundering-herd', at: '12:00', params: { factor: 3, types: ['read'] } }, { id: 'bot-scraping', at: '12:05' } ],
   eventPool: ['hot-key', 'db-failover'],
   numbers: [
-    { label: 'Buy attempts per second at peak', value: 7500, unit: 'writes/s', how: '25,000 × 0.3 (approx.)', ask: true },
+    { label: 'Buy attempts per second during the noon rush', value: 750, unit: 'writes/s', how: '25,000 × 0.1 on the drop curve × 0.30 writes = 750/s. The synchronized rush triples reads only. This estimate counts customer attempts before retries.', ask: true },
     { label: 'Units that can be sold', value: 5000, unit: 'units', how: 'The whole stock, which a crowd of millions fights for (approx.)', ask: true },
     { label: 'Attempts that must fail politely', value: 99, unit: 'percent', how: 'Almost every attempt meets a sold-out item once the 5,000 units are taken (approx.)' }
   ],

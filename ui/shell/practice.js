@@ -110,7 +110,10 @@ export function renderPractice(host, ctx, route) {
   search.addEventListener('input', () => {
     st.q = search.value.trim().slice(0, 80);
     clearTimeout(timer);
-    timer = setTimeout(() => commit(true), 140);
+    const searchRoute = location.hash;
+    timer = setTimeout(() => {
+      if (location.hash === searchRoute) commit(true);
+    }, 140);
     renderResults();
   });
   sortSel.addEventListener('change', () => { st.o = sortSel.value; commit(true); });
@@ -274,6 +277,7 @@ export function renderPractice(host, ctx, route) {
       const next = parseState(r.query);
       const ser = JSON.stringify(toQuery(next));
       if (ser === lastSerialized) return;
+      clearTimeout(timer);
       st = next; lastSerialized = ser;
       search.value = st.q; sortSel.value = st.o;
       renderAll();

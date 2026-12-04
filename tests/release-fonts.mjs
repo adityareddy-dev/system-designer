@@ -10,7 +10,10 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 const dist = fs.mkdtempSync(path.join(os.tmpdir(), 'system-designer-fonts-'));
 try {
   const source = fs.readFileSync(path.join(root, 'tools/release.mjs'), 'utf8');
-  const staticAssets = source.slice(source.indexOf('function copy('), source.indexOf("for (const f of ['privacy.html'"));
+  const copyStart = source.indexOf('function copy(');
+  const pagesStart = source.indexOf('for (const f of [', copyStart);
+  assert.ok(copyStart >= 0 && pagesStart > copyStart, 'locate release asset copying before the page list');
+  const staticAssets = source.slice(copyStart, pagesStart);
   vm.runInNewContext(staticAssets, { fs, path, root, dist });
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   const href = html.match(/<link rel="stylesheet" href="([^"]*fonts\.css)"/)[1];

@@ -15,7 +15,7 @@ const NOTES = {
   'video-on-demand': ['Each viewer fetches one 2 MB chunk every 4 seconds.'],
   'live-streaming': ['Each live piece is 1 MB and covers 2 seconds.'],
   'food-delivery': ['Use the payment share to estimate order rate. Card data stays with the payment company.'],
-  'restaurant-reservations': ['Estimate bookings from the write share at the Friday peak.'],
+  'restaurant-reservations': ['Use the normal peak to estimate bookings and lookups. For the Friday crowd, multiply the arrival rate by the curve at the event time and the crowd factor.'],
   'hotel-booking': ['Split peak traffic into searches, page views and booking steps using the request mix.'],
   'concert-ticket-drop': ['Use the rush multiplier and the request mix to estimate seat holds and payments.'],
   'smart-home-hub': ['Each hub sends a batch of device states every few minutes.'],

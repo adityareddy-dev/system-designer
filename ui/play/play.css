@@ -333,7 +333,7 @@
 .pl-verdict--bad { background: color-mix(in srgb, var(--bad) 16%, transparent); color: var(--bad); }
 
 /* hints */
-.pl-hints { position: absolute; right: 344px; bottom: calc(var(--pl-hud-h, 126px) + 24px); width: 340px; max-width: calc(100% - 24px); max-height: 60%; z-index: var(--z-drawer); display: flex; flex-direction: column; padding: 12px; animation: pl-rise2 var(--dur-3) var(--ease-out); }
+.pl-hints { --hints-bottom: calc(var(--pl-hud-h, 126px) + 24px); position: absolute; right: 344px; bottom: var(--hints-bottom); width: 340px; max-width: calc(100% - 24px); max-height: min(60%, calc(100% - var(--hints-bottom) - 12px)); z-index: var(--z-drawer); display: flex; flex-direction: column; padding: 12px; animation: pl-rise2 var(--dur-3) var(--ease-out); }
 @keyframes pl-rise2 { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 .pl-hints-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
 .pl-hints-head .pl-muted { flex: 1; font-size: 12px; }
@@ -556,7 +556,7 @@
   .pl-root:not([data-phase="build"]) .pl-req { display: none; }
   .pl-req { max-height: 40%; }
   .pl-inspector { max-height: 100%; min-height: 0; border-radius: var(--radius-4) var(--radius-4) var(--radius-2) var(--radius-2); }
-  .pl-hints { right: 8px; left: 8px; width: auto; bottom: 64px; }
+  .pl-hints { --hints-bottom: 64px; right: 8px; left: 8px; width: auto; }
   .pl-issues { left: 8px; right: 8px; width: auto; bottom: 70px; }
   .pl-caption { bottom: 124px; font-size: 14px; }
   /* the card starts under the step picker and tools row, whose height changes with the width */

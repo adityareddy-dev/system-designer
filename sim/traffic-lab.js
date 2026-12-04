@@ -40,7 +40,8 @@ export function runTrafficLab(catalog, problem, designId) {
   let peakApp = 0;
   sim.start();
   sim.advance(from);
-  while (sim.clockMs < until && sim.tick()) {
+  // Each tick measures the interval starting at the previous clock value.
+  while (sim.clockMs <= until && sim.tick()) {
     const state = sim.state();
     const { offeredRps, successRps, failRps } = state.traffic;
     const active = state.events.some(e => e.id === 'viral-spike' && e.active);

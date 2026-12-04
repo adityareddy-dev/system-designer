@@ -30,9 +30,9 @@ export default {
   events: [ { id: 'flash-crowd', at: '17:00', params: { factor: 3 } }, { id: 'cache-stampede', at: '12:10' } ],
   eventPool: ['db-failover', 'replication-lag'],
   numbers: [
-    { label: 'Bookings per second at peak', value: 225, unit: 'writes/s', how: '1,500 × 0.15 (approx.)', ask: true },
-    { label: 'Lookups per second at peak', value: 1200, unit: 'req/s', how: '1,500 × 0.8 (approx.)', ask: true },
-    { label: 'App servers at 60 percent busy', value: 3, unit: 'servers', how: '1,500 ÷ 1,000 per server ÷ 0.6 ≈ 3 (approx.). Add one more for the 3 times spike.' }
+    { label: 'Bookings per second at the normal peak', value: 225, unit: 'writes/s', how: '1,500 × 0.15 (approx.)', ask: true },
+    { label: 'Lookups per second at the normal peak', value: 1200, unit: 'req/s', how: '1,500 × 0.8 (approx.)', ask: true },
+    { label: 'App servers at up to 60% utilization during the Friday rush', value: 6, unit: 'servers', how: 'At normal peak, 1,500 ÷ 600 rounds up to 3 servers. At 17:15 the evening curve reaches 0.71 while the crowd is still 3 times normal: 1,500 × 0.71 × 3 = 3,195 requests/s. At 600 requests/s per server, round up to 6 before any work is offloaded.' }
   ],
   hints: [
     'Looking and booking need different promises. Which can use an old copy and which cannot?',
@@ -117,7 +117,7 @@ export default {
   brief: 'People view their week, create meetings and invite others. Each invite sends an email or phone alert. Monday at 9 am everyone opens the calendar at once. A repeated send must never produce two invites, and a slow email partner must not slow the calendar.',
   clarify: [
     { q: 'Must an alert arrive instantly?', a: 'Within a minute is fine. The calendar page itself must be quick.' },
-    { q: 'What if the email partner limits us?', a: 'It will, at busy times. Alerts wait in a line and go out when the partner allows.' },
+    { q: 'What if the email partner limits us?', a: 'At 09:00 the quota drops to 400 emails/s for 20 minutes. Ordinary demand is below that. If sends and retries exceed the quota, workers leave the extra alerts queued.' },
     { q: 'What if a message is delivered twice?', a: 'The guest must still see one invite, so each invite carries a unique key.' }
   ],
   requirements: {
@@ -125,7 +125,7 @@ export default {
     mix: { read: 0.79, write: 0.12, notify: 0.03, login: 0.06 }, latencyP99Ms: { default: 400, notify: 60000 }, availability: 0.999,
     dataSafety: 'no-loss', readYourWrites: true, compliance: [], budgetPerMonth: 7500, storageTb: 0.5,
     userRegions: { us: 0.6, eu: 0.4 }, homeRegion: 'us',
-    notes: ['About 144 new meetings a second at the Monday peak (approx.).', 'On a busy morning the email partner slows to a few dozen messages a second (approx.).', 'All numbers are rough approximations.']
+    notes: ['About 144 new meetings a second at the Monday peak (approx.).', 'The email provider normally accepts 1,000 emails/s. Its 09:00 limit cuts that quota to 40% for 20 minutes.', 'All numbers are rough approximations.']
   },
   traffic: { curve: 'business-hours', sources: { 'web-browser': 0.6, 'mobile-app': 0.4 }, params: {} },
   requires: {}, palette: null,
@@ -135,10 +135,10 @@ export default {
   numbers: [
     { label: 'Alerts to send per second at peak', value: 36, unit: 'msg/s', how: '1,200 × 0.03 (approx.)', ask: true },
     { label: 'Calendar views per second at peak', value: 948, unit: 'req/s', how: '1,200 × 0.79 (approx.)', ask: true },
-    { label: 'Alerts the partner takes while limiting us', value: 14, unit: 'msg/s', how: 'At 40 percent of the 36 a second, so a line forms and drains later (approx.)' }
+    { label: 'Email provider quota during the 09:00 limit', value: 400, unit: 'emails/s', how: '1,000 emails/s × 0.40 = 400 emails/s. One provider can still handle the normal peak of 36 alerts/s.' }
   ],
   hints: [
-    'The email partner slows down at 9 am. Where do the extra alerts wait?',
+    'Compare the reduced email quota with peak alerts. Where should work wait if a later burst exceeds the quota?',
     'A queue holds alerts and workers send them at the pace the partner allows. A key on each invite makes a repeat harmless.',
     'Load balancer, servers, cache for views, SQL database, idempotency store, queue, workers, email provider.'
   ],
@@ -186,7 +186,7 @@ export default {
   eventPool: ['region-outage', 'cache-stampede'],
   numbers: [
     { label: 'Reads per second at peak', value: 792, unit: 'req/s', how: '800 × 0.99 (approx.)', ask: true },
-    { label: 'Reads per second in a 5 times crowd', value: 4000, unit: 'req/s', how: '800 × 5 (approx.)', ask: true },
+    { label: 'Reads per second in a 5 times crowd', value: 3960, unit: 'req/s', how: '800 × 5 × 0.99 reads = 3,960 reads/s.', ask: true },
     { label: 'Page size', value: 20, unit: 'KB', how: 'A small page of text and a few icons (approx.)' }
   ],
   hints: [
@@ -301,7 +301,7 @@ export default {
     designs: [ { name: 'Stream, alarm processor and tiered storage', why: 'The stream takes every reading and survives gaps. A processor checks limits within seconds, the time-series database holds the recent five days, and a nightly job moves older data to object storage as one-minute averages.',
       graph: { nodes: [S('machines', 'iot-device', -60), S('eng', 'admin-console', 80),
         N('lb', 'network-lb', X[1], 10, { zones: 2 }), N('api', 'vm-fleet', X[2], 10, { units: 12, zones: 2 }),
-        N('es', 'event-stream', X[3], -60, { units: 2 }), N('sp', 'stream-processor', X[4], -120, { units: 2 }), N('ts', 'timeseries-db', X[4], 10, { units: 3, knobs: { retentionDays: 5 } }),
+        N('es', 'event-stream', X[3], -60, { units: 3 }), N('sp', 'stream-processor', X[4], -120, { units: 2 }), N('ts', 'timeseries-db', X[4], 10, { units: 3, knobs: { retentionDays: 5 } }),
         N('obj', 'object-storage', X[5], 10), N('alerts', 'alerting', X[5], -120), N('pager', 'pager', X[6], -120), N('metrics', 'metrics', X[3], 130)],
         edges: [['machines', 'lb'], ['eng', 'lb'], ['lb', 'api'], ['api', 'es'], ['es', 'sp'], ['es', 'ts'], ['sp', 'alerts'], ['alerts', 'pager'], ['es', 'obj'], ['api', 'ts'], ['api', 'metrics'], ['ts', 'metrics'], ['metrics', 'alerts']] },
       expect: { score: 850, costPerMonth: 12000 } } ],
@@ -330,7 +330,7 @@ export default {
     mix: { stream: 0.75, read: 0.1, login: 0.1, write: 0.05 }, latencyP99Ms: { default: 400, stream: 2000 }, availability: 0.995,
     dataSafety: 'rpo-1m', readYourWrites: false, compliance: [], budgetPerMonth: 60000, storageTb: 30,
     userRegions: { us: 0.4, eu: 0.35, apac: 0.25 }, homeRegion: 'us',
-    notes: ['The update is about 5 GB, cut into 8 MB pieces (approx.).', 'Most pieces are asked for by millions of players in one hour (approx.).', 'All numbers are rough approximations.']
+    notes: ['The full-scale update is about 5 GB in 8 MB pieces. The practice run uses a smaller traffic sample with 2 MB stream chunks.', 'Most pieces are asked for by millions of players in one hour (approx.).', 'All numbers are rough approximations.']
   },
   traffic: { curve: 'drop', sources: { 'game-client': 0.9, 'web-browser': 0.1 }, params: { dropAt: '10:00' } },
   requires: {}, palette: null,
@@ -338,26 +338,26 @@ export default {
   events: [ { id: 'flash-crowd', at: '10:00', params: { factor: 3 } }, { id: 'cost-blowout', at: '12:00' } ],
   eventPool: ['cache-stampede', 'zone-outage'],
   numbers: [
-    { label: 'Piece requests per second at peak', value: 900, unit: 'req/s', how: '1,200 × 0.75 (approx.)', ask: true },
-    { label: 'Data to send in the first hour', value: 12000, unit: 'TB', how: 'About 2.4 million players × 5 GB ≈ 12 PB, which is 12,000 TB (approx.)', ask: true },
-    { label: 'Share served from the edge copy', value: 0.99, unit: 'of pieces', how: 'The same pieces are requested by everyone, so a CDN hits almost always (approx.)' }
+    { label: 'Simulated piece requests per second in the 10 am rush', value: 270, unit: 'req/s', how: '1,200 × 0.1 on the drop curve × 3 for the crowd × 0.75 stream requests = 270 pieces/s.', ask: true },
+    { label: 'Data for the full-scale launch in the first hour', value: 12000, unit: 'TB', how: '2.4 million players × 5 GB = 12 PB, or 12,000 TB. The practice simulation runs a smaller traffic sample.', ask: true },
+    { label: 'Piece requests served by a warm five-minute CDN cache', value: 0.92, unit: 'of pieces', how: 'The CDN starts at 92% hits. A five-minute lifetime uses this base rate, so about 92 of every 100 warm piece requests stop at the edge. The other eight continue toward the origin shield.' }
   ],
   hints: [
     'Millions ask for the same pieces. What should answer them, and what should never see them?',
-    'A CDN with a very long copy time and an origin shield serves each piece from the origin only a few times.',
+    'A CDN can reuse a piece across players. An origin shield can combine simultaneous misses from several edge locations.',
     'CDN, origin shield, object storage for the pieces; a separate small path of servers for login and profiles.'
   ],
   editorial: {
-    summary: 'The pieces never change, so they are the ideal thing to cache. A CDN with a long time-to-keep serves almost all of them, an origin shield collapses misses into one fetch, and object storage is only touched a few times per piece.',
-    designs: [ { name: 'Long edge copies and an origin shield', why: 'The CDN keeps each piece for a week, so it fetches it from the origin once per edge location. The shield collapses those into one trip to object storage. Login and profile calls use a small separate set of servers and are never queued behind downloads.',
+    summary: 'Every player on the same platform needs identical pieces. The CDN answers most requests from its cache. When several edge locations miss the same piece, the origin shield can combine their fetches before they reach object storage.',
+    designs: [ { name: 'Long edge copies and an origin shield', why: 'The CDN reuses each piece for five minutes at an edge location. An origin shield combines simultaneous misses so a popular piece needs fewer trips to object storage. Login and profile calls use a small separate set of servers and are never queued behind downloads.',
       graph: { nodes: [S('game', 'game-client', -60), S('web', 'web-browser', 80),
-        N('cdn', 'cdn', X[1], -60, { knobs: { ttlSec: 604800, coalesce: true } }), N('shield', 'origin-shield', X[2], -60), N('obj', 'object-storage', X[3], -60),
+        N('cdn', 'cdn', X[1], -60, { knobs: { ttlSec: 300, coalesce: true } }), N('shield', 'origin-shield', X[2], -60), N('obj', 'object-storage', X[3], -60),
         N('lb', 'regional-lb', X[1], 120, { zones: 2 }), N('api', 'vm-fleet', X[2], 120, { units: 6, zones: 2 }), N('db', 'kv-store', X[3], 120, { units: 2 }),
         N('metrics', 'metrics', X[4], 120), N('alerts', 'alerting', X[5], 120)],
         edges: [['game', 'cdn'], ['web', 'cdn'], ['cdn', 'shield'], ['shield', 'obj'], ['cdn', 'lb'], ['game', 'lb'], ['web', 'lb'], ['lb', 'api'], ['api', 'db'], ['api', 'metrics'], ['metrics', 'alerts']] },
       expect: { score: 850, costPerMonth: 40000 } } ],
     tradeoffs: [
-      'A week-long copy time almost removes origin load. It needs versioned file names, so a fixed file is never served stale.',
+      'A longer cache lifetime can reduce refetches further. Versioned file names let a new build take effect without waiting for old pieces to expire.',
       'A cheaper bulk CDN tier costs less per terabyte but is slower. Many studios use it for patches.',
       'Letting players share pieces with each other cuts bandwidth further, but adds complexity and trust questions.',
       'Spreading the release over a few hours smooths the peak and the cost.'

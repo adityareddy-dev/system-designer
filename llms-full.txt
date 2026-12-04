@@ -569,7 +569,7 @@ Meet System Designer: a free browser game with 82 system design problems, 41 les
 
 A box labelled cache is easy to draw. Knowing what happens when that cache empties at lunchtime is harder. System Designer turns that gap into something you can play.
 
-Build a real architecture, press Start and fast-forward through a whole day of traffic. A link goes viral. A building loses power. A provider asks you to slow down. Every request flows through your design as moving light, so you can see where the work goes and where it gets stuck.
+Build a real architecture, press Start and fast-forward through a whole day of traffic. A link goes viral. A building loses power. A provider asks you to slow down. Moving dots show the flow of requests through your design, so you can see where the work goes and where it gets stuck.
 
 Start with a small system
 

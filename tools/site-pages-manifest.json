@@ -512,8 +512,8 @@
     "lastmod": "2026-11-20"
   },
   "guides/introducing-system-designer/index.html": {
-    "sha": "00ecec225f5363d4cce5ff84845ec7d98b89ea285094f178ac33930ec706425d",
-    "lastmod": "2026-11-20"
+    "sha": "9fe8c2779f9e8d51433fc7c66992fdf3644293faa739e38282a6e23b81fe2d3e",
+    "lastmod": "2026-12-04"
   },
   "guides/notification-service-walkthrough/index.html": {
     "sha": "3c1b878503391e72ca48a11aa882fefda782651df3209b0114a068f99d0f07e5",
@@ -536,8 +536,8 @@
     "lastmod": "2026-11-20"
   },
   "index.html": {
-    "sha": "d734a438f040211dbdb42f8083d451cffbe1ef5b3b51ee3027436002cceaa33f",
-    "lastmod": "2026-11-20"
+    "sha": "e23a211c16d854a71f1868b086d11dc1c80d0e22ad0995edc88d03f33ba67eae",
+    "lastmod": "2026-12-04"
   },
   "interview/design-a-chat-system/index.html": {
     "sha": "eae1499df25694fdd2aa6d4594dcd4f91a79685096983e7cc62682d0e69544c8",
@@ -628,8 +628,8 @@
     "lastmod": "2026-11-20"
   },
   "learn/intro/index.html": {
-    "sha": "3122aca795f078e2bd22132498708c107bec721384174965390d0e08f7fc3a56",
-    "lastmod": "2026-11-20"
+    "sha": "2e936cd735f799765d419c4237da7d3444a235a26674788a3c19a71657782b81",
+    "lastmod": "2026-12-04"
   },
   "learn/lead-interview/index.html": {
     "sha": "bbc8f66a58f5b461caa191c5f9d89d527f88a274bf3eeb871c760396fefa432a",
@@ -640,8 +640,8 @@
     "lastmod": "2026-11-20"
   },
   "learn/load-balancing/index.html": {
-    "sha": "b90581a5bfa015db7f1b04fbad102b2faff5fc773926ec9b01bc49efa94a8567",
-    "lastmod": "2026-11-20"
+    "sha": "284633f431b1ff785de4032d3bc3602444881a82a9e4e003a538737e186c12f4",
+    "lastmod": "2026-12-04"
   },
   "learn/logs-traces/index.html": {
     "sha": "3b34529bf2aca8712f21f6918a91a4ab21f02ee98b376747817f9099f689e3ab",
@@ -688,8 +688,8 @@
     "lastmod": "2026-11-20"
   },
   "learn/requests-and-latency/index.html": {
-    "sha": "637b5e59a93f4bef979d33a090a6d70a5f6ee41bcee8d9331ab4d379af21554c",
-    "lastmod": "2026-11-20"
+    "sha": "b376a405c6603473f84fde45a78e932e45c3295fbeaed1c0f74131dfe0063796",
+    "lastmod": "2026-12-04"
   },
   "learn/running-migrations/index.html": {
     "sha": "d6b483dc3d45a524f25dc3d6b5d868356f5fe69318bb50c6ef4e78966c6030c9",
@@ -752,8 +752,8 @@
     "lastmod": "2026-11-20"
   },
   "p/battle-royale/index.html": {
-    "sha": "cc2322ea80b45b37e3ae8e1d4489f4675bfa2e4a5efa2ba1b686586a5dabc3f2",
-    "lastmod": "2026-11-20"
+    "sha": "5786df8ef526e7b006851c83f518e1982e70f800aaebcd8d1d1df71f52ec49f1",
+    "lastmod": "2026-12-04"
   },
   "p/benefits-portal/index.html": {
     "sha": "bfeb5cd5749b63f50d06bcd26a8a572e226f8b28fa6d79eee9a80342ed518889",
@@ -772,8 +772,8 @@
     "lastmod": "2026-11-20"
   },
   "p/calendar-invites/index.html": {
-    "sha": "7125cdd0425c165c81e418e4611478552c20f113cb1a954622b087ee860250d7",
-    "lastmod": "2026-11-20"
+    "sha": "75a9cae0aaf2eff72ec8e156dc8e298ebc767d805e371c53f0ebbb7649a97e60",
+    "lastmod": "2026-12-04"
   },
   "p/call-routing/index.html": {
     "sha": "559227a5371ff1d912c405e71323de3971f1f4142cb7e536a2981e15bfe8f224",
@@ -796,8 +796,8 @@
     "lastmod": "2026-11-20"
   },
   "p/comments-and-likes/index.html": {
-    "sha": "cb707a1327359d8dc8383f573d8d3142b0ad0980edf3e886f8898f73385a4124",
-    "lastmod": "2026-11-20"
+    "sha": "32d83ab200865a847d898cc18cfa185b7e969840e2cd54758a797f1b5d221697",
+    "lastmod": "2026-12-04"
   },
   "p/concert-ticket-drop/index.html": {
     "sha": "d0dd7526fd642491df96e44d9a220feebd86cc1e5089055d5f9b0f94dd511a57",
@@ -856,8 +856,8 @@
     "lastmod": "2026-11-20"
   },
   "p/game-patch-day/index.html": {
-    "sha": "eaad9c12fa021d24ff058293cf4f5a6f7d7cd8fe30f6e5751851caa6c6e5a1fe",
-    "lastmod": "2026-11-20"
+    "sha": "43f27dde9de08b34046b2772be0f9cf69338984e15e06494176c2ff3aa881548",
+    "lastmod": "2026-12-04"
   },
   "p/group-chat-presence/index.html": {
     "sha": "1159e6cf863252213dd0aedd2964b5b5806b3b44e3af915a5a192d3d037d7c86",
@@ -880,8 +880,8 @@
     "lastmod": "2026-11-20"
   },
   "p/invoicing-billing/index.html": {
-    "sha": "e35e8a5ac6115469997d937b22a1804049a55b97d2e721d5b008b19218f5a209",
-    "lastmod": "2026-11-20"
+    "sha": "29949de98f9bfcf65f76260cd344e13f85c64953a6c0aa21a240ca3572c3cfd9",
+    "lastmod": "2026-12-04"
   },
   "p/job-scheduler/index.html": {
     "sha": "b5d3246cee3379f65ec90b2331ca39409fa3bd8b72dc02c88b40d0105f3e4d9d",
@@ -932,8 +932,8 @@
     "lastmod": "2026-11-20"
   },
   "p/observability-platform/index.html": {
-    "sha": "bb6b66203e11b8a882ab17696ac3e4331eac75841acd7058486bd697de618a51",
-    "lastmod": "2026-11-20"
+    "sha": "35136546c0f1824a5c66644d11f8ff38873fa5c2802f8a1419935323785ef099",
+    "lastmod": "2026-12-04"
   },
   "p/online-exam/index.html": {
     "sha": "f4dc36b1edc4e2b1291f9ad11c50db57e206f457f04c0a720955e268700467f5",
@@ -976,8 +976,8 @@
     "lastmod": "2026-11-20"
   },
   "p/restaurant-reservations/index.html": {
-    "sha": "3968599b82946065f131e4b5fc4ac11d81326976e3dcce179d2b52d3fc036da2",
-    "lastmod": "2026-11-20"
+    "sha": "3a5390a84b09e496364d90905bbfbdb558c047439aced1df9dca5cefd6cde856",
+    "lastmod": "2026-12-04"
   },
   "p/ride-hailing-dispatch/index.html": {
     "sha": "fc895ce2d12716ebafeaccffd80417da77f684920b02c1b9b1b7af3c9d69f152",

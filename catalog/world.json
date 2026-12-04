@@ -40,7 +40,7 @@
     "deadline": "computed: base consumer-evening scaled by 0.4, then a linear climb to 1.0 at params.deadlineAt, then 0.1",
     "drop": "computed: flat 0.1 with the drop handled by a flash-crowd event at params.dropAt"
   },
-  "ttlHitAdjust": { "note": "Change to an element's default hitRate by TTL, clamped to 0.2..0.99.", "5": -0.35, "60": -0.1, "300": 0, "3600": 0.04, "86400": 0.07 },
+  "ttlHitAdjust": { "note": "Change to an element's default hitRate by TTL, clamped to 0.2..0.99.", "5": -0.35, "30": -0.2, "60": -0.1, "300": 0, "3600": 0.04, "86400": 0.07, "604800": 0.07 },
   "tiers": { "S": { "capacity": 0.5, "cost": 0.5 }, "M": { "capacity": 1, "cost": 1 }, "L": { "capacity": 2, "cost": 2 }, "XL": { "capacity": 4, "cost": 4.2 } },
   "response": {
     "note": "How long problems take to notice and fix. Detection uses the fastest detector present; repair is reduced by each speedup present (multiplied).",
@@ -63,10 +63,10 @@
     "max": 1000,
     "weights": { "reliability": 400, "latency": 200, "safety": 200, "cost": 200 },
     "reliability": "400 x clamp(1 - missNines / 2, 0, 1), where missNines = max(0, log10((1 - actual) / (1 - target))). One nine short scores 200, two nines short scores 0.",
-    "latency": "200 x the traffic-weighted share of simulated minutes whose p99 met the target for interactive types, times the share of requests served. A type's target is its own entry, else the larger of the problem default and the type's natural budget.",
-    "safety": "Start at 200. Minus 100 if any acknowledged durable write was lost under a 'no-loss' requirement (minus 40 under 'rpo-1m' if more than 1 minute of writes was lost). Minus 50 if any duplicate non-idempotent request (payment, message, notify, sync, write, webhook) went through. Minus 30 if stale reads exceeded 1 percent where 'read-your-writes' is required. Minus 40 per failed compliance check. Floor 0.",
-    "cost": "200 if monthly cost is at or under budget; falls linearly to 0 at 2 times budget. Safety and cost points are also multiplied by the share of requests served, so a design that serves nothing scores nothing.",
-    "pass": "availability at or above target AND latency share at least 0.95 with every interactive type at least 0.8 AND safety at least 150 with no lost write beyond the data-safety rule, no duplicate, no failed compliance check and no stale reads over 1 percent where read-your-writes is required AND cost at or under budget.",
+    "latency": "A passing latency check earns 200 points. Below it, award 200 times the served interactive traffic share that met its p99 target. Scale by availability when availability misses its own target. A type-specific target takes precedence. Otherwise use the problem default, keeping a longer natural budget when it is at least 1,000 ms. With no problem default, use the natural budget.",
+    "safety": "Start at 200. Subtract 100 for lost writes under a no-loss requirement, or 40 when losses exceed the one-minute recovery allowance. Subtract 50 for duplicates, 30 when read-your-writes staleness exceeds 0.1%, and 40 per failed compliance or data promise. Floor at zero. Scale by availability when availability misses its own target.",
+    "cost": "Start at 200 within budget and fall linearly to zero at twice the budget. Subtract the measured idle-capacity penalty, floor at zero, then scale by availability when availability misses its own target.",
+    "pass": "Meet the availability target and the workload’s latency share target (90% on Easy and 95% otherwise unless specified). Each measured interactive request type must reach 80%. Keep safety at 150 points or more, stay within the data-loss allowance, allow no duplicates or failed compliance or data promises, keep read-your-writes staleness at or below 0.1%, and stay within budget.",
     "stars": { "1": "pass", "2": "pass and total at least 800", "3": "pass and total at least 920" }
   }
 }

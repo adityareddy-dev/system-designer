@@ -17,7 +17,7 @@ export function makeGuides({ problems, lessons, catalog, accountLive }) {
     make('introducing-system-designer','Build the system. Survive the day. See why it held.',
       `Meet System Designer: a free browser game with ${problems.length} system design problems, ${lessons.length} lessons and a traffic day that puts your decisions to work.`, ({p,l})=>`
 ${para('A box labelled cache is easy to draw. Knowing what happens when that cache empties at lunchtime is harder. System Designer turns that gap into something you can play.')}
-${para('Build a real architecture, press Start and fast-forward through a whole day of traffic. A link goes viral. A building loses power. A provider asks you to slow down. Every request flows through your design as moving light, so you can see where the work goes and where it gets stuck.')}
+${para('Build a real architecture, press Start and fast-forward through a whole day of traffic. A link goes viral. A building loses power. A provider asks you to slow down. Moving dots show the flow of requests through your design, so you can see where the work goes and where it gets stuck.')}
 <h2>Start with a small system</h2>
 <p>You do not need to know what a load balancer is. ${l('intro')} starts with a phone, a server and a database. When more people arrive, you add capacity, spread requests and remember repeated answers. The parts have a job before they have a name to memorise.</p>
 <p>If you already build software, try the ${p('url-shortener')}. It sounds small: save a long address, return a short one, look it up later. Then ask how the same link behaves when a crowd taps it together. Read the constraints, make your estimate and see whether your explanation survives a day.</p>
