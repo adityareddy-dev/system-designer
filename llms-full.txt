@@ -1,6 +1,6 @@
 # System Designer
 
-A free browser game for learning system design. Practise 82 problems across 15 industries, study 41 lessons and see how your architecture handles spikes, outages and retries.
+A free browser game for learning system design. Practise 86 problems across 15 industries, study 41 lessons and see how your architecture handles spikes, outages and retries.
 
 ## Interview preparation
 
@@ -565,7 +565,7 @@ Design a chat system
 By Aditya Reddy
 https://systemdesigner.io/guides/introducing-system-designer/
 
-Meet System Designer: a free browser game with 82 system design problems, 41 lessons and a traffic day that puts your decisions to work.
+Meet System Designer: a free browser game with 86 system design problems, 41 lessons and a traffic day that puts your decisions to work.
 
 A box labelled cache is easy to draw. Knowing what happens when that cache empties at lunchtime is harder. System Designer turns that gap into something you can play.
 
@@ -593,7 +593,7 @@ The debrief is written in plain words. It tells you which event hurt, where requ
 
 More than one way to practise
 
-There are 41 lessons and 82 problems across 15 industries. Lessons focus on one mechanism. Problems put several mechanisms together, from small services to systems where an outage, an unfair customer or a late queue changes the answer.
+There are 41 lessons and 86 problems across 15 industries. Lessons focus on one mechanism. Problems put several mechanisms together, from small services to systems where an outage, an unfair customer or a late queue changes the answer.
 
 Try Notification service when you want to separate accepting work from finishing it. Try One-to-one chat when bad connections and repeated messages matter. Use How to lead a design interview before a timed attempt. Interview mode on Medium and Hard problems asks you to lead the discussion and defend choices with evidence.
 
@@ -832,6 +832,227 @@ An experiment with a prediction, result and reason for the next change.
 A trade-off tied to a requirement and a condition that would reverse your choice.
 
 A report is a record of one attempt. Revisit a different problem using the same mechanism, or try a New twist after passing in Practice, to check whether the idea transfers. Keep the traffic score separate from checked learning progress and from your own review of the written explanation.
+
+# Zero to Staff: a beginner-to-Staff system design path
+
+By Aditya Reddy
+https://systemdesigner.io/guides/zero-to-staff-path/
+
+Sixteen sessions in four stages, from your first request to Staff interview loops on edge delivery, observability and global identity. Every step links a real lesson and problem.
+
+This path takes you from your first system to the kind of design a Staff interview expects. It runs in four stages and sixteen sessions. Each session names the lessons to read, the problems to build and the mode to use. Practice mode lets you investigate. Interview mode asks you to lead.
+
+Go in order. Later stages assume the habits from earlier ones: estimate first, predict the first failure and change one thing at a time. If a session feels shaky, repeat it with another problem before you move on.
+
+Open the Zero to Staff path in Practice. It follows these stages with two extra problems, and Up next always shows your next step.
+
+How each session works
+
+Read the linked lessons and try their exercises.
+
+Read the problem brief and answer the clarifying questions before you draw.
+
+Write your estimate and the part you expect to fail first.
+
+Run the full day, then change one decision and run it again.
+
+Write two sentences: what you changed and what the result proved.
+
+Stage 1: Zero to basics
+
+Learn what a request does, put numbers on it and keep it fast. These sessions build the habits every later stage uses.
+
+Session 1: Follow one request
+
+Lessons: Your first system · What a request is, and p50 versus p99.
+
+Problem: URL shortener · Practice mode.
+
+Trace a short link from the phone to the store and back. Name each step and where the time goes. Build the shortener without the editorial and write down the first part you expect to break.
+
+URL shortener: Play this problem.
+
+Session 2: Estimate before you draw
+
+Lessons: Numbers you can do in your head · Remembering answers.
+
+Problem: News site · Practice mode.
+
+Turn the audience into reads per second at the peak. Decide which pages can be shared and how stale they may be. Predict how much load a cold cache sends to the origin, then run the day and compare.
+
+News site: Play this problem.
+
+Session 3: Spread load and go to the edge
+
+Lessons: Spreading load · Copies near users.
+
+Problem: Status page · Practice mode.
+
+A status page must stay up when everything else is down. Serve it from the edge, spread the rest across zones and check what still works when one building loses power.
+
+Status page: Play this problem.
+
+Stage 2: Core Senior patterns
+
+Handle crowds, limits, copies, safe changes and work that can wait. This is the toolkit most Senior interviews probe.
+
+Session 4: Survive a known crowd
+
+Lessons: Adding servers, and why it is late.
+
+Problem: Patch day downloads · Practice mode.
+
+A patch drops and everyone downloads at once. New servers take minutes to start, so decide what to scale before the release and what the edge can carry for you.
+
+Patch day downloads: Play this problem.
+
+Session 5: Say no fairly
+
+Lessons: Saying "slow down" politely · When one item is popular.
+
+Problem: Rate limiter for a public API · Practice mode.
+
+Write the limit as an identity, a window and a burst. Test whether one heavy caller on one hot key can still starve everyone else. Choose what happens when the limiter itself fails.
+
+Rate limiter for a public API: Play this problem.
+
+Session 6: Keep copies honest
+
+Lessons: Copies are a little behind · Which copy is the truth.
+
+Problem: Login and single sign-on · Practice mode.
+
+A sign-out must stick even when a copy is behind. Decide which reads may use an older copy and which must go to the source. State how long a revoked session can still work.
+
+Login and single sign-on: Play this problem.
+
+Session 7: Roll back in seconds
+
+Lessons: Timeouts and failing fast.
+
+Problem: Feature flag service · Practice mode.
+
+A bad flag change can reach every server at once. Stage the change, keep the last good version and decide what clients do when the flag service is slow or down.
+
+Feature flag service: Play this problem.
+
+Session 8: Buffer, deduplicate and partition
+
+Lessons: Waiting instead of breaking · Exactly once, on purpose · Splitting data.
+
+Problem: Clickstream analytics · Practice mode.
+
+Accept events quickly, then count each one once. Choose a partition key that spreads the load. Trace one event through a lost reply and a consumer crash.
+
+Clickstream analytics: Play this problem.
+
+Stage 3: Edge, observability and global identity
+
+Run systems that watch other systems, deliver bytes worldwide and decide who may do what. These are the problems Staff loops use to test judgment.
+
+Session 9: Measure real users
+
+Lessons: Seeing problems early · Privacy by design.
+
+Problem: Browser RUM and Web Vitals · Practice mode.
+
+Strip personal data and raw URLs at intake, before anything is stored. Keep dashboards on their own path. Explain what a viral page does to beacons and to queries.
+
+Browser RUM and Web Vitals: Play this problem.
+
+Session 10: Ship to millions and count the cost
+
+Lessons: Where the money goes · How metrics systems work.
+
+Problems: Firmware rollout · Metrics platform · Practice mode.
+
+Roll firmware out in stages and stop when the canary fails. Then build a metrics platform for thousands of services. Price the bill line by line and find the label that could multiply it.
+
+Firmware rollout: Play this problem.
+
+Metrics platform: Play this problem.
+
+Session 11: Logs and traces at scale
+
+Lessons: Logs and traces · Many customers on one system.
+
+Problems: Logs platform · Tracing platform · Practice mode.
+
+Keep one noisy team from slowing everyone else. Bound what a search can scan and what a trace sampler can hold. Say which evidence you lose when a limit is hit.
+
+Logs platform: Play this problem.
+
+Tracing platform: Play this problem.
+
+Session 12: Deliver at the edge and place the fault
+
+Lessons: Surviving a region.
+
+Problem: Global edge CDN and fault attribution · Practice mode.
+
+Keep origin safe when a release goes live and a region fails. Then use beacons, edge logs and probes together to tell a bad ISP from a sick edge POP.
+
+Global edge CDN and fault attribution: Play this problem.
+
+Session 13: Identity on every continent
+
+Lessons: Proof built in.
+
+Problem: Multi-region identity and tokens · Practice mode.
+
+Check tokens near users and bound how long a revoked session still works. Rotate a leaked signing key without a global outage. Filter credential stuffing before the password hash.
+
+Multi-region identity and tokens: Play this problem.
+
+Session 14: Steer traffic safely
+
+Lessons: SLOs and error budgets.
+
+Problem: Global edge routing control plane · Practice mode.
+
+Spend your error budget on purpose. Roll routing changes out through a canary with automatic rollback. Drain a failing POP only when independent probes agree.
+
+Global edge routing control plane: Play this problem.
+
+Stage 4: Staff interview mode
+
+Lead the whole conversation. Clarify, estimate, design, defend and plan the change, with the clock running.
+
+Session 15: Lead with the simplest design
+
+Lessons: How to lead a design interview · The simplest thing that works.
+
+Problems: Global edge CDN and fault attribution · Tracing platform · Interview mode.
+
+Clarify scope before you draw. Estimate the busiest path and start from the simplest design that keeps the promises. Defend each part you add with a measured result.
+
+Global edge CDN and fault attribution: Open Interview mode.
+
+Tracing platform: Open Interview mode.
+
+Session 16: Plan the change and the owners
+
+Lessons: Changing a running system · Designs that other teams must live with.
+
+Problems: Multi-region identity and tokens · Global edge routing control plane · Interview mode.
+
+Explain how you would move from the current system to yours without an outage, and which team owns each part. Defend one tradeoff with evidence from the run.
+
+Multi-region identity and tokens: Open Interview mode.
+
+Global edge routing control plane: Open Interview mode.
+
+After session 16
+
+The in-game path has two more problems: Metrics for many customers as step 14, right after logs and traces, and Notes that sync across your devices as step 18, the last one. Use Interview mode on both. Then return to any problem from stage three and try its New twist to check that the ideas transfer.
+
+A habit of clarifying the promise before choosing parts.
+
+Estimates with units, peaks and the busiest step named.
+
+Failure traces you can explain for retries, revocations and rollbacks.
+
+Tradeoffs tied to a requirement and the condition that would change your mind.
 
 # URL shortener walkthrough
 
@@ -1434,6 +1655,13 @@ Customers store billions of files, from tiny pictures to huge videos, and fetch 
 Audience: 5 million developers and apps (approx.); normal peak ≈ 12,000 requests/s; budget ≈ $170,000/month.
 Concepts: Hot, warm, cold and archive, Splitting data, Consistent hashing and moving data, Copies and quorums, Inside a storage engine.
 
+### Multi-region identity and tokens
+https://systemdesigner.io/p/multi-region-identity/
+Hard; Core building blocks.
+You run sign-in and tokens for apps used on every continent. Resource servers check access tokens on almost every request, people sign in and refresh sessions, and security tools revoke compromised sessions. Check tokens near users, make a revocation reach every region within seconds, and keep sign-in working through credential stuffing, a leaked signing key and a region outage.
+Audience: 100 million accounts across three continents (approx.); normal peak ≈ 20,000 requests/s; budget ≈ $150,000/month.
+Concepts: Proof built in, Surviving a region, Saying "slow down" politely, Remembering answers, What consistent really means.
+
 ### Photo sharing
 https://systemdesigner.io/p/photo-sharing/
 Easy; Media and streaming.
@@ -1931,6 +2159,13 @@ Every tap and page view on a busy site sends a tiny event to you. Hundreds of mi
 Audience: Events from 30 million visitors a month (approx.); normal peak ≈ 8,000 requests/s; budget ≈ $72,000/month.
 Concepts: Waiting instead of breaking, Hot, warm, cold and archive.
 
+### Browser RUM and Web Vitals
+https://systemdesigner.io/p/browser-rum-vitals/
+Medium; Developer platforms.
+You run real user monitoring for 2,000 websites. Browsers send Web Vitals such as INP and LCP plus error beacons, and product teams open dashboards built from rollups. A viral page can multiply beacons in minutes, and one raw URL label can explode your series count. Strip personal data at intake and keep dashboards fast.
+Audience: 250 million page views a day across 2,000 sites (approx.); normal peak ≈ 10,000 requests/s; budget ≈ $21,000/month.
+Concepts: Seeing problems early, Logs and traces, How metrics systems work, Privacy by design, Waiting instead of breaking.
+
 ### Metrics platform
 https://systemdesigner.io/p/observability-platform/
 Hard; Developer platforms.
@@ -1958,6 +2193,20 @@ Hard; Developer platforms.
 Build one metrics platform for 5,000 customers. A tenant can create millions of series or run a costly month-long query by mistake. Your design must preserve useful ingestion and query service for the other tenants, and show the offending customer a clear limit rather than an unexplained gap.
 Audience: 5,000 tenant organizations (approx.); normal peak ≈ 8,000 requests/s; budget ≈ $19,000/month.
 Concepts: How metrics systems work, Many customers on one system, Copies and quorums, Consistent hashing and moving data, SLOs and error budgets.
+
+### Global edge CDN and fault attribution
+https://systemdesigner.io/p/edge-cdn-telemetry/
+Hard; Developer platforms.
+You run the download edge for a major OS update. Devices fetch a small signed manifest, then pull the update in 2 MB chunks. Failed installs send small beacons, and on-call engineers watch fault dashboards. On release day the crowd arrives in seconds. Keep origin safe through a cache purge and a region outage, and use telemetry alone to tell a broken device from a bad ISP, a sick edge POP or a failing origin.
+Audience: 2 million devices pulling a 750 MB delta update in the first week (approx.); normal peak ≈ 2,500 requests/s; budget ≈ $480,000/month.
+Concepts: Copies near users, Surviving a region, Logs and traces, Seeing problems early, SLOs and error budgets.
+
+### Global edge routing control plane
+https://systemdesigner.io/p/edge-routing-control-plane/
+Hard; Developer platforms.
+You run the control plane that tells 300 edge POPs where to send traffic. Edge servers poll routing tables and health maps, probes report POP health every second, and operators push routing changes. Drain a failing POP within a minute, survive a region outage, and contain a bad config push or a DNS mistake with a canary and automatic rollback before it reaches every POP.
+Audience: 300 POPs with about 80,000 edge servers (approx.); normal peak ≈ 20,000 requests/s; budget ≈ $43,000/month.
+Concepts: Surviving a region, Timeouts and failing fast, Changing a running system, SLOs and error budgets, Seeing problems early.
 
 ## Lesson catalogue
 

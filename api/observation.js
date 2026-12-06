@@ -7,7 +7,7 @@ import { countryCodes } from '../core/countries.js';
 import { CONSENT_VERSION, CONSENT_TEXT, feedbackChoices } from '../core/feedback-contract.js';
 
 // Largest full valid payload: every string code unit (including keys) as a JSON \u escape.
-export const FEEDBACK_BODY_LIMIT = 6618;
+export const FEEDBACK_BODY_LIMIT = 6630;
 
 const problemEvents = new Set(['first_problem_started', 'first_problem_passed', 'problem_passed', 'daily_challenge_played', 'interview_finished', 'result_shared', 'beat_link_opened']);
 const names = new Set(['app_opened', 'intro_finished', 'lesson_finished', 'error', ...problemEvents]);

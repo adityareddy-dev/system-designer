@@ -8,14 +8,22 @@ const DIFFS = ['Easy', 'Medium', 'Hard'];
 const STATUSES = [['new', 'New'], ['tried', 'Tried'], ['solved', 'Solved']];
 const SORTS = [['suggested', 'Suggested order'], ['difficulty', 'Difficulty'], ['title', 'Title'], ['score', 'Best score']];
 
-// Named study paths: each is a filter on what a problem teaches, so new problems join them on their own.
+// Zero to Staff is an explicit beginner-to-Staff sequence. Its order is the teaching order, not difficulty or industry.
+const ZERO_TO_STAFF = ['url-shortener', 'news-site', 'status-page', 'game-patch-day', 'rate-limiter-service', 'login-sso', 'feature-flag-service', 'clickstream-analytics', 'browser-rum-vitals', 'firmware-rollout', 'observability-platform', 'logs-platform', 'tracing-platform', 'tenant-metrics', 'edge-cdn-telemetry', 'multi-region-identity', 'edge-routing-control-plane', 'device-notes'];
+const EDGE_OBSERVABILITY = new Set(['edge-cdn-telemetry', 'browser-rum-vitals', 'multi-region-identity', 'edge-routing-control-plane', 'firmware-rollout', 'game-patch-day', 'observability-platform', 'logs-platform', 'tracing-platform', 'tenant-metrics', 'clickstream-analytics', 'login-sso', 'rate-limiter-service', 'status-page']);
+
+// Named study paths. Most are filters on what a problem teaches, so new problems join them on their own.
+// A path with an order is a fixed sequence: the list and Up next follow it step by step.
 const SETS = [
+  { id: 'zero-to-staff', title: 'Zero to Staff', blurb: 'Step-by-step path from your first system to Staff loops: basics, core services, observability and edge.', order: ZERO_TO_STAFF, test: (p) => ZERO_TO_STAFF.includes(p.id) },
   { id: 'first-hour', title: 'First hour', blurb: 'Easy problems, the gentlest way in.', test: (p) => p.difficulty === 'Easy' },
   { id: 'fast-cheap', title: 'Fast and cheap', blurb: 'Caches, CDNs and keeping the bill small.', test: (p) => hasAny(p, ['caching', 'cdn', 'cost', 'storage-tiers']) },
   { id: 'spikes', title: 'Surviving spikes', blurb: 'Queues, limits and autoscaling when everyone arrives at once.', test: (p) => hasAny(p, ['queues-backpressure', 'rate-limiting', 'autoscaling', 'hot-keys']) },
   { id: 'money-safety', title: 'Money and safety', blurb: 'Retries, consistency and audits where mistakes cost real money.', test: (p) => hasAny(p, ['idempotency-retries', 'consistency', 'security-compliance', 'circuit-breakers']) },
   { id: 'live-worldwide', title: 'Live and worldwide', blurb: 'Realtime, fan-out and more than one region.', test: (p) => hasAny(p, ['realtime-connections', 'fanout', 'multi-region', 'sharding']) },
+  { id: 'edge-observability', title: 'Edge, observability and security', blurb: 'CDNs, fault attribution, browser RUM, metrics, logs, traces and global identity.', test: (p) => EDGE_OBSERVABILITY.has(p.id) },
 ];
+const byPathOrder = (order) => (a, b) => order.indexOf(a.id) - order.indexOf(b.id);
 function hasAny(p, ids) { return (p.concepts || []).some((c) => ids.includes(c)); }
 
 const csv = (s) => (s ? String(s).split(',').map((x) => x.trim()).filter(Boolean) : []);
@@ -79,11 +87,16 @@ export function renderPractice(host, ctx, route) {
     return true;
   }
 
+  // The chosen path when it is a fixed sequence, else null.
+  const orderedPath = () => SETS.find((x) => x.id === st.set && x.order) || null;
+
   function sorted(list) {
     const idx = new Map(problems.map((p, i) => [p.id, i]));
     const base = (a, b) => (groupIndex.get(groupOf.get(a.id)) ?? 99) - (groupIndex.get(groupOf.get(b.id)) ?? 99) || DIFF_ORDER[a.difficulty] - DIFF_ORDER[b.difficulty] || idx.get(a.id) - idx.get(b.id);
     const out = [...list];
-    if (st.o === 'difficulty') out.sort((a, b) => DIFF_ORDER[a.difficulty] - DIFF_ORDER[b.difficulty] || base(a, b));
+    const path = orderedPath();
+    if (st.o === 'suggested' && path) out.sort(byPathOrder(path.order));
+    else if (st.o === 'difficulty') out.sort((a, b) => DIFF_ORDER[a.difficulty] - DIFF_ORDER[b.difficulty] || base(a, b));
     else if (st.o === 'title') out.sort((a, b) => a.title.localeCompare(b.title));
     else if (st.o === 'score') out.sort((a, b) => (ctx.progress.get(b.id)?.bestScore || 0) - (ctx.progress.get(a.id)?.bestScore || 0) || base(a, b));
     else out.sort(base);
@@ -117,7 +130,7 @@ export function renderPractice(host, ctx, route) {
     renderResults();
   });
   sortSel.addEventListener('change', () => { st.o = sortSel.value; commit(true); });
-  filterBtn.addEventListener('click', () => { setsRow.hidden = filtersOpen; filtersOpen = !filtersOpen; syncFilterToggle(); });
+  filterBtn.addEventListener('click', () => { filtersOpen = !filtersOpen; setsRow.hidden = !filtersOpen && !st.set; syncFilterToggle(); });
 
   function syncFilterToggle() {
     panel.classList.toggle('is-open', filtersOpen);
@@ -159,12 +172,15 @@ export function renderPractice(host, ctx, route) {
     return s;
   }
 
-  function card(p) {
+  // opts.step labels a card's place in a fixed path. A map index passed as opts has no step, so other views show no label.
+  function card(p, opts = {}) {
+    const step = opts?.step || null;
     const r = ctx.progress.get(p.id);
     const status = statusOf(p);
     return h('li', null, h('a', { class: 'sh-card sh-card--link sh-prob', href: '#/practice/' + p.id, dataset: { status, diff: p.difficulty } },
       h('span', { class: 'sh-prob-top' }, diffBadge(p.difficulty),
         status === 'solved' ? h('span', { class: 'sh-prob-state is-ok' }, ico('ui.check', 14), completionState(p, {}, null, r).label) : status === 'tried' ? h('span', { class: 'sh-prob-state' + (warmed(p) ? ' is-ok' : '') }, warmed(p) ? ico('ui.check', 14) : null, warmed(p) ? 'Warm-up passed' : 'Tried') : null),
+      step ? h('span', { class: 'sh-eyebrow sh-path-step', text: step }) : null,
       h('span', { class: 'sh-prob-title', text: p.title }),
       h('span', { class: 'sh-prob-like', text: p.like || '' }),
       h('span', { class: 'sh-prob-tags' }, (p.concepts || []).slice(0, 3).map((c) => h('span', { class: 'sh-tag', text: conceptName(c) }))),
@@ -181,7 +197,14 @@ export function renderPractice(host, ctx, route) {
         problems.length ? h('button', { type: 'button', class: 'sh-btn', onclick: () => { st = parseState({}); search.value = ''; commit(true); } }, 'Clear all') : null));
       return;
     }
-    if (st.o === 'suggested') {
+    const path = orderedPath();
+    if (st.o === 'suggested' && path) {
+      // A fixed path reads as one numbered sequence, from its first step to its last.
+      const stepOf = (p) => `Step ${path.order.indexOf(p.id) + 1} of ${path.order.length}`;
+      results.append(h('section', { class: 'sh-group sh-path', 'aria-labelledby': 'sh-path-' + path.id },
+        h('div', { class: 'sh-group-head' }, ico('ui.grid', 22), h('div', null, h('h2', { class: 'sh-h2', id: 'sh-path-' + path.id, text: path.title }), h('p', { class: 'sh-muted', text: path.blurb }))),
+        h('ol', { class: 'sh-prob-grid' }, list.map((p) => card(p, { step: stepOf(p) })))));
+    } else if (st.o === 'suggested') {
       for (const g of groups) {
         const items = list.filter((p) => groupOf.get(p.id) === g.id);
         if (!items.length) continue;
@@ -215,9 +238,11 @@ export function renderPractice(host, ctx, route) {
     let np = null, label = null;
     if (st.set) {
       const x = SETS.find((y) => y.id === st.set);
-      const open = sorted(problems.filter((p) => x.test(p) && statusOf(p) !== 'solved'));
+      const left = problems.filter((p) => x.test(p) && statusOf(p) !== 'solved');
+      // A fixed path always hands out its next unsolved step, whatever order the list is sorted in.
+      const open = x.order ? left.sort(byPathOrder(x.order)) : sorted(left);
       np = open[0] || null;
-      label = np ? `Up next in ${x.title}` : null;
+      label = np ? `Up next in ${x.title}${x.order ? ` · Step ${x.order.indexOf(np.id) + 1} of ${x.order.length}` : ''}` : null;
     }
     if (!np && !st.set) {
       np = problems.find((p) => warmed(p)) || null;
@@ -240,7 +265,8 @@ export function renderPractice(host, ctx, route) {
     import('./decision.js').then((m) => m.openDecision(ctx, { pool: problems.filter(matches), onClose: () => { renderAll(); } }));
   }
 
-  function renderAll() { setsRow.hidden = !filtersOpen; drawPanel(); drawSets(); drawUpNext(); renderResults(); }
+  // The study paths stay in view while one is chosen, so it can be seen and switched off.
+  function renderAll() { setsRow.hidden = !filtersOpen && !st.set; drawPanel(); drawSets(); drawUpNext(); renderResults(); }
 
   const stats = ctx.progress.stats();
   const pct = problems.length ? (stats.solved / problems.length) * 100 : 0;

@@ -129,5 +129,5 @@ const previewGraph = structuredClone(scheduled.editorial.designs[0].graph);
 previewGraph.nodes.filter(n => n.type === 'worker-pool').forEach(n => { n.units = 12; });
 previewSim.loadGraph(previewGraph);
 assert.match(previewLimits(scheduled, previewSim.getGraph(), previewSim.estimate(), catalog), /above the 60-second deadline/);
-assert.equal(traces, 63);
+assert.equal(traces, 67);
 console.log(`Learning credit: ${problems.length} problems, ${traces} central traces, ${repairs} checked repairs, ${references} full-mark references; legacy and synced mastery preserved.`);

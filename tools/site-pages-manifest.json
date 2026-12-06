@@ -1,7 +1,7 @@
 {
   "about/index.html": {
-    "sha": "38b4cb876b64bc81138f6ba5dd1fa7ce1460c74780d7bacbb695d3de1b512499",
-    "lastmod": "2026-11-20"
+    "sha": "906fa3f82b52e1f052d60f40c1089efda2b56de0f8ee96a6d405cab2284b8fac",
+    "lastmod": "2026-12-06"
   },
   "d/2026-10-31/index.html": {
     "sha": "d4a692a0b280b979a70892c4baf4b9d143a89fb4a5cd9f5ff495443bdbf2ccca",
@@ -48,8 +48,8 @@
     "lastmod": "2026-11-20"
   },
   "d/2026-11-11/index.html": {
-    "sha": "4407e80cd8350c3c474626841e5a381519928594d3fa23f752b8a17f03f81d57",
-    "lastmod": "2026-11-20"
+    "sha": "f01cb3c2b8c9e77e28187f7b737f0dffb2e60907573283dbf862b6116b2e036a",
+    "lastmod": "2026-12-06"
   },
   "d/2026-11-12/index.html": {
     "sha": "c6098ffcb434073363e3a8d5761548d756696a546e436bec95bb311ae22520a4",
@@ -64,8 +64,8 @@
     "lastmod": "2026-11-20"
   },
   "d/2026-11-15/index.html": {
-    "sha": "8fcd745c755562f4555039ca12bfacec77ebf4ca3cc33890e5cc30de3ddd13ed",
-    "lastmod": "2026-11-20"
+    "sha": "0497511d9ceea22c6a5871c90e9cc633541113d6c00cec85c0ef648493bdfcaf",
+    "lastmod": "2026-12-06"
   },
   "d/2026-11-16/index.html": {
     "sha": "0eb06a2929056314ed467820ae0f399d690fc04fe1b4115eb6135ae14251ae21",
@@ -88,8 +88,8 @@
     "lastmod": "2026-11-20"
   },
   "d/2026-11-21/index.html": {
-    "sha": "c727da7cea3389fe14a52c4fd94e0c66509c9803412c06929a9fd24e7d163b18",
-    "lastmod": "2026-11-20"
+    "sha": "5524ba5e1bee5050648a5f879bd571801f11ef6b7486b14d17a727e6f7d97319",
+    "lastmod": "2026-12-06"
   },
   "d/2026-11-22/index.html": {
     "sha": "86bb6ed2a3f59e96820cfad060ac36802879a18973039eff8be5e443f293de70",
@@ -108,20 +108,20 @@
     "lastmod": "2026-11-20"
   },
   "d/2026-11-26/index.html": {
-    "sha": "af2cffc6f1217bc136e41d2fc2f0c360a5c9f501610ce53b85b05eb98b19b285",
-    "lastmod": "2026-11-20"
+    "sha": "00bd4df33515de52037488f02d1398416aeef77a209d48d9e0daf94998c276ce",
+    "lastmod": "2026-12-06"
   },
   "d/2026-11-27/index.html": {
-    "sha": "b71490bedc8941f7ba4ca0c8fa0cb480cbae1b73e4f909dd52dad535c839b6f1",
-    "lastmod": "2026-11-20"
+    "sha": "35e21f38d97f736564bf3dc1e589cf80c0ff9e5afd86e35b1eff271e4c078013",
+    "lastmod": "2026-12-06"
   },
   "d/2026-11-28/index.html": {
-    "sha": "88c8c1cb96ecda8a5f83c1528f0b14fabc4476de36e19339963f76525b752132",
-    "lastmod": "2026-11-20"
+    "sha": "450b4e6993bc1f04ac4001006a62f582cc82318bf3962a7971a435309b28104e",
+    "lastmod": "2026-12-06"
   },
   "d/2026-11-29/index.html": {
-    "sha": "da6152a46b3d09eedc87cf7ad46bc798dfd156301c8bbfc572cc83f33916fbdd",
-    "lastmod": "2026-11-20"
+    "sha": "b114a51b2186082b6e5629654657dac3662d3b5f86ce16a023234589a433f4ff",
+    "lastmod": "2026-12-06"
   },
   "d/2026-11-30/index.html": {
     "sha": "e28731db48d4802c5d6422b5f387ffd4032bd3ef11b105bdb894ce72d922cd7a",
@@ -148,12 +148,12 @@
     "lastmod": "2026-11-20"
   },
   "d/2026-12-06/index.html": {
-    "sha": "c8dfe3d57c780c7a2e52403c0739ec54928e91945ec6a5c7d3d39ef0f9efbb5d",
-    "lastmod": "2026-11-20"
+    "sha": "10719fe55d07878c481c57370bbc0c27aeb160c052d6b87e1148c2c5ada978df",
+    "lastmod": "2026-12-06"
   },
   "d/2026-12-07/index.html": {
-    "sha": "1780b866f35a38df3ff01cf91915d5a5bdb9637f66626911eeb242b01d8e2065",
-    "lastmod": "2026-11-20"
+    "sha": "6a39f946faf923f3edd7078b18561cccafac268fca2687d41a1f418f5b647160",
+    "lastmod": "2026-12-06"
   },
   "d/2026-12-08/index.html": {
     "sha": "576c367808ac35f2b94d253c2068a85c4642f5174193641bcc3b4e067f7fade0",
@@ -184,40 +184,40 @@
     "lastmod": "2026-11-20"
   },
   "d/2026-12-15/index.html": {
-    "sha": "2ef5ba34d610e67e70f800f94d9754788fb9f0a5a88de75c4078e9956566a7a9",
-    "lastmod": "2026-11-20"
+    "sha": "c4d66a5a139cc1dc8486b5d35d024969bd21dcf2d9b24dd130f74c6843d51f5d",
+    "lastmod": "2026-12-06"
   },
   "d/2026-12-16/index.html": {
     "sha": "713662cae435c6655c49a241bad8e95020193b76b00e32ba0464469b6361a252",
     "lastmod": "2026-11-20"
   },
   "d/2026-12-17/index.html": {
-    "sha": "61342b4ef651ec55a33ef55e26097bd9dbfcba5e622e949280b79613d7082d56",
-    "lastmod": "2026-11-20"
+    "sha": "8f41504e2103012c35a6f85383da6a2c0b40341794dd902b0bc8c212575acca0",
+    "lastmod": "2026-12-06"
   },
   "d/2026-12-18/index.html": {
     "sha": "c097c22e77eb0e900a5d98609b1d4cfe11f4de1021bfb870dd069ade5c9fef2a",
     "lastmod": "2026-11-20"
   },
   "d/2026-12-19/index.html": {
-    "sha": "130dd4d1c1d0d3b74ce47e3f43b7c66d366bc53e48d2bb8095b3155d1fd01ad1",
-    "lastmod": "2026-11-20"
+    "sha": "d23d5d29dd8f2e33f9569ca4a5fdedf0fe4dc9975715868ff22ac5c8fa89e61d",
+    "lastmod": "2026-12-06"
   },
   "d/2026-12-20/index.html": {
-    "sha": "dd119a25e369e4f352d0fd5028f3d6a5dbc28b36c97c5743899ad0c5117c07a4",
-    "lastmod": "2026-11-20"
+    "sha": "b462a779627257b98e0ed71e1272046f1930477adec9cb8f411c8f277dbcd750",
+    "lastmod": "2026-12-06"
   },
   "d/2026-12-21/index.html": {
-    "sha": "98da20a0414c50f9139e3d01dc5e78549b6319734b16a8f3547e4f9f6edd8e9f",
-    "lastmod": "2026-11-20"
+    "sha": "24678c12994b1e6cee5ed9d3984236e64e63447446e3810eb0059b8ad231e750",
+    "lastmod": "2026-12-06"
   },
   "d/2026-12-22/index.html": {
     "sha": "4ee6355377d43b476c148254e9f3b3f7b38630b18ecfd7d378c926fc0ca9162b",
     "lastmod": "2026-11-20"
   },
   "d/2026-12-23/index.html": {
-    "sha": "f8b4b7b1652899da8c979d07661388d84744ed50a2af7268a4502d77fe8bfa87",
-    "lastmod": "2026-11-20"
+    "sha": "6bcd5c886d83b2ea28b4abac2b27595c7ee0b4cf2fd93fd0638cff8ef3ab1bb7",
+    "lastmod": "2026-12-06"
   },
   "d/2026-12-24/index.html": {
     "sha": "4bbc97e2e9ec2cf9984b1a677c98440386f2bc11544a43f099f72ab652d77f78",
@@ -256,8 +256,8 @@
     "lastmod": "2026-11-20"
   },
   "d/2027-01-02/index.html": {
-    "sha": "30e21c7b43e19c55c7221879fda1786129b1a1d39ccfbfa9aea0e7fef437f191",
-    "lastmod": "2026-11-20"
+    "sha": "389a91335a13b6f3457809c85fda7dd1549a3cee659ae07bc095ca3456970c8f",
+    "lastmod": "2026-12-06"
   },
   "d/2027-01-03/index.html": {
     "sha": "ebc5a9a2906678e3673b087c47c4be885a08f1f9144b2eec961fe6e15d6bf100",
@@ -272,24 +272,24 @@
     "lastmod": "2026-11-20"
   },
   "d/2027-01-06/index.html": {
-    "sha": "ff16ffaaa089e00c770f86065655a09596e8d9fc8fb92d3353cc0607438ad27e",
-    "lastmod": "2026-11-20"
+    "sha": "a36d5b5e7a26ada38eff109579da468e561b210d1859864f90bb7250a9c565bd",
+    "lastmod": "2026-12-06"
   },
   "d/2027-01-07/index.html": {
     "sha": "d3feea1991f72c7e059cbff50d9f80d4a5e9ca91937de11242b4a89241ed2c1d",
     "lastmod": "2026-11-20"
   },
   "d/2027-01-08/index.html": {
-    "sha": "ac38cb4f56fa801a9969bfe8d038198c46ecc4a5e8fdb4df8bcd58ea354adb6a",
-    "lastmod": "2026-11-20"
+    "sha": "390b53cbf64497375a014cbfa462a6c6c94bc601aeca7e45eee9aea73c30a1a5",
+    "lastmod": "2026-12-06"
   },
   "d/2027-01-09/index.html": {
     "sha": "e936b24d9264555b41273192a2808587f9bd958c6bcaec639265877f9db091c7",
     "lastmod": "2026-11-20"
   },
   "d/2027-01-10/index.html": {
-    "sha": "43f358c1cfe9f56aee460fc8af5fb31571be79ed6b86c3d7cab467e8a24d0f20",
-    "lastmod": "2026-11-20"
+    "sha": "92e5d3143e8eefaa09ad0199986d158af9857a6ab6b156d4c2d7a8716dfc71b1",
+    "lastmod": "2026-12-06"
   },
   "d/2027-01-11/index.html": {
     "sha": "4e523a12f7aa95e6ba5944a8be96ddcf5f6eaa191352abb69ed8097ae24fd579",
@@ -300,8 +300,8 @@
     "lastmod": "2026-11-20"
   },
   "d/2027-01-13/index.html": {
-    "sha": "4124093171232be98b9931eeee3cc259b9d8bd9fa2b908911c826ab6e477b18e",
-    "lastmod": "2026-11-20"
+    "sha": "26043263501d071b0d06a384fe983d11c007c050e774d5640b294a4a8ee4bea1",
+    "lastmod": "2026-12-06"
   },
   "d/2027-01-14/index.html": {
     "sha": "4724d74814076a66b7ac9e8403563fcb6b9a24ebed1c0b269547ae954362f200",
@@ -352,8 +352,8 @@
     "lastmod": "2026-11-20"
   },
   "d/2027-01-26/index.html": {
-    "sha": "80b209502bb7a8c9de8b81455b2929fddf397f8295e518334b3ec5da72d5b1fa",
-    "lastmod": "2026-11-20"
+    "sha": "0b4b2b3b625e1c0371cf135edb88f44fc763feb3cef967787527fd15f537309a",
+    "lastmod": "2026-12-06"
   },
   "d/2027-01-27/index.html": {
     "sha": "2a6ea7b329e6524665da8aee8cf6559897b4b7ad0f9fd3d33e8840edbffc5208",
@@ -368,8 +368,8 @@
     "lastmod": "2026-11-20"
   },
   "d/2027-01-30/index.html": {
-    "sha": "d7a0a438b3c39c7705daac5b21f1e159543825e176de9819a4a201daebe85444",
-    "lastmod": "2026-11-20"
+    "sha": "910ec4bc82b98f541c111507d196c373f9b43724f14cd0431b697c7440e5a4aa",
+    "lastmod": "2026-12-06"
   },
   "d/2027-01-31/index.html": {
     "sha": "20f801b4259e3172452bbdcf55b9df870deb85d39e0264883fc68e97bee32ea7",
@@ -388,8 +388,8 @@
     "lastmod": "2026-11-20"
   },
   "d/2027-02-04/index.html": {
-    "sha": "b8cc166ee06e70afae8213d94f0399c82d73316de5fad42a33f43696c6571a72",
-    "lastmod": "2026-11-20"
+    "sha": "a2ef4a6c89d69e7ad2240e8af59f4e65c0349c6f5f9a77dac4f68fa038b117f6",
+    "lastmod": "2026-12-06"
   },
   "d/2027-02-05/index.html": {
     "sha": "337c95ff2e5d451d85ca977ba3edf4013179259c07f267fa0b22dbde45b32bed",
@@ -468,8 +468,8 @@
     "lastmod": "2026-11-20"
   },
   "d/2027-02-24/index.html": {
-    "sha": "45f1a3c337097800bad8e77896d1a706d0947a908187f7e236463401d63909b1",
-    "lastmod": "2026-11-20"
+    "sha": "833e47fe945e0cd349e8fc54ab3f5348203a07a375ff93fa043bd0cb0369fbdf",
+    "lastmod": "2026-12-06"
   },
   "d/2027-02-25/index.html": {
     "sha": "03bb68aa4c8a6c776b51979a443ef96a00636663a8e8d98c545616d52ef96d5a",
@@ -484,8 +484,8 @@
     "lastmod": "2026-11-20"
   },
   "d/2027-02-28/index.html": {
-    "sha": "fb1ec287bb0d127ffe554996fc30f5b8cffe12cf24ac9d758022830dca5a3e81",
-    "lastmod": "2026-11-20"
+    "sha": "79d6e09ed7cf35a8e6122a6941618304583bb315a0e23bd5748e515fb6708a0d",
+    "lastmod": "2026-12-06"
   },
   "d/2027-03-01/index.html": {
     "sha": "c823cea6180027715eb72cc29c9ae2e0376ca39bb73977f28d000e8ea4644bf5",
@@ -504,16 +504,16 @@
     "lastmod": "2026-11-20"
   },
   "guides/how-to-practise-system-design/index.html": {
-    "sha": "492254e1db74b7dc654db688ff50f78d9f335a0678008b2425447b93873450b6",
-    "lastmod": "2026-11-20"
+    "sha": "3ce930fc27ad96f2065f7fd561cc190289894a42444caac1be7a44e047603f00",
+    "lastmod": "2026-12-06"
   },
   "guides/index.html": {
-    "sha": "f949e300cf2d7835152059f224993e5fbe92d9100d3f0fc3583f758babfc498e",
-    "lastmod": "2026-11-20"
+    "sha": "cbb9a96cd886a765aae7acf333eb6a8c6bb02d445f703811461f0083ce2e88f8",
+    "lastmod": "2026-12-06"
   },
   "guides/introducing-system-designer/index.html": {
-    "sha": "9fe8c2779f9e8d51433fc7c66992fdf3644293faa739e38282a6e23b81fe2d3e",
-    "lastmod": "2026-12-04"
+    "sha": "27603804c27d2108c6e2e5a644d7876cfdb402867c98f3b38bf34050f7e3dfa2",
+    "lastmod": "2026-12-06"
   },
   "guides/notification-service-walkthrough/index.html": {
     "sha": "3c1b878503391e72ca48a11aa882fefda782651df3209b0114a068f99d0f07e5",
@@ -528,16 +528,20 @@
     "lastmod": "2026-11-20"
   },
   "guides/two-week-system-design-plan/index.html": {
-    "sha": "3d4d31ecd7183f94dbd007e698a84b0b1830451c40cfa22e1bbe090392c7699b",
-    "lastmod": "2026-11-20"
+    "sha": "bed56e880f167fc4438c59116cbb069323a1592890ccd61c545fb8dbd6397e47",
+    "lastmod": "2026-12-06"
   },
   "guides/url-shortener-walkthrough/index.html": {
     "sha": "b69995137c2e38a1e892b698669b0a455f7642e2c08ca8f035794b317feaba94",
     "lastmod": "2026-11-20"
   },
+  "guides/zero-to-staff-path/index.html": {
+    "sha": "3ab57824e526287da7f7dc9ef63e10f8ab046294ae0f3650aa8da8392d22cf76",
+    "lastmod": "2026-12-06"
+  },
   "index.html": {
-    "sha": "e23a211c16d854a71f1868b086d11dc1c80d0e22ad0995edc88d03f33ba67eae",
-    "lastmod": "2026-12-04"
+    "sha": "c894c9adf5097e78e1e9dcd85e2caa6e4203645ae4c6187d9fdb4e0d2f9d3f29",
+    "lastmod": "2026-12-06"
   },
   "interview/design-a-chat-system/index.html": {
     "sha": "eae1499df25694fdd2aa6d4594dcd4f91a79685096983e7cc62682d0e69544c8",
@@ -576,8 +580,8 @@
     "lastmod": "2026-11-20"
   },
   "learn/caching/index.html": {
-    "sha": "9bc8be06b6cdbb3266e62db500143f79b72577b4aa4626992cfe8de6a35c58ef",
-    "lastmod": "2026-11-20"
+    "sha": "84c69ce344628d9c76bfebf68b92bc49e47cd5f5c455998a5582e46942cb000d",
+    "lastmod": "2026-12-06"
   },
   "learn/cdn/index.html": {
     "sha": "9d7deca45a0b7570ea8e2c137d4cba23f0e92425c05d4f2cbcd0fc36c901c79f",
@@ -588,8 +592,8 @@
     "lastmod": "2026-11-20"
   },
   "learn/consistency-models/index.html": {
-    "sha": "86be8344ac7cf96ddb7f62989105464b8fea2779dd37569c4d00253c02ee9936",
-    "lastmod": "2026-11-20"
+    "sha": "82d660ae341f0ceed9260a0243974afc6b72e92cbe3b255411d69775c98bc83d",
+    "lastmod": "2026-12-06"
   },
   "learn/consistency/index.html": {
     "sha": "6d1cfd1d944da46d388b75f3f2411b2788f9db5bc69bf301fcf28b0bb8277cdf",
@@ -644,24 +648,24 @@
     "lastmod": "2026-12-04"
   },
   "learn/logs-traces/index.html": {
-    "sha": "3b34529bf2aca8712f21f6918a91a4ab21f02ee98b376747817f9099f689e3ab",
-    "lastmod": "2026-11-20"
+    "sha": "8442a59787e837fc140a621b7981c817baba26456911bd840dd52030c1c4aa05",
+    "lastmod": "2026-12-06"
   },
   "learn/metrics-systems/index.html": {
-    "sha": "fdc97f4f0286d94d5a8c22f20ffae40d03d430beaad344e58215add27668ebe8",
-    "lastmod": "2026-11-20"
+    "sha": "21ab2f8dce26f39e44e0f10ec4f91d8cb46406d5567525f163107c0166bc250f",
+    "lastmod": "2026-12-06"
   },
   "learn/multi-region/index.html": {
-    "sha": "cf00e4cd6b5578a3f81514c2734e30bdbd9934470ce66f04dd920be92bd16102",
-    "lastmod": "2026-11-20"
+    "sha": "003192fc7bbcb059925352a7e803fe38e810d0fe051122d14ddb4c0be0c30c64",
+    "lastmod": "2026-12-06"
   },
   "learn/multi-tenancy/index.html": {
     "sha": "fd97bdcee3b2005ada277461c09b12b08a583a638d03a6ce061f677e3e64d995",
     "lastmod": "2026-11-20"
   },
   "learn/observability/index.html": {
-    "sha": "b7d172a216e22b255ca6de8590d6ea7badb4d7e63e6881a586ac9c7fb969de27",
-    "lastmod": "2026-11-20"
+    "sha": "55e5c9694bb05f5d8fd3f97f50dbc4fcda29d9a9a5c58efd88a0ddf401488e1d",
+    "lastmod": "2026-12-06"
   },
   "learn/ordering-time/index.html": {
     "sha": "001841f18e56d46ba8bd911ce23e1df355c2f4e51e77f0779bce6209a6ab9822",
@@ -676,8 +680,8 @@
     "lastmod": "2026-11-20"
   },
   "learn/rate-limiting/index.html": {
-    "sha": "fc3d04dcc30f2efc5f53c25a53ed3ace1a4468f3572d513a1089f306d33b34fd",
-    "lastmod": "2026-11-20"
+    "sha": "4ca77c678b6dde7638fc7b9cf7c14593344df85d50c67d8f4ebd40f246e36455",
+    "lastmod": "2026-12-06"
   },
   "learn/realtime-connections/index.html": {
     "sha": "cf9be43d0b01704c20d9d04b5c0918bce45b1deae6334e1ff1546184ad7ef476",
@@ -700,8 +704,8 @@
     "lastmod": "2026-11-20"
   },
   "learn/security-compliance/index.html": {
-    "sha": "33659a200502b3775ae4838822f0f4cd9d2cef985d30b6b5a2fa02f7e3e91ae3",
-    "lastmod": "2026-11-20"
+    "sha": "cb0a260b619161cd3c71d412c5cd52294029bb2a4dea0383299b353fcf87d669",
+    "lastmod": "2026-12-06"
   },
   "learn/sharding/index.html": {
     "sha": "7adf16daa21d34a19807ab72fd267a8b0a00a7a98be36309a87c1a8589ca3f12",
@@ -748,8 +752,8 @@
     "lastmod": "2026-11-20"
   },
   "p/bank-ledger/index.html": {
-    "sha": "ba9a970f8f1bf2130e390f8636ba8af035e4744e789ca110f3b2a10f0e75e43a",
-    "lastmod": "2026-11-20"
+    "sha": "ddcc9e747ad27dfeb1e6d761a29b51d522cdf95951ce1533542168f75ee60322",
+    "lastmod": "2026-12-06"
   },
   "p/battle-royale/index.html": {
     "sha": "5786df8ef526e7b006851c83f518e1982e70f800aaebcd8d1d1df71f52ec49f1",
@@ -767,6 +771,10 @@
     "sha": "fe20a9781656be789df948463df2e474ae7bf21ac7edc51d52f4e0456316a2ea",
     "lastmod": "2026-11-20"
   },
+  "p/browser-rum-vitals/index.html": {
+    "sha": "0fc4325e0b105081728cd3087ceb36d74f1aa5d9ef8f93b237cde2ef0d8bce0d",
+    "lastmod": "2026-12-06"
+  },
   "p/bulk-sms-campaigns/index.html": {
     "sha": "bf4ed951f392ef55b7a25e039ea0d379cbd0b33d55da58b841be013ac51f9e61",
     "lastmod": "2026-11-20"
@@ -776,8 +784,8 @@
     "lastmod": "2026-12-04"
   },
   "p/call-routing/index.html": {
-    "sha": "559227a5371ff1d912c405e71323de3971f1f4142cb7e536a2981e15bfe8f224",
-    "lastmod": "2026-11-20"
+    "sha": "3867c50375c8373da363432ed3204bf36cc5f8ba122ec4f5b6bd4d3d7be0c2e8",
+    "lastmod": "2026-12-06"
   },
   "p/chat-app/index.html": {
     "sha": "b49164dcf666ddeb81f180144b743a4763c693bcd607d03ceee33ad8f6b60b6f",
@@ -804,12 +812,12 @@
     "lastmod": "2026-11-20"
   },
   "p/course-enrollment-day/index.html": {
-    "sha": "837629e80f5e3111be5fd24819b13f31fe00cec9d76f7c9a237c38c59af1bf23",
-    "lastmod": "2026-11-20"
+    "sha": "4e4aa4d765c60cc813196065a20e4fe41bc50b52851003f83cb6ceb87ff6cbb7",
+    "lastmod": "2026-12-06"
   },
   "p/crypto-exchange/index.html": {
-    "sha": "5644db6f0d3829811a152a50af7cb929d19936564b734b0a2f7327cc75520e2f",
-    "lastmod": "2026-11-20"
+    "sha": "a7cbbad0e0db71965ce656bff01dad9c3064f122064606c7b6fc001808f17751",
+    "lastmod": "2026-12-06"
   },
   "p/device-notes/index.html": {
     "sha": "1a5c54d36f7321c305ee5346d0067ee4490a5e26ebb9cd8f345d9cdbe95f7a04",
@@ -818,6 +826,14 @@
   "p/digital-wallet/index.html": {
     "sha": "20dcf033f7e1424003bc24021d51aff7258891a333433d3233739b1c421ec17f",
     "lastmod": "2026-11-20"
+  },
+  "p/edge-cdn-telemetry/index.html": {
+    "sha": "8c7f7f9d2c578c078b4ef6415401bb18ccc4b8ba6df100946a3c8caf2f0d0650",
+    "lastmod": "2026-12-06"
+  },
+  "p/edge-routing-control-plane/index.html": {
+    "sha": "1c149793e7258aab6d21fb67dd599d22d4e269d9562826c43f628b0fa574b6e8",
+    "lastmod": "2026-12-06"
   },
   "p/email-service/index.html": {
     "sha": "cd101cb487e88d8cf5b6a84d61bff531c7998353e79e5afa0a06e55f603e4a42",
@@ -836,16 +852,16 @@
     "lastmod": "2026-11-20"
   },
   "p/firmware-rollout/index.html": {
-    "sha": "b8b9a7e1faa077e3ff3922a9ebe53503f79c5eeaa90cbb04f6b4921208d3c57e",
-    "lastmod": "2026-11-20"
+    "sha": "e35ef344a1e19405a4eb537f62040d53fd1980270ea6e4932fb5e75f5ddb3708",
+    "lastmod": "2026-12-06"
   },
   "p/flash-sale-inventory/index.html": {
     "sha": "2874caf7467d2b4efede2c03e40332cbea4fbcf961d6c7d742c03335f60a6aa3",
     "lastmod": "2026-11-20"
   },
   "p/fleet-telemetry/index.html": {
-    "sha": "a94af2e0cc97be499e92a8551ec21c30ad5a671f09969ca946aca53acfc3fdf4",
-    "lastmod": "2026-11-20"
+    "sha": "404652e4e9964de22acb1a2e74f3f705d7ec241e31efb94da2eefa569fffa0c9",
+    "lastmod": "2026-12-06"
   },
   "p/food-delivery/index.html": {
     "sha": "b6e125061351901b9f80d238105be27e00f7216ced777180e36ce6f659984c58",
@@ -864,8 +880,8 @@
     "lastmod": "2026-11-20"
   },
   "p/health-records/index.html": {
-    "sha": "800263999a7badf44f8d7805b389bd9ddf2cc31317f1245cbfca54772ac9ffb1",
-    "lastmod": "2026-11-20"
+    "sha": "7aa8fd8a26d8a5ae607c557596230aee6165fb9a29700a9bb2161763ec4f0997",
+    "lastmod": "2026-12-06"
   },
   "p/hotel-booking/index.html": {
     "sha": "677416cc74483aa596cbad7ee267c901309d899c374c2b4b01ef35a842bbb4f1",
@@ -900,20 +916,24 @@
     "lastmod": "2026-11-20"
   },
   "p/login-sso/index.html": {
-    "sha": "053d688004a47eb7c86ef020b775ecc80abc87b1504cde158d10334dc3e7d245",
-    "lastmod": "2026-11-20"
+    "sha": "00cdd287b2ce155e732116194cab13ade8f03cd1533680311cd7784d2cc93bfd",
+    "lastmod": "2026-12-06"
   },
   "p/logs-platform/index.html": {
-    "sha": "2b12c02bbd027646f9a0c59e329096327242e12f01e80986c0e17cd35887a079",
-    "lastmod": "2026-11-20"
+    "sha": "bfb88cb560c2bcbbcb3481ece3ed47503681ef9726061ffc63224c0148bd7b1f",
+    "lastmod": "2026-12-06"
   },
   "p/maps-routing/index.html": {
-    "sha": "ad8124d124c6bca0adbe20e04ff921106ed9f783cce34ded3562f533aee68961",
-    "lastmod": "2026-11-20"
+    "sha": "bfa35288387d8b144a89dfb7fe519b90605f99372d13ceeaae55636de5d956f3",
+    "lastmod": "2026-12-06"
   },
   "p/matchmaking/index.html": {
-    "sha": "527f6eb7fceaf87c0e23eadbd966c8b85110ed85e55bef46d48f0b176ed5868c",
-    "lastmod": "2026-11-20"
+    "sha": "da86bba82228d23e5d222806a4c01b207af1ef54e9589812e0fef4344a87e705",
+    "lastmod": "2026-12-06"
+  },
+  "p/multi-region-identity/index.html": {
+    "sha": "66d1fcaa9529795699b1269d19ec92e7fc69d7880f1e2a1c2c8ddec2d8ec4633",
+    "lastmod": "2026-12-06"
   },
   "p/music-streaming/index.html": {
     "sha": "e5779675be7032dccb384b6a38a5884a1141d3c9d98bb810bf33ae1b58bed179",
@@ -932,12 +952,12 @@
     "lastmod": "2026-11-20"
   },
   "p/observability-platform/index.html": {
-    "sha": "35136546c0f1824a5c66644d11f8ff38873fa5c2802f8a1419935323785ef099",
-    "lastmod": "2026-12-04"
+    "sha": "ed464d8049cd68dbbc065c2fac43daf42bda2a8ae86df224c020850944f296a8",
+    "lastmod": "2026-12-06"
   },
   "p/online-exam/index.html": {
-    "sha": "f4dc36b1edc4e2b1291f9ad11c50db57e206f457f04c0a720955e268700467f5",
-    "lastmod": "2026-11-20"
+    "sha": "fe8ecfc97660de64b4ea47e5af1362839f10df5a7d466f77c2a169e9d0b547c9",
+    "lastmod": "2026-12-06"
   },
   "p/otp-sms-delivery/index.html": {
     "sha": "200b94d16c3bb2d045fd0d774850b40fe522945ad6ecf95e4754ddb9ea901be4",
@@ -984,8 +1004,8 @@
     "lastmod": "2026-11-20"
   },
   "p/search-autocomplete/index.html": {
-    "sha": "20c54301694d38ba72142af7c4da20d89dfbf6e68ee88d61f705f2aaa72188a7",
-    "lastmod": "2026-11-20"
+    "sha": "ee4a65091a58a8f991f42f6fdba22a6cb187ac3ab1edcba8bdffb07033561dab",
+    "lastmod": "2026-12-06"
   },
   "p/semantic-search/index.html": {
     "sha": "e489510fa4377048c0c8a0ad1652cec40feaeac1a2f06b83c479992eef939f04",
@@ -1012,8 +1032,8 @@
     "lastmod": "2026-11-20"
   },
   "p/status-page/index.html": {
-    "sha": "1452e6c5dbc866b8365c33e9e8e9d1955f895030e578a1fb832dfe1b60b7f8a9",
-    "lastmod": "2026-11-20"
+    "sha": "fdd159048f21cafdd7f3f2bde1f9c4479b99b8b83a691b847c687d40329ac6d7",
+    "lastmod": "2026-12-06"
   },
   "p/stock-order-matching/index.html": {
     "sha": "d8a4f98cf7673fc99d849eb61bc2d177f7f2c4b9a544246319a195313d503a28",
@@ -1040,8 +1060,8 @@
     "lastmod": "2026-11-20"
   },
   "p/url-shortener/index.html": {
-    "sha": "bf02f9cbffae611903eb69c5131141851c79e9f08c2929295a243e1603a5e032",
-    "lastmod": "2026-11-20"
+    "sha": "4dacec71dc53b66bb9ac158622344406ca1d7b4ba5248b7c19f32a1e1bd4b62d",
+    "lastmod": "2026-12-06"
   },
   "p/vaccine-signup-surge/index.html": {
     "sha": "f340b7cc60f6708f94df273fb664c700d7f5f9710871d5af1310ae0e651fcd99",
@@ -1064,7 +1084,7 @@
     "lastmod": "2026-11-20"
   },
   "problems/index.html": {
-    "sha": "14d9c2b8cb1952308b5db7da9a27e2ab0e687e54777a2a472b325fe2602f9185",
-    "lastmod": "2026-11-20"
+    "sha": "0f69f5ea2dd1b74e3b38addcd949415ee5abd751bf350b3e6ee946ae39d8eddb",
+    "lastmod": "2026-12-06"
   }
 }

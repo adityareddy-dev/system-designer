@@ -17,6 +17,7 @@ import { twistEvents } from './twist-events.js';
 import { applyEvidence } from './evidence.js';
 import { correctnessFor } from './correctness.js';
 import deeper from './deeper.js';
+import edgeObsSecurity from './edge-obs-security.js';
 import conceptLinks from './concept-links.js';
 import { applyPromises } from './promises.js';
 
@@ -56,9 +57,10 @@ const GROUP_OF = {
   'ci-cd-pipeline': 'devtools', 'feature-flag-service': 'devtools', 'observability-platform': 'devtools',
   'logs-platform': 'devtools', 'tracing-platform': 'devtools', 'tenant-metrics': 'devtools',
   'device-notes': 'productivity', 'wearable-health': 'health',
+  'edge-cdn-telemetry': 'devtools', 'browser-rum-vitals': 'devtools', 'multi-region-identity': 'core', 'edge-routing-control-plane': 'devtools',
 };
 
-const files = [...mediaSocial, money, healthGovEdu, realWorld, platformsDev, moreEasy, hardPicks, coverage, hardMore, hardMoreTelecom, deeper];
+const files = [...mediaSocial, money, healthGovEdu, realWorld, platformsDev, moreEasy, hardPicks, coverage, hardMore, hardMoreTelecom, deeper, edgeObsSecurity];
 
 // Request sources stacked in one column sit at least 140 px apart, so their names never overlap on the canvas.
 function spaceSources(graph) {

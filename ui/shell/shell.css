@@ -764,6 +764,11 @@ a.sh-hist-row:hover { background: color-mix(in srgb, var(--text) 4%, transparent
 .sh-next-path p {font-size:15px;line-height:1.5;color:var(--text-2);margin:0 0 8px}
 .sh-next-path>.sh-chapter-action,.sh-next-path>.sh-chip-wrap {margin-top:auto}
 .sh-next-path[href]:hover h3 {color:var(--accent)}
+.sh-next-staff {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 32px;margin-top:32px;padding:24px;border-left:4px solid var(--accent);background:var(--accent-soft)}
+.sh-next-staff-body {display:grid;gap:8px;min-width:0;flex:1 1 320px}
+.sh-next-staff .sh-h2 {margin:0}
+.sh-next-staff p {font-size:15px;line-height:1.5;color:var(--text-2);margin:0}
+.sh-prob .sh-path-step {margin-top:8px}
 @media(max-width:719px) {
  .sh-next-paths {grid-template-columns:1fr;gap:24px}
  .sh-next-path+.sh-next-path {border-top:1px solid var(--border);padding-top:24px}

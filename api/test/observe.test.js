@@ -220,7 +220,7 @@ test('feedback body cap includes worst-case UTF-8 and JSON-escaped full requests
     quote: { consent: true, consentVersion: CONSENT_VERSION, name: '\uffff'.repeat(60), title: '\uffff'.repeat(80), email: '\uffff'.repeat(250) + '@a.b' } };
   const utf8 = JSON.stringify(full);
   const escaped = utf8.replace(/"([^"\\]*)"/g, (_, s) => '"' + [...s].map(c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0')).join('') + '"');
-  assert.equal(Buffer.byteLength(utf8), 2958);
+  assert.equal(Buffer.byteLength(utf8), 2960);
   assert.equal(Buffer.byteLength(escaped), FEEDBACK_BODY_LIMIT);
   for (const raw of [utf8, escaped]) assert.equal((await client(a.base).req('POST', '/feedback', { raw, headers: { 'Content-Type': 'application/json' } })).status, 202);
   assert.equal((await client(a.base).req('POST', '/feedback', { raw: escaped + ' ', headers: { 'Content-Type': 'application/json' } })).status, 413);

@@ -88,8 +88,9 @@ try {
    }
   }
  }
- assert.equal(rows.length,93);assert.deepEqual(errors,[]);
- if(!revision||process.env.READABILITY_ASSERT)for(const r of rows){assert(r.paintOrder,r.id+' text and glyph paint above card');const classic=baseline.rows.find(b=>b.id===r.id&&b.index===r.index);assert(r.minNamePx>=classic.minNamePx-.01,`${r.id}/${r.index}: paper ${r.minNamePx} < classic ${classic.minNamePx}`);assert(r.minNamePx>=12-.01,`${r.id}/${r.index}: name ${r.minNamePx}px`);assert(r.minGlyphPx>=14-.01,`${r.id}: glyph ${r.minGlyphPx}px`);assert(r.names.some(n=>n.shown),`${r.id}: Fit must show complete cards`);assert.deepEqual(r.overlaps,[],r.id+' overlaps');assert.deepEqual(r.covered,[],r.id+' covered');assert.deepEqual(r.headerOverflow,[],r.id+' header overflow');assert.deepEqual(r.textOverlaps,[],r.id+' text overlap');assert.deepEqual(r.uiCovered,[],r.id+' UI covers text');assert.deepEqual(r.offscreen,[],r.id+' cropped');assert.deepEqual(r.gameErrors,[],r.id+' game errors');}
+ assert.equal(rows.length,97);assert.deepEqual(errors,[]);
+ // Designs added after the classic renderer have no classic row. They must still meet every absolute floor below.
+ if(!revision||process.env.READABILITY_ASSERT)for(const r of rows){assert(r.paintOrder,r.id+' text and glyph paint above card');const classic=baseline.rows.find(b=>b.id===r.id&&b.index===r.index);assert(!classic||r.minNamePx>=classic.minNamePx-.01,`${r.id}/${r.index}: paper ${r.minNamePx} < classic ${classic?.minNamePx}`);assert(r.minNamePx>=12-.01,`${r.id}/${r.index}: name ${r.minNamePx}px`);assert(r.minGlyphPx>=14-.01,`${r.id}: glyph ${r.minGlyphPx}px`);assert(r.names.some(n=>n.shown),`${r.id}: Fit must show complete cards`);assert.deepEqual(r.overlaps,[],r.id+' overlaps');assert.deepEqual(r.covered,[],r.id+' covered');assert.deepEqual(r.headerOverflow,[],r.id+' header overflow');assert.deepEqual(r.textOverlaps,[],r.id+' text overlap');assert.deepEqual(r.uiCovered,[],r.id+' UI covers text');assert.deepEqual(r.offscreen,[],r.id+' cropped');assert.deepEqual(r.gameErrors,[],r.id+' game errors');}
  if(!revision||process.env.READABILITY_ASSERT){
   await page.evaluate(id=>window.__game.loadProblem(id),'bank-ledger');
   const transition=await page.evaluate(async()=>{

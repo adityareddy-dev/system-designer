@@ -16,7 +16,7 @@ The name matches its home, https://systemdesigner.io (Adi bought the domain on N
 |---|---|
 | Never heard of a load balancer | The 3-minute intro and the Learn track, in plain words, with live demos |
 | Student or bootcamp grad | Easy problems that teach the building blocks one at a time |
-| Interview candidate | The clarify, numbers, draw, failure, cost habit on 82 problems with editorials |
+| Interview candidate | The clarify, numbers, draw, failure, cost habit on 86 problems with editorials |
 | Junior or senior engineer | Hard problems with real failure modes, real cost lines, and trade-offs to argue about |
 | Product person, curious non-engineer | Sandbox and Learn: see why "just add servers" is not the whole answer |
 | Friends | Daily challenge, personal bests, "beat my design" links and result cards |
@@ -63,7 +63,7 @@ The lesson ids (except `intro`) are also the **concept ids** used to tag problem
 
 ### 3.2 Practice
 
-The problem bank. 82 problems across 15 groups (section 5).
+The problem bank. 86 problems across 15 groups (section 5).
 
 **List screen.** Filter chips: difficulty (Easy, Medium, Hard), group (industry), concept (multi-select), status (new, tried, solved). A search box matches titles, comparisons and concepts. Cards show title, the plain comparison ("a video service like Netflix"), difficulty, concept tags, best stars and best score. Default sort: suggested order (Easy first within each group, groups in the order of section 5).
 
@@ -123,7 +123,7 @@ Every control has a visible button; keyboard shortcuts are accelerators only. Th
 
 ## 5. Problem bank (as built)
 
-82 problems across 15 groups, written to `content/data` by `tools/gen-content.mjs` from `content/problems/*.js`. "Events" are the scheduled signature events. Every problem also has a "new twist" replay (`content/problems/twists.js`, made by `tools/gen-twists.mjs`): its events move and one more is added, the reference design still passes it, and the day is practice only.
+86 problems across 15 groups, written to `content/data` by `tools/gen-content.mjs` from `content/problems/*.js`. "Events" are the scheduled signature events. Every problem also has a "new twist" replay (`content/problems/twists.js`, made by `tools/gen-twists.mjs`): its events move and one more is added, the reference design still passes it, and the day is practice only.
 
 ### core: Core building blocks
 
@@ -136,6 +136,7 @@ Every control has a visible button; keyboard shortcuts are accelerators only. Th
 | login-sso | Login and single sign-on | Medium | the "Sign in with" button used by many apps | rate-limiting, security-compliance | bot-scraping, retry-storm |
 | job-scheduler | Scheduled job service | Hard | a cron-as-a-service product | queues-backpressure, idempotency-retries | flash-crowd, duplicate-delivery |
 | object-storage | Object storage service | Hard | a cloud file store like Amazon S3 | storage-tiers, sharding | viral-spike, zone-outage, cost-blowout |
+| multi-region-identity | Multi-region identity and tokens | Hard | a global identity and token service like Apple ID, Auth0 or Okta | security-compliance, multi-region, rate-limiting, caching, consistency-models | ddos-attack, key-leak, region-outage |
 
 ### media: Media and streaming
 
@@ -277,12 +278,15 @@ Every control has a visible button; keyboard shortcuts are accelerators only. Th
 | ci-cd-pipeline | CI/CD build system | Medium | build runners like GitHub Actions | queues-backpressure, cost, autoscaling | flash-crowd, poison-message, cost-blowout |
 | feature-flag-service | Feature flag service | Medium | a flag service like LaunchDarkly | realtime-connections, cdn | thundering-herd, bad-config-push |
 | clickstream-analytics | Clickstream analytics | Medium | the page-view tracking behind a product analytics tool | queues-backpressure, storage-tiers | viral-spike, cardinality-explosion, cost-blowout |
+| browser-rum-vitals | Browser RUM and Web Vitals | Medium | a browser telemetry pipeline like OpenTelemetry Browser, Grafana Faro or Datadog RUM | observability, logs-traces, metrics-systems, privacy-design, queues-backpressure | viral-spike, cardinality-explosion |
 | observability-platform | Metrics platform | Hard | a metrics store like Mimir | sharding, observability, multi-region | cardinality-explosion, thundering-herd, zone-outage |
 | logs-platform | Logs platform | Hard | a label-indexed log service like Loki | logs-traces, consistent-hashing, storage-engine, multi-tenancy, slos-error-budgets | noisy-neighbor, zone-outage, retry-storm |
 | tracing-platform | Tracing platform | Hard | a trace store like Tempo | logs-traces, ordering-time, consistent-hashing, storage-engine, slos-error-budgets | zone-outage, thundering-herd, retry-storm |
 | tenant-metrics | Metrics for many customers | Hard | a shared metrics service like Mimir | metrics-systems, multi-tenancy, copies-quorums, consistent-hashing, slos-error-budgets | cardinality-explosion, noisy-neighbor, zone-outage |
+| edge-cdn-telemetry | Global edge CDN and fault attribution | Hard | an OS-update edge CDN like Apple CDN, Cloudflare or Fastly | cdn, multi-region, logs-traces, observability, slos-error-budgets | flash-crowd, cache-stampede, region-outage |
+| edge-routing-control-plane | Global edge routing control plane | Hard | a global traffic steering control plane like Cloudflare, Fastly or AWS Route 53 | multi-region, circuit-breakers, running-migrations, slos-error-budgets, observability | region-outage, bad-config-push, dns-misconfig |
 
-Totals: 19 Easy, 33 Medium, 30 Hard. Every group has at least one Hard problem.
+Totals: 19 Easy, 34 Medium, 33 Hard. Every group has at least one Hard problem.
 
 ## 6. The traffic day
 
