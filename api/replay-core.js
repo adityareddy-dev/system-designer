@@ -11,6 +11,11 @@ export class ReplayError extends Error {
 
 let loaded = null;
 
+export function setLoadedGame(g) {
+  loaded = g;
+  return loaded;
+}
+
 // The catalog, the problem bank and the engine, loaded once per process (or worker).
 export async function loadGame() {
   if (loaded) return loaded;

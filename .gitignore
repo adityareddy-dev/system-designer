@@ -1,2 +1,4 @@
 dist/
 node_modules
+cloudflare-api/node_modules/
+cloudflare-api/.cloudflare/
