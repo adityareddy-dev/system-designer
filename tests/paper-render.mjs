@@ -4,7 +4,9 @@ import puppeteer from 'puppeteer-core';
 import { serveGame } from './browser-server.js';
 
 const site=await serveGame();
-const browser=await puppeteer.launch({executablePath:process.env.CHROME_PATH||'/usr/bin/google-chrome',headless:true,args:['--no-sandbox','--enable-unsafe-swiftshader']});
+const browser=await puppeteer.launch(process.env.FIREFOX_PATH
+  ? {browser:'firefox',executablePath:process.env.FIREFOX_PATH,headless:true}
+  : {executablePath:process.env.CHROME_PATH||'/usr/bin/google-chrome',headless:true,args:['--no-sandbox','--enable-unsafe-swiftshader']});
 try {
   await test('paper cards, states and reference diagrams share home-demo values',async()=>{
     const page=await browser.newPage(),errors=[];
@@ -34,14 +36,20 @@ try {
         const mini=makeMini(PIXI,kit,{element:t=>catalog.elementById.get(t),shapeOf:()=> 'rounded-square'},'vm-fleet',{faint:true});refreshMini(kit,mini);
         const ghost={paper:mini.__body.texture===kit.bodyTex.compute,alpha:mini.__body.alpha,size:mini.__icon.width};mini.destroy({children:true});
         const ready=v.paperStatus.text,source=kit.bodyTex.compute.source.resource,ctx=source.getContext('2d');
+        // Sample the baked card at both ends of the bar, before the bar is drawn.
+        const barCovered=[PAPER.bar.x,PAPER.bar.x+PAPER.bar.width].every(x=>{
+          const px=Math.floor((.5+x/PAPER.body.textureSize)*source.width);
+          return ctx.getImageData(px,source.height/2,1,1).data[3]===255;
+        });
         const pixel=[...ctx.getImageData(100,100,1,1).data];
         const svg=designDiagram(problemById.get('url-shortener').editorial.designs[0],catalog,'paper');
         const classic=designDiagram(problemById.get('chat-app').editorial.designs[0],catalog);
         await Promise.all([...svg.querySelectorAll('image')].map(img=>new Promise((resolve,reject)=>{let n=0;const poll=()=>img.getAttribute('href')?.startsWith('data:')?resolve():++n>100?reject(new Error('preview glyph timeout')):setTimeout(poll,20);poll();})));
-        return {inkPx,headers:[...layer.views.values()].map(n=>{const b=n.paperTitle.getLocalBounds();return {x:n.paperTitle.x+b.x*n.paperTitle.scale.x,y:n.paperTitle.y+b.y*n.paperTitle.scale.y,width:b.width*n.paperTitle.scale.x,height:b.height*n.paperTitle.scale.y};}),body:PAPER.body,duplicateName:v.labelT.visible,arc:v.retryG.visible,pile:v.pile.visible,reading:v.paperReading?.text,wideHit:layer.hit(v.x+110,v.y)?.id===v.id,edgeHit:layer.hit(v.x+43,v.y)?.id===v.id,ghost,glyphs,count:layer.views.size,states,ready,pixel,look:svg.dataset.look,classic:classic.dataset.look||'classic',
+        return {barCovered,inkPx,headers:[...layer.views.values()].map(n=>{const b=n.paperTitle.getLocalBounds();return {x:n.paperTitle.x+b.x*n.paperTitle.scale.x,y:n.paperTitle.y+b.y*n.paperTitle.scale.y,width:b.width*n.paperTitle.scale.x,height:b.height*n.paperTitle.scale.y};}),body:PAPER.body,duplicateName:v.labelT.visible,arc:v.retryG.visible,pile:v.pile.visible,reading:v.paperReading?.text,wideHit:layer.hit(v.x+110,v.y)?.id===v.id,edgeHit:layer.hit(v.x+43,v.y)?.id===v.id,ghost,glyphs,count:layer.views.size,states,ready,pixel,look:svg.dataset.look,classic:classic.dataset.look||'classic',
           wires:[...svg.querySelectorAll('path[stroke-dasharray]')].map(e=>({d:e.getAttribute('d'),width:e.getAttribute('stroke-width'),dash:e.getAttribute('stroke-dasharray'),ink:e.getAttribute('stroke')})),type:v.labelT.style.fontFamily,title:v.paperTitle.style.fontFamily,bar:PAPER.bar};
       }finally{layer.destroy();parent.destroy();kit.destroy();}
     });
+    assert(result.barCovered,'the painted card spans both ends of the load bar');
     assert(result.inkPx>=14,'every glyph has at least 14px of visible ink, excluding SVG padding');
     for(const h of result.headers){assert(h.x>=-114&&h.x+h.width<=114,'every catalog name fits the paper header');assert(h.y>=-59&&h.y+h.height<=-17,'every catalog name stays above its bar');}
     assert(result.body.width >= 220 && result.body.height >= 110, 'wide paper cards match the approved mock'); assert.equal(result.duplicateName,false,'no second name below the card'); assert.equal(result.arc,false,'no retry arc over paper headers'); assert.equal(result.pile,false,'no legacy input dots'); assert.equal(result.wideHit,true,'wide card edges stay clickable');

@@ -60,6 +60,8 @@ export function paperBodySvg(P, category, down = false) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-125 -125 250 250"><defs><clipPath id="card"><rect x="${b.x}" y="${b.y}" width="${b.width}" height="${b.height}" rx="${b.radius}"/></clipPath></defs><rect x="${b.x+b.shadowX}" y="${b.y+b.shadowY}" width="${b.width}" height="${b.height}" rx="${b.radius}" fill="${ink}"/><rect x="${b.x}" y="${b.y}" width="${b.width}" height="${b.height}" rx="${b.radius}" fill="${fill}"/><path d="M-115 -59H115V-17H-115Z" fill="${band}" clip-path="url(#card)"/><path d="M-115 -17H115" stroke="${ink}" stroke-width="${b.stroke}"/><rect x="${b.x}" y="${b.y}" width="${b.width}" height="${b.height}" rx="${b.radius}" fill="none" stroke="${ink}" stroke-width="${b.stroke}"/></svg>`;
 }
 async function raster(PIXI, svg, size, tight = false) {
+  // Firefox can squeeze viewBox-only cards and glyphs into half the canvas width.
+  svg=svg.replace('<svg ',`<svg width="${size}" height="${size}" `);
   const img=new Image();
   await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(new Error('Invalid paper SVG'));img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);});
   let canvas=document.createElement('canvas');canvas.width=canvas.height=size;canvas.getContext('2d').drawImage(img,0,0,size,size);
