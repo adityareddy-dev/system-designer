@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Course enrollment day worksheet | System Designer</title>
+<meta name="description" content="In this exercise, you will build the same two designs for the Course enrollment day scenario, and then design your own.">
+<link rel="canonical" href="https://systemdesigner.io/assets/worksheets/enrollment/">
+<link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+<link rel="stylesheet" href="../../fonts.css">
+<style>
+  * { box-sizing: border-box }
+  :root { color-scheme: light; --ink: #181715; --cream: #fff5e1; --blue: #153cbf; --yellow: #ffcb3e }
+  body { margin: 0; color: var(--ink); background: var(--cream); font: 17px/1.5 "Space Grotesk", system-ui, sans-serif }
+  main { max-width: 830px; padding: 0 20px; margin: 0 auto 60px }
+  header, .brand, h2 { display: flex; align-items: center; gap: .6em }
+  header { justify-content: space-between; padding: 20px 0; border-bottom: 2px solid var(--ink) }
+  .brand { font-weight: 700; font-size: 1.1em; letter-spacing: -.03em }
+  .byline, .step { font: 700 .83em "Space Mono", monospace }
+  h1 { font-size: clamp(2.3rem, 7vw, 4.2rem); letter-spacing: -.055em; line-height: 1; margin: .65em 0 .44em }
+  h2 { font-size: 1.42em; letter-spacing: -.04em; line-height: 1.1; margin: 1.4em 0 .7em }
+  .step { display: inline-block; padding: .32em .54em; border: 2px solid var(--ink); border-radius: 6px; background: var(--yellow) }
+  p { max-width: 70ch; margin: .82em 0 }
+  section { margin: 2em 0 }
+  table { border-collapse: separate; border-spacing: 0; margin: 1.35em 0; width: 100%; border: 2px solid var(--ink);
+    border-radius: 9px; background: #fffdf7; box-shadow: 4px 4px 0 var(--ink); font-size: .92em; line-height: 1.35 }
+  th, td { text-align: left; padding: .55em .85em; overflow-wrap: anywhere; vertical-align: middle }
+  thead th { background: #f5e5c7; border-bottom: 2px solid var(--ink); vertical-align: bottom }
+  thead th:first-child { border-radius: 7px 0 0 0 }
+  thead th:last-child { border-radius: 0 7px 0 0 }
+  tbody tr + tr > * { border-top: 1px solid #c1b8a7 }
+  tbody th { font-weight: 500 }
+  .numeric td, .numeric thead th:not(:first-child) { text-align: right }
+  .numeric td { font: .91em "Space Mono", monospace; font-variant-numeric: tabular-nums }
+  .total tbody tr:last-child > * { border-top: 2px solid var(--ink); font-weight: 700 }
+  a { color: var(--blue); font-weight: 700; text-decoration-thickness: 1.5px; text-underline-offset: 3px }
+  a:hover { text-decoration-thickness: 3px }
+  a:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px }
+  @media (max-width: 580px) {
+    body { font-size: 16px }
+    main { padding: 0 12px }
+    header { flex-wrap: wrap }
+    header svg { width: 28px; height: 28px }
+    .byline { font-size: .76em }
+    table { font-size: .84em }
+    th, td { padding: .55em .36em }
+    .numeric td { font-size: .9em }
+  }
+  @page { size: letter; margin: .4in .5in }
+  @media print {
+    #sd-cookie-banner { display: none }
+    body { font-size: 10pt; line-height: 1.28; background: white; color: black }
+    main { margin: 0; padding: 0; max-width: none }
+    header { padding: 0 0 .48em }
+    header svg { width: 24px; height: 24px }
+    h1 { font-size: 24pt; margin: .46em 0 .32em }
+    h2 { font-size: 14pt; margin: .65em 0 .3em; break-after: avoid }
+    .step { border-width: 1px; padding: .08em .4em }
+    table { font-size: 9pt; line-height: 1.16; box-shadow: none; border: 1px solid; margin: .55em 0; break-inside: avoid }
+    th, td { padding: .075em .55em }
+    p { max-width: none; margin: .4em 0; break-inside: avoid }
+    section { margin: .5em 0 }
+    #design { break-before: page }
+  }
+</style>
+<script type="module" src="../../analytics.js"></script>
+</head>
+<body>
+<main>
+<header>
+  <div class="brand"><svg viewBox="0 0 32 32" width="36" height="36" aria-hidden="true" focusable="false"><rect x="2" y="2" width="28" height="28" rx="6" fill="#141414"/><path d="M11 14 20 10M11 18l9 4" stroke="#FFF4E0" stroke-width="2"/><circle cx="8.5" cy="16" r="3.5" fill="#FFC93C"/><circle cx="23" cy="8.5" r="3.5" fill="#FF5B3A"/><circle cx="23" cy="23.5" r="3.5" fill="#2D5BFF"/></svg>System Designer</div>
+  <div class="byline">Aditya Reddy</div>
+</header>
+<h1>Course enrollment day</h1>
+<p>In this exercise, you will build the same two designs for the Course enrollment day scenario, and then design your own.</p>
+<p>I tried this problem in the System Designer tool twice. The only difference between the two runs is that in the second run, I connected the app servers to an email provider.</p>
+<p>What happened to the estimated monthly cost? Did my score go up?</p>
+<table aria-label="Practice problem">
+<thead><tr><th scope="col">Practice problem</th><th scope="col">Time for the whole exercise</th><th scope="col">Work</th></tr></thead>
+<tbody>
+<tr><th scope="row"><a href="https://systemdesigner.io/p/course-enrollment-day/">Course enrollment day</a></th><td>45 to 60 minutes</td><td>Individual, guest mode in a browser</td></tr>
+</tbody></table>
+<section>
+<h2><span class="step">01</span> Without email / With email</h2>
+<p>Open System Designer in guest mode and select the Course enrollment day, then press the Play this problem button. Leave the default settings, and use the seven connections from the table on the worksheet. Click Start day, write down the warning message, and click Start anyway. Wait for the day to complete.</p>
+<table aria-label="Seven connections">
+<thead><tr><th scope="col">From</th><th scope="col">To</th></tr></thead>
+<tbody>
+<tr><th scope="row">Web browser</th><td>Load balancer</td></tr>
+<tr><th scope="row">Mobile app</th><td>Load balancer</td></tr>
+<tr><th scope="row">Load balancer</th><td>App servers (VMs)</td></tr>
+<tr><th scope="row">App servers (VMs)</th><td>SQL database</td></tr>
+<tr><th scope="row">App servers (VMs)</th><td>Search index</td></tr>
+<tr><th scope="row">App servers (VMs)</th><td>Identity provider</td></tr>
+<tr><th scope="row">Backups</th><td>SQL database</td></tr>
+</tbody></table>
+<p>Now, add an Email provider, and add a single connection from App servers (VMs) to Email provider. Don't change anything else. Keep the same default settings, and run the second day to completion. Compare your two results with the "Without email" and "With email" replays. What happened to the warning? What failed first on each day? Why did both score 141?</p>
+<div class="numeric">
+<table aria-label="My replays">
+<thead><tr><th scope="col">My replay</th><th scope="col">Score out of 1,000</th><th scope="col">Worst p99</th><th scope="col">First failure</th></tr></thead>
+<tbody>
+<tr><th scope="row"><a data-run="without-email" href="https://systemdesigner.io/p/course-enrollment-day/#/beat/zXc_NboMwEATgd5nzULG2E8CvYvkAxKpQ-RPQRBHi3Su7lRpymcs3s9LuuMMKMcBiXup269oAYoZFO30va8jCuEx9P4Rxy271E8R6ro6wzuHRgJkyzDSFwpzC_SAeoQHF02Gofwvm5MPUdH34q_TxhuiE_5VREPE-xD1zqldTyeZPsHyf6URrF6mifiWTqLtFysrz7JKs-QJV_n7yCu-JEB_OqTydpFTUnk7TpLykvHq6goZo02aB3bHBihGihs0_VCW6IHpYKYsq9qwWJQfRPGGB4wc">Without email</a></th><td>141</td><td>1,879 ms</td><td>07:12</td></tr>
+<tr><th scope="row"><a data-run="with-email" href="https://systemdesigner.io/p/course-enrollment-day/#/beat/zXdBNboMwFATgu8x6qPyMA46vgrwAYlWo_Alooghx98pupYZsRrK-mbfwjjucEAMc5qVut64NIGY4tNP3soYsjMvU90MYt-xWP0Gs5-oIV1V4NGCmDbOcQqGicD-IR2hA8aww1L8Fc_Jharo-_FX6eEPyhP-VURDxPsQ9FfWr6WTzJ2jfZ3mitYt0Zf5KJlF3i5TZ8-ySrPkCtXo_WSQLc9xJebYS3hMhfoai9qwkpWbuWeU0KS8pC8-qpCFapLeNywVuxwYnRogaTn3oq1ghejixpY1tV6irHETzhAOOHw">With email</a></th><td>141</td><td>1,878 ms</td><td>07:11</td></tr>
+</tbody></table>
+</div>
+</section>
+<section>
+<h2><span class="step">02</span> My monthly estimate</h2>
+<div class="numeric total">
+<table aria-label="My monthly estimate">
+<thead><tr><th scope="col">My monthly estimate</th><th scope="col">Without email</th><th scope="col">With email</th></tr></thead>
+<tbody>
+<tr><th scope="row">Load balancer</th><td>$18.00</td><td>$18.00</td></tr>
+<tr><th scope="row">Load balancer usage</th><td>$228.87</td><td>$231.10</td></tr>
+<tr><th scope="row">App servers (VMs)</th><td>$280.00</td><td>$280.00</td></tr>
+<tr><th scope="row">SQL database</th><td>$473.00</td><td>$473.00</td></tr>
+<tr><th scope="row">Search index</th><td>$1,350.00</td><td>$1,350.00</td></tr>
+<tr><th scope="row">Identity provider usage</th><td>$220.00</td><td>$220.00</td></tr>
+<tr><th scope="row">Backups</th><td>$30.00</td><td>$30.00</td></tr>
+<tr><th scope="row">Data sent to users</th><td>$520.97</td><td>$520.29</td></tr>
+<tr><th scope="row">Email provider usage</th><td>$0.00</td><td>$2,968.27</td></tr>
+<tr><th scope="row">Total</th><td>$3,120.84</td><td>$6,090.67</td></tr>
+</tbody></table>
+</div>
+<p>I added Email provider and I see the monthly estimate for usage went up from $3,120.84 to $6,090.67 (a difference of $2,969.83). Looking at the itemized usage I see Email provider was $2,968.27. How do I reconcile this? (Hint for the students: the simulator adds up all the charges before rounding the total!)</p>
+</section>
+<section id="design">
+<h2><span class="step">03</span> My other replays</h2>
+<div class="numeric">
+<table aria-label="My other replays">
+<thead><tr><th scope="col">My other replays</th><th scope="col">Data safety out of 200</th><th scope="col">Worst p99</th><th scope="col">Monthly estimate</th></tr></thead>
+<tbody>
+<tr><th scope="row"><a data-run="original" href="https://systemdesigner.io/p/course-enrollment-day/#/beat/zVVPbrtsgEPyXfV5XYMfx5TNa9SnKA8HoFAVfDiYnjaL8ewc4UW1ZXjAzy85e_KQv6iXTSD0tXulgtSGmBZ96vvnVFGbys3OjmUIxqAewdU-dqD-d6H4hLsoDFxVLPALv88V0Nxc684lGleE9Os4X60wi6AEE2XBx_M-gENwvo6mvGWKUMysC9sHfDHz1MCVH77Jjieft5-xow88FQiswwYhEFxVKAUoH6luCy_q-RorSBdflGyR1C_OqEZb6J81TjgzRFlvQkNNf6su2ZQrKf5jwO1hHvfhxfOFetSzpYhvzqrmAQLHJ3A4Z_rwRH7je5DzOAwLSGtQ0KD8QyJ-Jer8SSwluddwWePZX49ccC4yO5aYSKZIZE7p8wL9L5zHDCrG8WZzVKtiYHa2PScdwQy6J9-DXsSH15rpvl9wznW5sdj3Vg07gaonLYwS36GqU138SwSwgQOlhPxLK5nZdrslf7FAcns9MJo6c4BI8mSzSSftoSz7AVsmitLA1H5OVMi9VWhrYhlvYlrtkpchL9MSgQDh5-t6j3yHty-yPyuCYdNLj44QE_EdC4EylHwqj0JRVZPTVQXRtVP9Alen1Dw">Original</a></th><td>200</td><td>723 ms</td><td>$34,098</td></tr>
+<tr><th scope="row"><a data-run="no-backups" href="https://systemdesigner.io/p/course-enrollment-day/#/beat/zVVPZjuMgEPyXfm6vjM_Yn7GrfYryQDCaRYOPATKZKMq_TwETrSPkBruq6erDd_qkUTDNNNLmpApGaWLa8KrWi_O60ItbrZ31EopJ3oD5V-pC4_FI1zNxUTVc1CywSjz3B9NVn-nER5plhl_ReT0bqxNBTSCInovuP4NCsH-0orFliJFWewQcg7to-KppSY7OZscK6-lnzWzC7w1CazDBiEQbFYoSlAHUpwSb9X3OFKWX3FZPkOQlrF4hLI13WpccGaINjqAhpy8aq8OBKUj3psPfYCyN5a_ugXvltqWLTcyr5QICy13mZsrwx4W44XaX87xOCEg-yGWSbiKQPxL1-k4sBLh1ty_w6t618zkWGAOLXSVSJD0ndHuD_5C-xwxrxHJ6s0bJYGJ25G-LiuGmXBLnwG9jQ9rddT8uuWcq3di_9FRNKoHeEFddBPeo19Kpf4mgNxCgtHkdCYkink5MOo5VyRWoIllITudoK25g62RRPtiWu2SFyFudth625wPsgYdkRZm36IlhgDhy9HNGT0M6V9H_FBF0PtA4dCU6mv4TdLivaqSJ2WrKPs7X-Ybi0eMb">No backups</a></th><td>160</td><td>723 ms</td><td>$34,073</td></tr>
+<tr><th scope="row"><a data-run="no-cdn" href="https://systemdesigner.io/p/course-enrollment-day/#/beat/zVVPbjqswDPwXP5ujBCgFPmOl81T1IQ3RblRuDen2VFX__UzMVluEMIEZe8ZOeNA3tZppoJbmYGz01hHTjFc7XcPiMjeGqe8HN8asM3dgy5Y6Uns40O1EnOUlZwVrXAr348l0cyc68oEGs8JbdJhOvndCCD0Ies85rh8C9X7w8WOGXgEyGInYJyGtQGlAfVXqV5nvgZIDxbv8BZK5xmmxBjrtgya4jeHqoO2xBA3W_lGb1zVTNOHTxb_R99SqP9UTdc08S2HfofCOMxhUbw34boUvV-KSd7_NobUOgrREM3YmdATyRai3M7HW4BbV-5ymcHZhWbXAaFi_TUKU3CDo_In8Rr6nDgtoBTf33proU3e03Eeb5Lp1JCGAD-eV2HuV-0kRhrVScb_ZGttZARdPnFcJfEcXZ4L9EoKbQYDTcruzxq_bdTpLvtqg-Hg8Mrl0chTn4GmJOReIBZeIGKdErdZHLo8KEW4Q91xLbCTqlIihKbRG6xKHOqZlMi4SJaZKVpRDOgsRB18pZBj5A7DptaoToy2U3jXJ5x3zpOd_">No CDN</a></th><td>200</td><td>808 ms</td><td>$30,159</td></tr>
+<tr><th scope="row"><a data-run="no-rate-limiter" href="https://systemdesigner.io/p/course-enrollment-day/#/beat/zVVPbrpswEPyXfV4q29yCf6PqU5QHx1inKOZyjHPSKMq_d2x6ASEWw8zuzK7Ni75IS6aRNC3B2DhYR0wLXu18D6sr3BRm70c3xaI3T2DrkTqRPp_pcSUuVMVFyRKXwP16Mz3clS58ptFs8BEd5-vgXSbYHgTZctH8Z1CM_ruzpGuGGePdCkEdw90h1_ZTTvRJWApkdKz-Vfab7NdIyZHgWv0FydzjvFpUI_2iedoKwsuAJWiw-ou0Op2YogkfLv6IgyctvjVv1DXLkgsPyW7NRctK7Boa-g3-vBNXXO9aGecegrRGM_Um9ATyZ6Y-bsRSgls2-7nN4ebCummB0bFMHeyV3JjR5QP5Xf6eOiyhFdziB2vikLqj9TnZJNdvIwkB_DrNud6V-5OybYXNFdvDVtneZnAdiFWTwD26OhPsz0xwCwhwWh132mCICb7ecr44oPh4uTC5dJIEK_BkjopLxJIrRIwzRym2h8qPBhFuEFs-5djlKFMihibQGm1LHPKYlsl4lqgwVbJZOaSzEPEjCIEMk_8IbHqrysTQZa1kl3w-MU96_wY">No rate limiter</a></th><td>200</td><td>723 ms</td><td>$35,219</td></tr>
+</tbody></table>
+</div>
+<p>I have four more designs. They all satisfied all requests in my replays. Based on Data safety and the worst p99, what design would you choose? Why?</p>
+<p>Build your own design that costs less than $38,000 per month. Write down all the steps you did to build it so I can reproduce it. How does it compare to my first design (Without email) in terms of monthly cost and worst p99?</p>
+</section>
+<section>
+<h2><span class="step">04</span> Last seat</h2>
+<p>Suppose that A is the last person to enroll in the course, taking the last seat. After A is enrolled, the database commits the changes (A enrolled with ID 30) but the response is lost. Later, B attempts to enroll, followed by a retry by A. What should be the response for B? What about the retry from A?</p>
+<p>Write a transaction to solve this problem. What uniqueness constraint would you specify for the course enrollment? If there is an error before commit, what is rolled back? Where could you use this information about the number of remaining seats, even if it is stale?</p>
+</section>
+<section>
+<h2><span class="step">05</span> Assessment</h2>
+<p>Submit your written responses as well as the Share link for your final design. The written responses will be evaluated out of 50 points total.</p>
+<p>Your final design will be verified by re-running the Share link, which will generate a score out of 1,000 from the simulation. The verification score will be divided by 20 and rounded to the nearest integer to generate the remaining 50 points.</p>
+<div class="numeric total">
+<table aria-label="Written answers">
+<thead><tr><th scope="col">Written answers</th><th scope="col">Points</th></tr></thead>
+<tbody>
+<tr><th scope="row">Diagnosis</th><td>15</td></tr>
+<tr><th scope="row">Choice and explanation</th><td>5</td></tr>
+<tr><th scope="row">Steps to reproduce</th><td>5</td></tr>
+<tr><th scope="row">Cost and p99 comparison</th><td>5</td></tr>
+<tr><th scope="row">Replies to A and B</th><td>5</td></tr>
+<tr><th scope="row">Transaction</th><td>15</td></tr>
+<tr><th scope="row">Total</th><td>50</td></tr>
+</tbody></table>
+</div>
+</section>
+</main>
+<script>
+  // Short links for course directories that limit the size of a lesson.
+  // Use only the six replay destinations already on the worksheet.
+  const run = new URLSearchParams(location.search).get('run');
+  if (run) {
+    const replay = Array.from(document.querySelectorAll('a[data-run]')).find(a => a.dataset.run === run);
+    if (replay) location.replace(replay.href);
+  }
+</script>
+</body>
+</html>
