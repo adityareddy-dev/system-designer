@@ -204,7 +204,11 @@ export function createHud(host, { catalog, mode, day = () => null, reduced = () 
       const bad = (s.lostWrites || 0) > 0 || (s.duplicates || 0) > 0 || (s.complianceFailed?.length || 0) > 0 || promises.length > 0;
       const gaps = s.complianceFailed?.length || 0;
       const promiseText = promises.map(f => f.message).join(' ');
-      meterSet('safe', { text: bad ? 'At risk' : 'Safe', sub: `${promiseText ? promiseText + ' ' : ''}${gaps ? `${gaps} audit gap${gaps > 1 ? 's' : ''}, ` : ''}${fmtNum(s.lostWrites || 0)} lost, ${fmtNum(s.duplicates || 0)} duplicate, ${fmtNum(s.staleReads || 0)} stale`, status: bad ? 'bad' : 'ok' });
+      // only what went wrong is counted, in the debrief's words, so the line stays short enough to read whole
+      const counts = [[s.lostWrites, 'lost'], [s.duplicates, 'twice'], [s.staleReads, 'stale']].filter(([n]) => n > 0).map(([n, word]) => `${fmtNum(n)} ${word}`);
+      if (gaps) counts.unshift(`${gaps} audit gap${gaps > 1 ? 's' : ''}`);
+      const safeSub = `${promiseText ? promiseText + ' ' : ''}${counts.join(', ') || 'nothing lost or stale'}`;
+      meterSet('safe', { text: bad ? 'At risk' : 'Safe', sub: safeSub, status: bad ? 'bad' : 'ok' });
       if (queued.length && !promises.length) {
         const risk = Math.max(0, ...queued.map((n) => (n.oldestJobAgeSec || 0) / (n.queueLimitSec || 1)));
         const limit = Math.min(...queued.map((n) => n.queueLimitSec || 1));
@@ -230,14 +234,17 @@ export function createHud(host, { catalog, mode, day = () => null, reduced = () 
     scaleEl.title = 'About how many real requests one moving shape stands for';
     const box = legend.querySelector('.pl-legend-types');
     box.replaceChildren();
-    for (const id of types) {
-      const rt = catalog.requestById.get(id);
-      if (!rt) continue;
+    // the biggest three speak for a long mix; the brief lists every type with its shape and its share
+    const known = types.map((id) => catalog.requestById.get(id)).filter(Boolean), shown = known.length > 4 ? known.slice(0, 3) : known;
+    legend.classList.toggle('pl-legend--long', known.length > 2);
+    for (const rt of shown) {
       const s = h('span', { class: 'pl-legend-t', title: rt.name, style: { color: `var(--req-${rt.family})` } });
       try { s.innerHTML = shapeSvg(rt.shape, { size: 12, fill: 'currentColor' }); } catch { /* optional */ }
       s.append(h('span', { class: 'pl-legend-n', text: rt.name }));
       box.append(s);
     }
+    const rest = known.slice(shown.length);
+    if (rest.length) box.append(h('span', { class: 'pl-legend-n', title: rest.map((rt) => rt.name).join(', '), text: `and ${rest.length} more` }));
   }
 
   function showBanner(ev, severity = 2, still = false) {
@@ -351,6 +358,8 @@ export function createHud(host, { catalog, mode, day = () => null, reduced = () 
   return {
     el: root, setPhase, setSpeed, update, showBanner, hideBanner, setBuild,
     setSlow(text) { if (slowChip.textContent !== text) { slowChip.textContent = text; } slowChip.hidden = !text; },
+    // the key is filled in before the day runs, so the bar's height is known while drawing
+    setTypes(types) { legendUpdate(null, { types }); },
     // keyboard starts and resumes count as the player running the day
     markRan() { ran = true; if (phase === 'paused') setPhase('paused'); },
     refreshColors() { strip.refresh(); },

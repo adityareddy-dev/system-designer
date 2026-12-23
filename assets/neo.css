@@ -1231,12 +1231,22 @@
   .pl-hud:not(.pl-hud--lesson) .pl-meter { column-gap: 8px; }
   .pl-hud:not(.pl-hud--lesson) .pl-m-sub { font-size: 12px; }
   .pl-hud:not(.pl-hud--lesson) .pl-legend { max-width: 116px; font-size: 12px; text-align: right; }
+  .pl-hud:not(.pl-hud--lesson) .pl-legend--long { display: none; }
+  /* Pause beside Back to drawing, and the clock beside the speeds: two rows, so the diagram keeps the height */
+  .pl-hud:not(.pl-hud--lesson) .pl-hud-ctl { column-gap: 8px; }
+  .pl-hud:not(.pl-hud--lesson) .pl-play { flex-basis: 110px; padding-inline: 12px; }
+  .pl-hud:not(.pl-hud--lesson) .pl-reset { flex-basis: 150px; padding-inline: 10px; }
+  .pl-hud:not(.pl-hud--lesson) .pl-speed { flex-basis: 200px; min-width: 0; }
 }
 @media (min-width: 720px) and (max-width: 1259px) {
   .pl-hud { grid-template-columns: 330px minmax(0, 1fr); grid-template-areas: "ctl day" "mid mid"; }
   .pl-hud:not(.pl-hud--lesson) .pl-legend { display: none; }
   .pl-day { height: 100px; }
   .pl-hud[data-phase="build"] .pl-hud-ctl { align-self: center; }
+}
+/* a small tablet is tall: the line under each number may take a second row, and its room is kept from the start */
+@media (min-width: 720px) and (max-width: 899px) {
+  .pl-hud:not(.pl-hud--lesson) .pl-m-sub { min-height: 2.6em; white-space: normal; overflow: visible; text-wrap: balance; }
 }
 /* lesson demos and the intro: the card is about 800 px wide, the lesson has one question, so the bar keeps only the numbers */
 .pl-hud--lesson .pl-day { display: none; }
@@ -1334,7 +1344,12 @@
   .pl-root[data-step="day"]:not(.pl-slot) .pl-banner { top: calc(var(--pl-top-end, 62px) + 72px); }
 }
 @media (min-width: 900px) {
-  .pl-root[data-step="day"]:not(.pl-slot) .pl-banner { --land-x: 0; top: calc(var(--pl-top-end, 62px) + 14px); left: 200px; transform: none; width: max-content; max-width: min(560px, calc(100% - 556px)); }
+  .pl-root[data-step="day"]:not(.pl-slot) .pl-banner { --land-x: 0; top: calc(var(--pl-top-end, 62px) + 14px); left: 212px; transform: none; width: max-content; max-width: min(560px, calc(100% - 572px)); }
+}
+/* the steps give up a little padding, so the tools beside them stay on one row */
+@media (min-width: 900px) and (max-width: 959px) {
+  .pl-root:not([data-mode="lesson"]):not([data-mode="intro"]) .pl-step { padding: 0 8px 0 4px; }
+  .pl-root:not([data-mode="lesson"]):not([data-mode="intro"]) .pl-tools { flex-wrap: nowrap; }
 }
 @media (min-width: 1001px) and (max-width: 1259px) {
   /* the readings fill the bottom left here, so the slow-playback note stands above the bar */
@@ -1373,6 +1388,7 @@
 /* ---------- the folded sandbox traffic card is one line, as tall as Add component beside it ---------- */
 .pl-traffic--closed { padding: 0 2px 0 12px; }
 .pl-traffic--closed .pl-tp-head { min-height: 44px; margin: 0; }
+@media (max-width: 359px) { .pl-traffic--closed .pl-tp-head > .pl-ic { display: none; } }
 
 /* ---------- high contrast: heavier outlines, no grey text, and the front page keeps its studio light ---------- */
 :root[data-contrast="high"] { --line: 3px solid var(--ink); --text-2: var(--ink); --text-3: var(--ink); --border: var(--border-strong); }

@@ -468,7 +468,7 @@ export async function mountPlay(hostEl, ctx, opts = {}) {
     const px = (name) => parseFloat(root.style.getPropertyValue(name)) || 0;
     // in the top row, between Add component and the folded brief, or under them on a small tablet
     const docked = root.classList.contains('pl-slot'), beside = !docked && a.w >= 900, row = (px('--pl-top-end') || 62) + 14;
-    const width = Math.min(560, docked ? px('--pl-slot-w') : a.w - (beside ? 556 : 32));
+    const width = Math.min(560, docked ? px('--pl-slot-w') : a.w - (beside ? 572 : 32));
     if (!(width > 0)) return 0;
     // a title line and a description of about 110 characters, at the banner's type size; the fit adds its own padding below
     const lines = Math.max(1, Math.ceil(110 / Math.max(20, (width - 74) / 6.6)));
@@ -2050,7 +2050,7 @@ export async function mountPlay(hostEl, ctx, opts = {}) {
     if (stepped) reqCard = createReqCard(right, { catalog, problem: S.problem, advice: !interview && adviceReady() });
     syncInterviewRequirements();
     right.prepend(...(reqCard ? [reqCard.el] : []));
-    hud.setPhase('build'); hud.setSpeed(S.speed);
+    hud.setPhase('build'); hud.setSpeed(S.speed); hud.setTypes(mixTypes());
     S.hintsUsed = hints.used();
     if (isPhone()) trafficPanel?.fold(true);
     scene.sync(graph(), flowVersion());
@@ -2154,12 +2154,19 @@ export async function mountPlay(hostEl, ctx, opts = {}) {
     if (next === '1,1') { root.style.removeProperty('--sun-x'); root.style.removeProperty('--sun-y'); }
     else { root.style.setProperty('--sun-x', x); root.style.setProperty('--sun-y', y); }
   }
+  // the request types in this problem, the largest share first
+  let mixOf = null, mixIds = [];
+  function mixTypes() {
+    const mix = S.problem.requirements?.mix || null;
+    if (mix !== mixOf) { mixOf = mix; mixIds = Object.entries(mix || {}).sort((a, b) => b[1] - a[1]).map(([id]) => id); }
+    return mixIds;
+  }
   function hudTick() {
     if (S.sim.phase === 'build') return lightPanels(null);
     const st = S.sim.state();
     lightPanels(S.sim.phase === 'done' ? null : S.sim.clockMs);
     S.nodeStates = st.nodes;
-    hud.update(st, { problem: S.problem, types: Object.keys(S.problem.requirements.mix || {}), goalMetric: S.problem.goal?.metric || (mode === 'intro' ? 'availability' : null), goalMet: S.goalMet, dotScale: scene.stats().dotScale });
+    hud.update(st, { problem: S.problem, types: mixTypes(), goalMetric: S.problem.goal?.metric || (mode === 'intro' ? 'availability' : null), goalMet: S.goalMet, dotScale: scene.stats().dotScale });
     if (S.selected) inspector.update(st.nodes.find((n) => n.id === S.selected));
     let maxUtil = 0;
     for (const nd of st.nodes) if (nd.util > maxUtil) maxUtil = nd.util;
