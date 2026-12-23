@@ -472,7 +472,7 @@ export async function mountPlay(hostEl, ctx, opts = {}) {
     if (!(width > 0)) return 0;
     // a title line and a description of about 110 characters, at the banner's type size; the fit adds its own padding below
     const lines = Math.max(1, Math.ceil(110 / Math.max(20, (width - 74) / 6.6)));
-    return (docked ? 12 : beside ? row : row + 58) + 41 + lines * 19 + 12 - 20;
+    return (docked ? 12 : beside ? row + 8 : row + 58) + 41 + lines * 19 + 12 - 20;
   }
   function fitView(animate = true, minZoom = null, automatic = false) {
     if (S.connectFrom || (automatic && (S.booted || performance.now() < Math.max(S.editUntil || 0, S.manualViewUntil || 0)))) return;

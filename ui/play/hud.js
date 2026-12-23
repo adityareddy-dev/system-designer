@@ -193,8 +193,11 @@ export function createHud(host, { catalog, mode, day = () => null, reduced = () 
       const l = slo.latency || {};
       const lt = l.targetMs ?? tgt.latencyP99Ms?.default ?? 200;
       // the request type furthest from its own target right now, against that target
-      const ty = l.typeId && Object.keys(tgt.mix || {}).length > 1 ? (catalog.requestById.get(l.typeId)?.plural || '').toLowerCase() : '';
-      meterSet('lat', { text: l.p99Ms != null ? fmtMs(l.p99Ms) : '–', sub: `${ty ? ty[0].toUpperCase() + ty.slice(1) + ':' : 'target'} ${fmtMs(lt)}${l.shareOk != null ? ', met ' + fmtPct(l.shareOk, 0) : ''}`, title: l.shareOk != null ? `${ty ? ty[0].toUpperCase() + ty.slice(1) : 'Requests'} finished within ${fmtMs(lt)} in ${fmtPct(l.shareOk, 0)} of the minutes so far` : '', status: l.p99Ms == null || l.p99Ms <= lt ? 'ok' : 'bad' });
+      const plural = l.typeId && Object.keys(tgt.mix || {}).length > 1 ? catalog.requestById.get(l.typeId)?.plural || '' : '';
+      const ty = plural && plural[0].toUpperCase() + plural.slice(1), met = l.shareOk != null ? 'met\u00a0' + fmtPct(l.shareOk, 0) : '';
+      // a long type name leaves its target to the brief and the tooltip, so the line is never cut
+      const parts = [ty.length > 9 && met ? '' : fmtMs(lt).replace(' ', '\u00a0'), met].filter(Boolean).join(', ');
+      meterSet('lat', { text: l.p99Ms != null ? fmtMs(l.p99Ms) : '–', sub: `${ty ? ty + ':' : 'target'} ${parts}`, title: l.shareOk != null ? `${ty || 'Requests'} finished within ${fmtMs(lt)} in ${fmtPct(l.shareOk, 0)} of the minutes so far` : '', status: l.p99Ms == null || l.p99Ms <= lt ? 'ok' : 'bad' });
       if (queued.length) {
         const ack = Math.max(0, ...queued.map((n) => n.p99Ms || 0));
         meterSet('lat', { text: `≈ ${fmtMs(ack)}`, sub: 'Queue hop only, before the job completes', status: 'ok' });
@@ -236,7 +239,6 @@ export function createHud(host, { catalog, mode, day = () => null, reduced = () 
     box.replaceChildren();
     // the biggest three speak for a long mix; the brief lists every type with its shape and its share
     const known = types.map((id) => catalog.requestById.get(id)).filter(Boolean), shown = known.length > 4 ? known.slice(0, 3) : known;
-    legend.classList.toggle('pl-legend--long', known.length > 2);
     for (const rt of shown) {
       const s = h('span', { class: 'pl-legend-t', title: rt.name, style: { color: `var(--req-${rt.family})` } });
       try { s.innerHTML = shapeSvg(rt.shape, { size: 12, fill: 'currentColor' }); } catch { /* optional */ }

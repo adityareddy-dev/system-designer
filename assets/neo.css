@@ -1218,31 +1218,53 @@
 .pl-meter[data-status="bad"] .pl-m-v::after { content: none; }
 .pl-meter:is([data-status="bad"], [data-status="warn"]) .pl-m-mark svg { animation: pl-stamp 260ms var(--ease-out); }
 @keyframes pl-stamp { from { transform: scale(1.9) rotate(-12deg); opacity: 0; } }
-.pl-legend { max-width: 210px; font-size: 13px; gap: 5px; }
+.pl-legend { max-width: 210px; font-size: 13px; line-height: 1.3; gap: 5px; }
 .pl-legend-scale { font-family: var(--font-ui); color: var(--text-2); }
 @media (min-width: 720px) {
   .pl-root:not([data-mode="lesson"]):not([data-mode="intro"]) :is(.pl-left, .pl-right) { top: calc(var(--pl-top-end, 62px) + 14px); }
   .pl-hud[data-phase="build"]:not(.pl-hud--lesson) .pl-meters { display: none; }
 }
-/* a small laptop: the controls and the key give up a little width, so the line under each number stays whole */
+/* a small laptop: the controls give up a little width and the key stays in the brief, so the line under each number is whole */
 @media (min-width: 1260px) and (max-width: 1439px) {
   .pl-hud:not(.pl-hud--lesson) { grid-template-columns: 300px minmax(0, 1fr) auto; column-gap: 18px; }
   .pl-hud:not(.pl-hud--lesson) .pl-meters { gap: 10px; }
   .pl-hud:not(.pl-hud--lesson) .pl-meter { column-gap: 8px; }
   .pl-hud:not(.pl-hud--lesson) .pl-m-sub { font-size: 12px; }
-  .pl-hud:not(.pl-hud--lesson) .pl-legend { max-width: 116px; font-size: 12px; text-align: right; }
-  .pl-hud:not(.pl-hud--lesson) .pl-legend--long { display: none; }
+  .pl-hud:not(.pl-hud--lesson) .pl-legend { display: none; }
   /* Pause beside Back to drawing, and the clock beside the speeds: two rows, so the diagram keeps the height */
   .pl-hud:not(.pl-hud--lesson) .pl-hud-ctl { column-gap: 8px; }
   .pl-hud:not(.pl-hud--lesson) .pl-play { flex-basis: 110px; padding-inline: 12px; }
   .pl-hud:not(.pl-hud--lesson) .pl-reset { flex-basis: 150px; padding-inline: 10px; }
   .pl-hud:not(.pl-hud--lesson) .pl-speed { flex-basis: 200px; min-width: 0; }
 }
+@media (min-width: 1440px) and (max-width: 1599px) {
+  .pl-hud:not(.pl-hud--lesson) { grid-template-columns: 320px minmax(0, 1fr) auto; column-gap: 20px; }
+  .pl-hud:not(.pl-hud--lesson) .pl-meters { gap: 8px; }
+  .pl-hud:not(.pl-hud--lesson) .pl-meter { grid-template-columns: 24px minmax(0, 1fr); column-gap: 8px; }
+  .pl-hud:not(.pl-hud--lesson) .pl-m-mark { width: 24px; height: 24px; }
+  .pl-hud:not(.pl-hud--lesson) .pl-m-sub { font-size: 12px; letter-spacing: -.01em; }
+  .pl-hud:not(.pl-hud--lesson) .pl-legend { max-width: 190px; font-size: 12px; }
+}
 @media (min-width: 720px) and (max-width: 1259px) {
   .pl-hud { grid-template-columns: 330px minmax(0, 1fr); grid-template-areas: "ctl day" "mid mid"; }
   .pl-hud:not(.pl-hud--lesson) .pl-legend { display: none; }
   .pl-day { height: 100px; }
   .pl-hud[data-phase="build"] .pl-hud-ctl { align-self: center; }
+}
+/* a short window has no height for the folded parts strip beside the run bar, and nothing on it can be used while a day runs */
+@media (min-width: 900px) and (max-height: 879px) {
+  .pl-root:not([data-mode="lesson"]):not([data-mode="intro"]) .pl-left:has(.pl-toolbar--slim:not(.pl-toolbar--folded)) { display: none; }
+}
+/* the request trace starts on the same line as Add component and the brief */
+@media (min-width: 720px) and (max-width: 2199px) {
+  .pl-root:not(.pl-slot):not([data-mode="lesson"]):not([data-mode="intro"]) .pl-trace { top: calc(var(--pl-top-end, 62px) + 14px); }
+}
+/* the line that follows a new connection stays in the free part of the canvas, clear of an open part's settings */
+@media (min-width: 720px) and (max-width: 1240px) {
+  .pl-root.pl-has-selection:not([data-mode="lesson"]):not([data-mode="intro"]) .pl-caption { left: calc((100% - 332px) / 2); max-width: min(520px, calc(100% - 364px)); }
+}
+@media (min-width: 720px) and (max-width: 1000px) {
+  .pl-root.pl-has-selection:not([data-mode="lesson"]):not([data-mode="intro"]) .pl-caption { left: calc((100% - 292px) / 2); max-width: min(520px, calc(100% - 324px)); }
 }
 /* a small tablet is tall: the line under each number may take a second row, and its room is kept from the start */
 @media (min-width: 720px) and (max-width: 899px) {
