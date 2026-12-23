@@ -83,7 +83,7 @@ export function createTrafficPanel(host, { catalog, initial = DEFAULT_TRAFFIC, o
     fold.replaceChildren(iconEl(closed ? 'ui.chevron-up' : 'ui.chevron-down', 18));
   }
   if (narrow) root.classList.add('pl-traffic--closed');
-  root.append(h('div', { class: 'pl-tp-head' }, iconEl('ui.sandbox', 18), h('b', { text: 'Sandbox traffic' }), fold), bar, pane);
+  root.append(h('div', { class: 'pl-tp-head' }, iconEl('ui.sandbox', 18), h('b', { text: 'Traffic' }), fold), bar, pane);
   pick('traffic');
 
   const api = {

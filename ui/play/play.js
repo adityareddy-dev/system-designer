@@ -465,12 +465,14 @@ export async function mountPlay(hostEl, ctx, opts = {}) {
     if (!stepped || !['running', 'paused'].includes(S.sim?.phase)) return 0;
     // on a phone the event strip is one line under the status bar
     if (isPhone()) { const shown = bannerEl(); return isShort() || (shown && !shown.hidden) ? 0 : a.t + 44; }
-    const docked = root.classList.contains('pl-slot');
-    const width = Math.min(560, docked ? parseFloat(root.style.getPropertyValue('--pl-slot-w')) || 0 : a.w - 32);
+    const px = (name) => parseFloat(root.style.getPropertyValue(name)) || 0;
+    // in the top row, between Add component and the folded brief, or under them on a small tablet
+    const docked = root.classList.contains('pl-slot'), beside = !docked && a.w >= 900, row = (px('--pl-top-end') || 62) + 14;
+    const width = Math.min(560, docked ? px('--pl-slot-w') : a.w - (beside ? 556 : 32));
     if (!(width > 0)) return 0;
     // a title line and a description of about 110 characters, at the banner's type size; the fit adds its own padding below
     const lines = Math.max(1, Math.ceil(110 / Math.max(20, (width - 74) / 6.6)));
-    return (docked ? 12 : 118) + 41 + lines * 19 + 12 - 20;
+    return (docked ? 12 : beside ? row : row + 58) + 41 + lines * 19 + 12 - 20;
   }
   function fitView(animate = true, minZoom = null, automatic = false) {
     if (S.connectFrom || (automatic && (S.booted || performance.now() < Math.max(S.editUntil || 0, S.manualViewUntil || 0)))) return;

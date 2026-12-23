@@ -1183,7 +1183,7 @@
 .pl-speed-b + .pl-speed-b { border-left: 2px solid var(--ink); }
 .pl-speed-b:hover:not(.pl-speed-b--on) { background: var(--paper); }
 .pl-root[data-step="debrief"] .pl-hud.pl-hud { display: none; }
-@media (min-width: 1101px) { .pl-hud[data-phase="build"]:not(.pl-hud--lesson) { grid-template-areas: "ctl day day" "ctl mid mid"; } }
+@media (min-width: 1260px) { .pl-hud[data-phase="build"]:not(.pl-hud--lesson) { grid-template-areas: "ctl day day" "ctl mid mid"; } }
 .pl-hud[data-phase="build"] .pl-legend { display: none; }
 .pl-hud[data-phase="build"] .pl-hud-ctl { align-self: stretch; }
 .pl-hud[data-phase="build"] .pl-play { align-self: center; min-height: 64px; font-size: 20px; }
@@ -1224,7 +1224,15 @@
   .pl-root:not([data-mode="lesson"]):not([data-mode="intro"]) :is(.pl-left, .pl-right) { top: calc(var(--pl-top-end, 62px) + 14px); }
   .pl-hud[data-phase="build"]:not(.pl-hud--lesson) .pl-meters { display: none; }
 }
-@media (min-width: 720px) and (max-width: 1100px) {
+/* a small laptop: the controls and the key give up a little width, so the line under each number stays whole */
+@media (min-width: 1260px) and (max-width: 1439px) {
+  .pl-hud:not(.pl-hud--lesson) { grid-template-columns: 300px minmax(0, 1fr) auto; column-gap: 18px; }
+  .pl-hud:not(.pl-hud--lesson) .pl-meters { gap: 10px; }
+  .pl-hud:not(.pl-hud--lesson) .pl-meter { column-gap: 8px; }
+  .pl-hud:not(.pl-hud--lesson) .pl-m-sub { font-size: 12px; }
+  .pl-hud:not(.pl-hud--lesson) .pl-legend { max-width: 116px; font-size: 12px; text-align: right; }
+}
+@media (min-width: 720px) and (max-width: 1259px) {
   .pl-hud { grid-template-columns: 330px minmax(0, 1fr); grid-template-areas: "ctl day" "mid mid"; }
   .pl-hud:not(.pl-hud--lesson) .pl-legend { display: none; }
   .pl-day { height: 100px; }
@@ -1319,8 +1327,19 @@
 .pl-banner--1 .pl-banner-ic { background: var(--card); }
 .pl-banner-txt { justify-content: center; padding: 8px 16px 9px 14px; font-size: 14px; line-height: 1.35; }
 .pl-banner-txt b { font-size: 17px; line-height: 1.2; letter-spacing: -.01em; }
-@keyframes pl-land { from { opacity: 0; transform: translate(-50%, -34px) rotate(-3deg); } 55% { opacity: 1; } }
+@keyframes pl-land { from { opacity: 0; transform: translate(var(--land-x, -50%), -34px) rotate(-3deg); } 55% { opacity: 1; } }
 .pl-banner--still { animation: none; }
+/* no free middle in the top row: the headline drops between Add component and the folded brief, or under them on a small tablet */
+@media (min-width: 720px) {
+  .pl-root[data-step="day"]:not(.pl-slot) .pl-banner { top: calc(var(--pl-top-end, 62px) + 72px); }
+}
+@media (min-width: 900px) {
+  .pl-root[data-step="day"]:not(.pl-slot) .pl-banner { --land-x: 0; top: calc(var(--pl-top-end, 62px) + 14px); left: 200px; transform: none; width: max-content; max-width: min(560px, calc(100% - 556px)); }
+}
+@media (min-width: 1001px) and (max-width: 1259px) {
+  /* the readings fill the bottom left here, so the slow-playback note stands above the bar */
+  .pl-root[data-step="day"] .pl-slow { bottom: calc(var(--pl-hud-h, 200px) + 24px); padding: 4px 12px; border: 2px solid var(--ink); border-radius: var(--radius-1); background: var(--card); }
+}
 @media (min-width: 720px) {
   .pl-root.pl-slot .pl-banner { left: calc((var(--pl-slot-l) + var(--pl-slot-w) / 2) / var(--z)); max-width: min(540px, calc(var(--pl-slot-w) / var(--z))); width: max-content; }
   .pl-root[data-mode="lesson"] .pl-banner { padding: 0; animation: none; }
@@ -1342,11 +1361,18 @@
 
 /* ---------- the Diagram tools list is one paper card, and its rows lie flat on it ---------- */
 .pl-diagram-options-body { top: calc(100% + 10px); gap: 2px; width: 220px; max-height: calc(100dvh - 210px); padding: 6px; overflow-y: auto; overscroll-behavior: contain; background: var(--card); border: var(--line); border-radius: var(--radius-3); box-shadow: var(--hard); }
-.pl-diagram-options-body .pl-btn { justify-content: flex-start; padding: 0 12px; border: 2px solid transparent; border-radius: var(--radius-1); background: transparent; box-shadow: none; text-align: left; }
-.pl-diagram-options-body .pl-btn:hover, .pl-diagram-options-body .pl-btn:active { transform: none; border-color: transparent; background: var(--paper); box-shadow: none; }
+.pl-diagram-options-body .pl-btn { justify-content: flex-start; padding: 0 14px; border: 0; border-radius: var(--radius-1); background: transparent; box-shadow: none; text-align: left; }
+.pl-diagram-options-body .pl-btn:hover, .pl-diagram-options-body .pl-btn:active { transform: none; background: var(--paper); box-shadow: none; }
 .pl-diagram-options-body .pl-btn:focus-visible { outline-offset: -3px; }
-.pl-diagram-options-body .pl-btn[aria-pressed="true"] { border-color: var(--ink); background: var(--yellow); }
+.pl-diagram-options-body .pl-btn[aria-pressed="true"] { background: var(--yellow); box-shadow: inset 0 0 0 2px var(--ink); }
 .pl-diagram-options-body .pl-btn:disabled { background: transparent; }
+@media (forced-colors: active) { .pl-diagram-options-body .pl-btn[aria-pressed="true"] { outline: 2px solid; outline-offset: -2px; } }
+/* an open list lies on top of the hint line */
+.pl-top.pl-top--tools-open { z-index: calc(var(--z-drawer) + 1); }
+
+/* ---------- the folded sandbox traffic card is one line, as tall as Add component beside it ---------- */
+.pl-traffic--closed { padding: 0 2px 0 12px; }
+.pl-traffic--closed .pl-tp-head { min-height: 44px; margin: 0; }
 
 /* ---------- high contrast: heavier outlines, no grey text, and the front page keeps its studio light ---------- */
 :root[data-contrast="high"] { --line: 3px solid var(--ink); --text-2: var(--ink); --text-3: var(--ink); --border: var(--border-strong); }

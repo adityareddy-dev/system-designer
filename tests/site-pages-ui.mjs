@@ -89,7 +89,7 @@ try {
     await pg.waitForFunction(()=>document.body.innerText.toLowerCase().includes('reading check challenges you'),{timeout:30000});
     assert.equal(new URL(pg.url()).hash,'#/beat/'+payload,'share payload preserved');
     const text=await pg.evaluate(()=>document.body.innerText);
-    assert.ok(text.includes('1000')&&text.includes('Score checked by replay'),'design arrives and its score is verified');
+    assert.ok(text.includes('1,000')&&text.includes('Score checked by replay'),'design arrives and its score is verified');
   }
   await pg.goto(BASE+'d/2026-11-07/',{waitUntil:'load'});
   assert.ok(pg.url().endsWith('d/2026-11-07/'), 'ordinary daily page stays readable');
