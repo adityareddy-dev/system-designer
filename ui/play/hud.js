@@ -340,7 +340,7 @@ export function createHud(host, { catalog, mode, day = () => null, reduced = () 
       const label = h('span', { class: 'pl-chip-t' });
       label.append(...[...chip.childNodes].filter((n) => !(n.nodeType === 1 && n.classList.contains('pl-ic'))));
       chip.append(label);
-      buildNote.append(chip, h('details', { class: 'pl-preview-limits pl-small' }, h('summary', { text: /already above|above the .*deadline/.test(limits) ? 'Rough check: a speed or deadline risk is already visible' : 'Rough check: deadlines, retries and event recovery are unchecked' }), h('p', { text: limits }))); 
+      buildNote.append(chip, h('details', { class: 'pl-preview-limits pl-small' }, h('summary', { text: /already above|above the .*deadline/.test(limits) ? 'Rough check: speed or a deadline is at risk' : 'Not checked: deadlines, retries, recovery' }), h('p', { text: limits }))); 
     }
     const errs = list.filter((i) => i.level !== 'info');
     if (errs.length && hasParts) buildNote.append(h('button', { class: 'pl-chip pl-chip--warn pl-chip--btn', type: 'button', title: 'Show the list' }, iconEl('ui.warn', 14), `${errs.length} thing${errs.length > 1 ? 's' : ''} to check`));
