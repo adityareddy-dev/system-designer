@@ -90,5 +90,15 @@ try {
   await page.evaluate(() => document.querySelector('.pl-buildnote--open .pl-preview-limits summary').click());
   assert.deepEqual(await covered(), already, 'the rough check opens alone');
   console.log('The opened phone status keeps every line clear of the next.');
+  // the warning lists what is wrong, and a row opens its part: never both sheets at once
+  const showing = () => page.evaluate(() => ['.pl-issues', '.pl-inspector'].filter(s => document.querySelector(s)?.checkVisibility()));
+  const tapWarning = () => page.evaluate(() => document.querySelector('.pl-buildnote .pl-chip--main').click());
+  await tapWarning();
+  assert.deepEqual(await showing(), ['.pl-issues'], 'the warning opens its list alone');
+  for (let i = 0, n = await page.$$eval('.pl-issue', rows => rows.length); i < n && (await showing())[0] === '.pl-issues'; i++) await page.evaluate(i => document.querySelectorAll('.pl-issue')[i].click(), i);
+  assert.deepEqual(await showing(), ['.pl-inspector'], 'a row opens its part in place of the list');
+  await tapWarning();
+  assert.deepEqual(await showing(), ['.pl-issues'], 'the warning takes the place of an open settings sheet');
+  console.log('A phone shows the warning list or the settings sheet, one at a time.');
   console.log('Large phone diagrams keep readable headers on entry and resize in both themes. Live captions clear panels.');
 } finally { await browser.close(); await site.close(); }

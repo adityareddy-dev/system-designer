@@ -861,6 +861,7 @@ export async function mountPlay(hostEl, ctx, opts = {}) {
     if (id) {
       afterPanelLayout(() => { const n = graph().nodes.find((q) => q.id === id); if (n && !S.destroyed && S.selected === id) revealIfHidden(n.x, n.y); }, 120);
     }
+    if (id && isPhone()) issuesBox.hidden = true; // the settings sheet takes the list's place
     root.classList.toggle('pl-has-selection', !!id);
     if (id && canStructure() && !S.captionNext && caption.hidden && !store.get('seenConnectHandle', false)) {
       store.set('seenConnectHandle', true);
@@ -1952,8 +1953,16 @@ export async function mountPlay(hostEl, ctx, opts = {}) {
     onStart: () => startFromUi(), onPause: pause, onResume: resume, onSpeed: setSpeed,
     onReset: () => reset(),
   });
-  // the warning opens its part and the list; the chevron and the rough check only open their own text
-  hud.el.querySelector('.pl-buildnote').addEventListener('click', (e) => { if (e.target.closest('.pl-note-more, .pl-preview-limits')) return; const rk = riskyIssues().find((i) => i.nodeId != null); if (rk && !S.issues?.some((i) => i.level === 'error')) select(rk.nodeId); if (S.issues?.length || riskyIssues().length) { paintIssues(); issuesBox.hidden = !issuesBox.hidden; } });
+  // The warning opens the list, and on a wide screen its part too. A phone has room for one of them, so there the list
+  // comes first and each row opens its part. The chevron and the rough check only open their own text.
+  hud.el.querySelector('.pl-buildnote').addEventListener('click', (e) => {
+    if (e.target.closest('.pl-note-more, .pl-preview-limits')) return;
+    const risky = riskyIssues(), rk = risky.find((i) => i.nodeId != null);
+    if (!S.issues?.length && !risky.length) return;
+    if (isPhone()) { if (S.selected) select(null); }
+    else if (rk && !S.issues?.some((i) => i.level === 'error')) select(rk.nodeId);
+    paintIssues(); issuesBox.hidden = !issuesBox.hidden;
+  });
   let reqCard = null;
   let trafficPanel = null;
   function syncInterviewRequirements() {
@@ -2339,7 +2348,8 @@ export async function mountPlay(hostEl, ctx, opts = {}) {
       // measured in place, between two frames: the bar as it would be with the live meters and their detail lines showing
       const was = el.dataset.phase, blanks = [...el.querySelectorAll('.pl-m-sub')].filter((x) => !x.textContent);
       el.style.minHeight = '';
-      const own = el.offsetHeight;
+      // the opened rough check grows the bar only while it is open, so its height is never kept
+      const own = el.querySelector('.pl-preview-limits[open]') ? 0 : el.offsetHeight;
       el.dataset.phase = 'running';
       for (const x of blanks) x.textContent = '\u00a0';
       const run = el.offsetHeight;

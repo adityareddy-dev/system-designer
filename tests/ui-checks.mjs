@@ -132,6 +132,23 @@ console.log('\nBuild status and empty designs');
   check('its debrief does not praise speed or cost', noTraffic && !bad && noSpeed, JSON.stringify({ noTraffic, noSpeed, bad }));
 }
 
+console.log('\nThe run bar after the rough check closes');
+{
+  await ev(() => window.__game.loadProblem('url-shortener'));
+  await ev(() => { const g = window.__game, app = g.placeComponent('vm-fleet', 200, 0), db = g.placeComponent('kv-store', 480, 0); g.connect('users', app); g.connect('app', app); g.connect(app, db); });
+  await page.waitForSelector('.pl-preview-limits');
+  await sleep(500);
+  const height = () => ev(() => document.querySelector('.pl-hud').offsetHeight);
+  const press = async () => { await ev(() => document.querySelector('.pl-preview-limits summary').click()); await sleep(400); };
+  const folded = await height(); await press();
+  const open = await height(); await press();
+  const closed = await height();
+  await ev(() => { window.__game.startTraffic(); window.__game.setSpeed(0); });
+  await sleep(400);
+  const run = await height();
+  check('the bar gives back the room the details took', open > folded && closed === folded && run === folded, JSON.stringify({ folded, open, closed, run }));
+}
+
 console.log('\nstep() keeps a paused day paused');
 {
   await ev(() => window.__game.loadProblem('url-shortener'));
