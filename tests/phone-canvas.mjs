@@ -68,5 +68,21 @@ try {
   assert.equal(await count(), placed, 'Redo brings the part back');
   assert(await redo.evaluate(b => b.disabled), 'Redo rests when there is nothing left to redo');
   console.log('Phone Undo and Redo work by touch.');
+  // the status beside Start day opens to stacked lines, each clear of the next
+  await page.waitForSelector('.pl-note-more');
+  await page.evaluate(() => document.querySelector('.pl-note-more').click());
+  await page.waitForSelector('.pl-buildnote--open');
+  const lines = await page.evaluate(() => {
+    const text = (el) => { const r = document.createRange(); r.selectNodeContents(el); return [...r.getClientRects()].filter(b => b.width && b.height).map(({ left, right, top, bottom }) => ({ left, right, top, bottom })); };
+    const chip = document.querySelector('.pl-buildnote--open .pl-chip--main'), box = chip.getBoundingClientRect(), bar = document.querySelector('.pl-hud').getBoundingClientRect();
+    return { chip: text(chip.querySelector('.pl-chip-t')), note: text(document.querySelector('.pl-buildnote--open .pl-preview-limits summary')), box: { left: box.left, right: box.right, top: box.top, bottom: box.bottom }, bar: { left: bar.left, right: bar.right } };
+  });
+  assert(lines.chip.length && lines.note.length, 'the opened status shows its result and its rough check');
+  for (const line of lines.chip) assert(line.left >= lines.box.left && line.right <= lines.box.right + 1 && line.bottom <= lines.box.bottom + 1, 'the result stays inside its own card');
+  for (const line of lines.note) {
+    assert(line.right <= lines.bar.right, 'the rough check stays inside the bar');
+    assert(!lines.chip.some(other => line.left < other.right && line.right > other.left && line.top < other.bottom && line.bottom > other.top), 'the opened lines never overlap');
+  }
+  console.log('The opened phone status keeps every line clear of the next.');
   console.log('Large phone diagrams keep readable headers on entry and resize in both themes. Live captions clear panels.');
 } finally { await browser.close(); await site.close(); }
