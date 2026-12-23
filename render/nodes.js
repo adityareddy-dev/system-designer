@@ -763,9 +763,10 @@ export function createNodeLayer(PIXI, parent, env) {
       v.event = ev; v.paintKey = '';
       const kit = env.kit();
       if (ev) {
-        v.badge.visible = true;
         v.badgeBg.clear().circle(1.5, 1.5, 11).fill({ color: kit.P.ink }).circle(0, 0, 11).fill({ color: kit.P.card }).stroke({ width: 2, color: kit.P.ink });
         const t = kit.icons.get(ev.iconId, ev.color);
+        // no empty circle: the badge waits for its picture
+        v.badgeReady = v.badge.visible = !!t;
         v.badgeIcon.texture = t || PIXI.Texture.EMPTY;
         v.badgeIcon.width = v.badgeIcon.height = 15;
       } else v.badge.visible = false;
@@ -780,7 +781,10 @@ export function createNodeLayer(PIXI, parent, env) {
         }
         if (v.event && (!id || id === v.event.iconId)) {
           const t = kit.icons.get(v.event.iconId, v.event.color);
-          if (t) { v.badgeIcon.texture = t; v.badgeIcon.width = v.badgeIcon.height = 15; }
+          if (t) {
+            if (!v.badgeReady) { v.badgeReady = v.badge.visible = true; v.eventPop = env.reduced() ? 1 : .2; v.paintKey = ''; }
+            v.badgeIcon.texture = t; v.badgeIcon.width = v.badgeIcon.height = 15;
+          }
         }
       }
     },

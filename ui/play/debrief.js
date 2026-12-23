@@ -449,7 +449,8 @@ export function renderDebrief(host, { result, problem, catalog, ctx, hintsUsed =
   ];
   // the stamp says how the day went, and the headline goes on from it without repeating the word
   const word = stampWord(result, problem, warm);
-  const full = warm && result.passed ? 'Warm-up passed. Now run the full day.' : verdictLine(result, catalog, problem);
+  // "Broke at 07:53: 35 percent" reads as if the share were measured at 07:53, so the time and the whole day get a sentence each
+  const full = warm && result.passed ? 'Warm-up passed. Now run the full day.' : verdictLine(result, catalog, problem).replace(/^(Broke (?:at \d\d:\d\d|from the start of the day)): (?=\d)/, '$1. In all, ');
   const rest = full.startsWith(word) ? full.slice(word.length).replace(/^[.:]?\s+/, '') : full;
   const lead = `${warm && result.passed ? '' : result.passed ? 'Passed: ' : 'Not passed: '}${full.slice(0, full.length - rest.length)}`;
   const stories = h('section', { class: 'pl-stories', 'aria-label': 'What happened' });

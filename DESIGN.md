@@ -110,7 +110,7 @@ Every element, no budget, no game over, no score. Traffic panel with a log-scale
 | Zoom | Wheel or Ctrl+wheel (toward cursor) | Pinch |
 | Fit view | F | Double-tap empty canvas |
 | Search toolbar | / | Search field at the top of the drawer |
-| Undo, redo | Ctrl+Z, Ctrl+Shift+Z (or Ctrl+Y) | Buttons in the top bar |
+| Undo, redo | Ctrl+Z, Ctrl+Shift+Z (or Ctrl+Y) | Undo in the top bar, Redo in the tools list beside it |
 | Start or pause the day | Enter to start, Space to pause | Big play button |
 | Speed | 1 to 7 select 0, 0.25, 0.5, 1, 2, 4, 8 times | Speed pill |
 | Hint | H | Hint button |

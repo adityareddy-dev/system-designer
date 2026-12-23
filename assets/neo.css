@@ -1340,6 +1340,14 @@
 :root[data-motion="reduce"] .pl-day-head { transition: none; }
 @media (prefers-reduced-motion: reduce) { .pl-banner, .pl-day-flag, .pl-m-mark svg { animation: none !important; } .pl-day-head { transition: none; } }
 
+/* ---------- the Diagram tools list is one paper card, and its rows lie flat on it ---------- */
+.pl-diagram-options-body { top: calc(100% + 10px); gap: 2px; width: 220px; max-height: calc(100dvh - 210px); padding: 6px; overflow-y: auto; overscroll-behavior: contain; background: var(--card); border: var(--line); border-radius: var(--radius-3); box-shadow: var(--hard); }
+.pl-diagram-options-body .pl-btn { justify-content: flex-start; padding: 0 12px; border: 2px solid transparent; border-radius: var(--radius-1); background: transparent; box-shadow: none; text-align: left; }
+.pl-diagram-options-body .pl-btn:hover, .pl-diagram-options-body .pl-btn:active { transform: none; border-color: transparent; background: var(--paper); box-shadow: none; }
+.pl-diagram-options-body .pl-btn:focus-visible { outline-offset: -3px; }
+.pl-diagram-options-body .pl-btn[aria-pressed="true"] { border-color: var(--ink); background: var(--yellow); }
+.pl-diagram-options-body .pl-btn:disabled { background: transparent; }
+
 /* ---------- high contrast: heavier outlines, no grey text, and the front page keeps its studio light ---------- */
 :root[data-contrast="high"] { --line: 3px solid var(--ink); --text-2: var(--ink); --text-3: var(--ink); --border: var(--border-strong); }
 :root[data-contrast="high"] .tl-hero { --tl-paper: var(--paper) !important; --sun-x: 1 !important; --sun-y: 1 !important; }

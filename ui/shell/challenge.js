@@ -376,7 +376,7 @@ export function renderBeat(host, ctx, route0) {
       named && !trusted ? h('p', { class: 'sh-fine', text: 'The name comes from the link and is not checked.' }) : null,
       h('h1', { class: 'sh-h1', text: problem.title }),
       h('p', { class: 'sh-muted', text: problem.like || '' }),
-      h('div', { class: 'sh-beat-score' }, h('span', { class: 'sh-beat-num sh-num', text: String(s.score) }), h('span', { class: 'sh-muted', text: s.edited ? 'replayed score to beat, out of 1000' : 'score to beat, out of 1000' }), verifiedEl),
+      h('div', { class: 'sh-beat-score' }, h('span', { class: 'sh-beat-num sh-num', text: Number(s.score).toLocaleString('en-US') }), h('span', { class: 'sh-muted', text: s.edited ? 'replayed score to beat, out of 1,000' : 'score to beat, out of 1,000' }), verifiedEl),
       h('div', { class: 'sh-metrics' },
         metric('Requests served', s.availability != null ? `≈ ${(s.availability * 100).toFixed(2)}%` : null),
         metric('Slowest 1 in 100', s.p99 != null ? `≈ ${Math.round(s.p99)} ms` : null),

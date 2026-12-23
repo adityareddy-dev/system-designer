@@ -125,7 +125,7 @@ export async function mountPlay(hostEl, ctx, opts = {}) {
   const scene = await createScene(stage, { catalog, look: canvasLook(mode, opts.problem), palette: ctx.palette(), theme: ctx.theme(), reducedMotion: ctx.reducedMotion(), quality: ctx.settings.get('quality') || 'auto' });
   scene.setHighContrast(ctx.settings.get('highContrast'));
   const routeTrace = createRouteTrace(root, catalog, scene);
-  let traceOptBtn = null;
+  let traceOptBtn = null, redoOptBtn = null;
   function refreshTrace() {
     routeTrace.update(S.sim, S.problem?.requirements?.mix, !isLesson && !interview && S.step === 'draw' && S.sim?.phase === 'build', adviceReady() && (mode !== 'practice' || S.problem?.difficulty === 'Easy'));
     // on a phone the trace folds into the Diagram tools list while it is shut, so it does not take a row of the canvas
@@ -1469,6 +1469,9 @@ export async function mountPlay(hostEl, ctx, opts = {}) {
       top.classList.remove('pl-top--tools-open');
       openEditorial();
     } }, 'Editorial'));
+    // so does redo. The list stays open for more than one step
+    redoOptBtn = h('button', { class: 'pl-btn pl-btn--small pl-opt--phone', type: 'button', disabled: '', onClick: () => redo() }, 'Redo');
+    options.append(redoOptBtn);
     // the request trace sits in this list on a phone: it opens as a card under the status bar and its heading closes it
     traceOptBtn = h('button', { class: 'pl-btn pl-btn--small pl-opt--phone', type: 'button', hidden: '', onClick: () => {
       inspection.open = false;
@@ -1512,6 +1515,7 @@ export async function mountPlay(hostEl, ctx, opts = {}) {
   function syncUndoButtons() {
     undoBtn.disabled = !canStructure() || !S.undo.length;
     redoBtn.disabled = !canStructure() || !S.redo.length;
+    if (redoOptBtn) redoOptBtn.disabled = redoBtn.disabled;
   }
 
   function showPanel(on) { panel.hidden = !on; scrim.hidden = !on; }

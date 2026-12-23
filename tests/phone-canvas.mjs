@@ -55,5 +55,18 @@ try {
       assert(distance <= 80, `${theme}: overview names stay near their own parts instead of drawing long leaders`);
     }
   }
+  // Undo sits in the phone's top row and Redo in the list beside it
+  await page.evaluate(() => { window.__game.reset(); window.__game.placeComponent('cache', 600, 200); });
+  const count = () => page.evaluate(() => window.__game.getState().nodes.length);
+  const placed = await count();
+  await page.tap('[aria-label="Undo (Ctrl+Z)"]');
+  assert.equal(await count(), placed - 1, 'Undo takes the new part away');
+  await page.tap('.pl-diagram-options summary');
+  const redo = await page.evaluateHandle(() => [...document.querySelectorAll('.pl-diagram-options button')].find(b => b.textContent === 'Redo'));
+  assert(await redo.evaluate(b => !b.disabled && b.getBoundingClientRect().height >= 44), 'a phone shows Redo');
+  await redo.tap();
+  assert.equal(await count(), placed, 'Redo brings the part back');
+  assert(await redo.evaluate(b => b.disabled), 'Redo rests when there is nothing left to redo');
+  console.log('Phone Undo and Redo work by touch.');
   console.log('Large phone diagrams keep readable headers on entry and resize in both themes. Live captions clear panels.');
 } finally { await browser.close(); await site.close(); }

@@ -194,7 +194,7 @@ export function createHud(host, { catalog, mode, day = () => null, reduced = () 
       const lt = l.targetMs ?? tgt.latencyP99Ms?.default ?? 200;
       // the request type furthest from its own target right now, against that target
       const ty = l.typeId && Object.keys(tgt.mix || {}).length > 1 ? (catalog.requestById.get(l.typeId)?.plural || '').toLowerCase() : '';
-      meterSet('lat', { text: l.p99Ms != null ? fmtMs(l.p99Ms) : '–', sub: `target ${fmtMs(lt)}${l.shareOk != null ? ', met ' + fmtPct(l.shareOk, 0) : ''}${ty ? ' of ' + ty : ''}`, title: l.shareOk != null ? `${ty ? ty[0].toUpperCase() + ty.slice(1) : 'Requests'} finished within ${fmtMs(lt)} in ${fmtPct(l.shareOk, 0)} of the minutes so far` : '', status: l.p99Ms == null || l.p99Ms <= lt ? 'ok' : 'bad' });
+      meterSet('lat', { text: l.p99Ms != null ? fmtMs(l.p99Ms) : '–', sub: `${ty ? ty[0].toUpperCase() + ty.slice(1) + ':' : 'target'} ${fmtMs(lt)}${l.shareOk != null ? ', met ' + fmtPct(l.shareOk, 0) : ''}`, title: l.shareOk != null ? `${ty ? ty[0].toUpperCase() + ty.slice(1) : 'Requests'} finished within ${fmtMs(lt)} in ${fmtPct(l.shareOk, 0)} of the minutes so far` : '', status: l.p99Ms == null || l.p99Ms <= lt ? 'ok' : 'bad' });
       if (queued.length) {
         const ack = Math.max(0, ...queued.map((n) => n.p99Ms || 0));
         meterSet('lat', { text: `≈ ${fmtMs(ack)}`, sub: 'Queue hop only, before the job completes', status: 'ok' });

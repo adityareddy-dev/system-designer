@@ -701,8 +701,8 @@
 }
 
 /* r4-phone: the phone workbench keeps the middle of the screen for the diagram.
-   Top: the tools row (step picker, undo, fit, a "more" button) and one status row (Run and one line of status). The request trace
-   lives in the more-list. Bottom: Add component and the folded brief or traffic bar share one row, the overview strip only shows for bigger diagrams. */
+   Top: the tools row (step picker, undo, fit, a "more" button) and one status row (Run and one line of status). Redo and the request
+   trace live in the more-list. Bottom: Add component and the folded brief or traffic bar share one row, the overview strip only shows for bigger diagrams. */
 @media (max-width: 719px) {
   .pl-diagram-options > summary { font-size: 0; width: 44px; min-width: 44px; padding: 0; position: relative; list-style: none; }
   .pl-diagram-options > summary::-webkit-details-marker { display: none; }

@@ -149,7 +149,7 @@ function drawMarks(v,kit,x,y,width,k) {
   const over=v.live&&v.status>=3;
   v.statusG.visible=over;
   if(over){v.statusG.context=kit.glyphs.status[Math.min(4,v.status)];v.statusG.position.set(x+width-2*k,y+1*k);v.statusG.scale.set(1.12*k);}
-  v.badge.visible=!!v.event;
+  v.badge.visible=!!v.event&&v.badgeReady!==false;
   if(v.event){const pop=v.eventPop??1;v.badge.position.set(x-3*k,y-4*k);v.badge.scale.set(k*pop);}
   v.valid.renderable=!v.live;
 }
