@@ -50,13 +50,10 @@ export function mountShell(rootEl, ctx) {
   function attach() {
     if (attached) return;
     attached = true;
-    // the moving dashes carry on from where they were, so the swap does not restart them
-    const old = [...rootEl.querySelectorAll('.sh-flow')].map((el) => el.getAnimations?.()[0]?.currentTime);
     rootEl.replaceChildren(shell);
     if (!overlayEl.isConnected) rootEl.append(overlayEl);
     // the page head hides the first screen on deep links until the game's own view is in place; it is in place now
     document.documentElement.classList.remove('sd-booting');
-    if (old.some((t) => t != null)) shell.querySelectorAll('.sh-flow').forEach((el, i) => { const a = el.getAnimations?.()[0]; if (a && old[i] != null) a.currentTime = old[i]; });
   }
 
   function refreshButtons() {
@@ -74,10 +71,15 @@ export function mountShell(rootEl, ctx) {
   });
   refreshButtons();
 
-  // First touch unlocks audio (browsers require a gesture).
-  const unlock = () => { try { ctx.audio.unlock(); } catch { /* ignore */ } };
-  rootEl.addEventListener('pointerdown', unlock, { once: true });
-  rootEl.addEventListener('keydown', unlock, { once: true });
+  // First touch unlocks audio (browsers require a gesture). With the sound off nothing opens, which keeps that touch
+  // quick, and the first touch after it is turned on opens it.
+  const unlock = () => {
+    if (settings.get('soundMuted')) return;
+    rootEl.removeEventListener('pointerdown', unlock); rootEl.removeEventListener('keydown', unlock);
+    try { ctx.audio.unlock(); } catch { /* ignore */ }
+  };
+  rootEl.addEventListener('pointerdown', unlock);
+  rootEl.addEventListener('keydown', unlock);
 
   // View switching
   let view = null;
@@ -202,11 +204,8 @@ export function mountShell(rootEl, ctx) {
   function onDayEnd({ mode, problemId, seed, result, hintsUsed }) {
     if (!result) return;
     if (mode === 'practice' && problemId) {
-      const r = ctx.progress.record(problemId, result, hintsUsed || 0);
-      // An open trace or an assisted pass is explained in full on the debrief, so no second message pops up here.
-      if (result.passed && result.learning && (!result.learning.traceChecked || result.learning.assisted)) { /* the debrief says it */ }
-      else if (r.first && (result.stars || 0) > 0) toast({ text: `Solved with ${result.stars || 0} star${result.stars === 1 ? '' : 's'}. Nicely done.`, level: 'ok', ms: 4200 });
-      else if (r.improved && r.previousBest != null && (result.stars || 0) > 0) toast({ text: 'New personal best on this problem.', level: 'ok' });
+      // The day's report says how it went, in the middle of the screen, so nothing pops up over it.
+      ctx.progress.record(problemId, result, hintsUsed || 0);
     }
     if (mode !== 'sandbox' && mode !== 'lesson' && mode !== 'intro' && problemId) {
       try { ctx.compete.bests.record(`${mode}:${problemId}:${seed}`, result); } catch { /* ignore */ }

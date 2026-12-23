@@ -73,7 +73,7 @@ export function groupIdOf(ctx, problem) {
 export const GROUP_ICON = {
   core: 'ui.units', media: 'ui.play', social: 'ui.users', fintech: 'ui.budget', health: 'ui.safety',
   civic: 'ui.shield', mobility: 'ui.region', travel: 'ui.calendar', iot: 'ui.rps', ai: 'ui.hint',
-  games: 'ui.trophy', productivity: 'ui.duplicate', devtools: 'ui.keyboard',
+  games: 'ui.trophy', productivity: 'ui.duplicate', devtools: 'ui.keyboard', commerce: 'ui.cost', telecom: 'ui.link',
 };
 
 export const DIFF_ORDER = { Easy: 0, Medium: 1, Hard: 2 };
@@ -91,6 +91,13 @@ export function stars(n, max = 3) {
   const w = h('span', { class: 'sh-stars', role: 'img', 'aria-label': `${n} of ${max} stars` });
   for (let i = 0; i < max; i++) w.append(ico(i < n ? 'ui.star' : 'ui.star-empty', 16));
   return w;
+}
+
+// How far along a list you are, at the top of its page.
+export function tally(done, total, word, starCount = 0) {
+  return h('div', { class: 'sh-tally' },
+    h('p', null, h('b', { text: String(done) }), ` of ${total} ${word}`, starCount ? h('span', { class: 'sh-tally-stars' }, ico('ui.star', 16), h('b', { text: String(starCount) }), h('span', { class: 'sh-hidden', text: ' stars' })) : null),
+    h('span', { class: 'sh-tally-bar', 'aria-hidden': 'true' }, done ? h('i', { style: `width:${(done / total) * 100}%` }) : null));
 }
 
 export function fmtDate(ts) {

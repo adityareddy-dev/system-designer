@@ -23,6 +23,8 @@ const fmtDate = (s) => {
   return new Date(y, m - 1, d).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
 };
 
+const sentence = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) + '.' : '');
+
 export function createCompeteUi(ctx, api) {
   const toast = (text, level = 'info') => ctx.bus?.emit('toast', { text, level });
 
@@ -40,7 +42,7 @@ export function createCompeteUi(ctx, api) {
     const info = api.bests.streakInfo('challenge');
     const best = api.bests.challengeBest(date);
     const head = h('div', 'cp-daily-head');
-    head.append(h('div', 'cp-kicker', date === api.daily.todayLocal() ? "Today's challenge" : 'Challenge'), h('h2', 'cp-title', d.problem.title), h('p', 'cp-sub', `${fmtDate(date)}  ·  ${d.problem.difficulty}  ·  ${d.problem.like || ''}`));
+    head.append(h('div', 'cp-kicker', date === api.daily.todayLocal() ? "Today's challenge" : 'Challenge'), h('h2', 'cp-title', d.problem.title), h('p', 'cp-sub', `${fmtDate(date)}, ${d.problem.difficulty.toLowerCase()}. ${sentence(d.problem.like)}`));
     root.append(head);
 
     const v = d.variant;
@@ -84,7 +86,7 @@ export function createCompeteUi(ctx, api) {
       a.href = '#/challenge/' + day.date;
       a.setAttribute('role', 'listitem');
       a.setAttribute('aria-label', `${fmtDate(day.date)}: ${day.plays ? 'best ' + day.best : 'not played'}`);
-      a.title = `${day.date}${day.plays ? '  ·  best ' + day.best : ''}`;
+      a.title = `${day.date}${day.plays ? ', best ' + day.best : ''}`;
       const bar = h('span', 'cp-day-bar');
       bar.style.height = day.plays ? Math.max(12, Math.round(day.best / 10)) + '%' : '4%';
       a.append(bar);
@@ -255,7 +257,7 @@ export function createCompeteUi(ctx, api) {
     chip('requests that worked', '≈ ' + fmtPct(data.score.availability));
     chip('slowest p99', '≈ ' + fmtInt(data.score.p99Ms) + ' ms');
     chip('cost per month', '≈ ' + fmtMoney(data.score.costPerMonth));
-    root.append(row, h('p', 'cp-muted', `${problem.difficulty}  ·  ${problem.like || ''}  ·  ${data.graph.nodes.length} elements. Numbers are approximate. When you finish, the game replays their design with the same traffic and marks their score verified if it matches.`));
+    root.append(row, h('p', 'cp-muted', `${problem.difficulty}, with ${data.graph.nodes.length} parts. ${sentence(problem.like)} Numbers are approximate. When you finish, the game replays their design with the same traffic and marks their score verified if it matches.`));
     const ghostWrap = h('label', 'cp-check');
     const ghost = h('input', null, null, { type: 'checkbox' });
     ghostWrap.append(ghost, h('span', null, 'Show their design as a faint ghost while I build'));

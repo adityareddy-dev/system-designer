@@ -24,18 +24,20 @@ try {
   await visit('');
   await page.getByRole('heading', { name: 'What breaks at 3× traffic?' }).waitFor();
   assert.equal(await page.getByRole('dialog', { name: /sign in/i }).count(), 0);
-  await page.getByRole('button', { name: 'Run simulation' }).click();
-  await page.getByRole('rowheader', { name: 'Six servers' }).waitFor();
-  for (const design of ['Twelve servers', 'Six + CDN']) {
-    await page.getByRole('button', { name: design, exact: true }).click();
-    await page.getByRole('button', { name: 'Run simulation' }).click();
-    await page.getByRole('rowheader', { name: design }).waitFor();
+  const results = {};
+  for (const design of ['Six servers', 'Twelve servers', 'Six plus a CDN']) {
+    const pick = page.locator('.tl-pick', { hasText: design });
+    await pick.click();
+    assert.equal(await pick.getAttribute('aria-pressed'), 'true');
+    results[design] = await pick.locator('.tl-end').innerText();
   }
-  const rows = page.locator('.tl-results tbody tr');
-  assert.equal(await rows.count(), 3);
-  assert.equal(await rows.last().locator('td').first().innerText(), '0%');
-  await page.getByRole('button', { name: /CDN Edge cache/ }).click();
-  assert.match(await page.locator('.tl-inspector').innerText(), /CDN.*req\/s/s);
+  assert.match(results['Six servers'], /^\d+% dropped$/);
+  assert.match(results['Twelve servers'], /^\d+% dropped$/);
+  assert.equal(results['Six plus a CDN'], 'nothing dropped');
+  assert(parseInt(results['Twelve servers']) < parseInt(results['Six servers']));
+  assert.match(await page.locator('.tl-say').innerText(), /^Nothing dropped\. The CDN answered \d+% of the peak\.$/);
+  assert.match(await page.locator('.tl-card[data-node="cdn"]').innerText(), /CDN[\s\S]*\d/);
+  assert.equal(await page.locator('.tl-clock').innerText(), '22:00');
   assert.equal(await page.locator('.tl-hero').evaluate(el => el.scrollWidth <= el.clientWidth), true);
 
   for (const [url, heading] of [
@@ -49,7 +51,7 @@ try {
   await visit('#/intro');
   await page.getByRole('link', { name: 'Skip intro' }).waitFor();
   assert.deepEqual(errors, []);
-  console.log('Guest homepage, three comparison runs, mobile layout, sandbox, practice, challenge and intro passed with the account service unavailable.');
+  console.log('Guest homepage, three evenings, mobile layout, sandbox, practice, challenge and intro passed with the account service unavailable.');
 } finally {
   await browser.close();
   await site.close();

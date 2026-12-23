@@ -2,6 +2,7 @@
 import { parseClock } from './util.js';
 import { guidedEvent } from './event-guidance.js';
 import { upstreamDns } from './paths.js';
+import { envelope, numDur } from './curve.js';
 
 const AUDIT_SHOW_SEC = 60; // how long an instant event (audit, bad migration) stays on the banner
 const ELECTION_SEC = 5; // a consensus database elects new leaders for a lost node's shards in seconds, approx.
@@ -29,10 +30,6 @@ export function makeInstance(catalog, entry, n, dayMs) {
     stats: null,
   };
   return inst;
-}
-
-function numDur(v, fallback) {
-  return typeof v === 'number' && Number.isFinite(v) ? v : fallback;
 }
 
 function estimateSec(effects) {
@@ -516,17 +513,6 @@ function runAudit(S, inst, checksParam) {
 }
 
 // ---- per tick ----------------------------------------------------------------------------------
-function envelope(ef, now) {
-  const p = ef.params;
-  const F = numDur(p.factor, 1);
-  const ramp = numDur(p.rampSec, 0) * 1000, hold = numDur(p.holdSec, 0) * 1000, decay = numDur(p.decaySec, 0) * 1000;
-  const e = now - ef.startMs;
-  if (e < ramp) return 1 + (F - 1) * (e / ramp);
-  if (e < ramp + hold) return F;
-  if (e < ramp + hold + decay) return F - (F - 1) * ((e - ramp - hold) / decay);
-  return 1;
-}
-
 export function applyEffects(S) {
   const now = S.clock;
   const list = S.activeEffects;

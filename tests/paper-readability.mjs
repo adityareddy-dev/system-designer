@@ -55,11 +55,11 @@ try {
      }
      return{id:v.id,px:b.width*ink,framePx:b.width,shown:v.icon.visible};
     });
-    const covered=vs.flatMap(v=>(paper?['paperTitle','paperStatus','paperReading','paperWaiting','evidenceT']:['labelT','evidenceT']).filter(k=>v[k].visible&&v[k].renderable&&v[k].text).flatMap(k=>cards.filter(b=>b.id!==v.id&&hit(v[k].getBounds(),b)).map(b=>[v.id,k,b.id])));
+    const covered=vs.flatMap(v=>(paper?['paperTitle','paperStatus','paperReading','evidenceT']:['labelT','evidenceT']).filter(k=>v[k].visible&&v[k].renderable&&v[k].text).flatMap(k=>cards.filter(b=>b.id!==v.id&&hit(v[k].getBounds(),b)).map(b=>[v.id,k,b.id])));
     const paintOrder=paper?vs.every(v=>v.c.getChildIndex(v.paperCard||v.body)<v.c.getChildIndex(v.icon)&&v.c.getChildIndex(v.paperCard||v.body)<v.c.getChildIndex(v.paperTitle)):true;
     const headerOverflow=paper?names.filter(n=>{const b=cards.find(b=>b.id===n.id);return n.box.x<b.x-.1||n.box.y<b.y-.1||n.box.x+n.box.width>b.x+b.width+.1||n.box.y+n.box.height>b.y+b.height+.1;}).map(n=>n.id):[];
     const overlaps=cards.flatMap((a,i)=>cards.slice(i+1).filter(b=>hit(a,b)).map(b=>[a.id,b.id]));
-    const texts=vs.flatMap(v=>(paper?['paperTitle','paperStatus','paperReading','paperWaiting','evidenceT']:['labelT','evidenceT']).filter(k=>v.c.visible&&v[k].visible&&v[k].renderable&&v[k].text).map(k=>({id:v.id,key:k,box:rect(v[k].getBounds())})));
+    const texts=vs.flatMap(v=>(paper?['paperTitle','paperStatus','paperReading','evidenceT']:['labelT','evidenceT']).filter(k=>v.c.visible&&v[k].visible&&v[k].renderable&&v[k].text).map(k=>({id:v.id,key:k,box:rect(v[k].getBounds())})));
     const textOverlaps=paper?texts.flatMap((a,i)=>texts.slice(i+1).filter(b=>hit(a.box,b.box)).map(b=>[a.id,a.key,b.id,b.key])):[];
     const free=window.__game.getState().view.free;
     const uiCovered=paper?texts.filter(t=>t.box.x<free.l||t.box.x+t.box.width>canvasWidth() -free.r||t.box.y<free.t||t.box.y+t.box.height>canvasHeight()-free.b||(free.blocks||[]).some(b=>hit(t.box,b))).map(t=>[t.id,t.key]):[];

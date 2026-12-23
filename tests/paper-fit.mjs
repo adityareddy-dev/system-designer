@@ -24,7 +24,7 @@ async function fit(p){await p.click('[aria-label="Fit to screen (F)"]');await sl
 async function capture(p,key){await p.mouse.move(0,0);await sleep(120);const m=await p.evaluate(()=>{
  const vs=[...window.reviewNodes.views.values()],stage=document.querySelector('.pl-stage canvas').getBoundingClientRect(),box=t=>{const b=t.getBounds();return{x:b.x,y:b.y,width:b.width,height:b.height};},hit=(a,b)=>a.x<b.x+b.width-.1&&a.x+a.width>b.x+.1&&a.y<b.y+b.height-.1&&a.y+a.height>b.y+.1;
  const cards=vs.map(v=>{const r=v.paperBox,a=v.c.toGlobal({x:r.x,y:r.y}),b=v.c.toGlobal({x:r.x+r.width,y:r.y+r.height});return{id:v.id,shown:v.c.visible,x:a.x,y:a.y,width:b.x-a.x,height:b.y-a.y};});
- const texts=vs.flatMap(v=>['paperTitle','paperStatus','paperReading','paperWaiting','evidenceT'].filter(k=>v.c.visible&&v[k].visible&&v[k].renderable&&v[k].text).map(k=>({id:v.id,key:k,text:v[k].text,box:box(v[k]),px:v[k].style.fontSize*Math.abs(v[k].worldTransform.a)})));
+ const texts=vs.flatMap(v=>['paperTitle','paperStatus','paperReading','evidenceT'].filter(k=>v.c.visible&&v[k].visible&&v[k].renderable&&v[k].text).map(k=>({id:v.id,key:k,text:v[k].text,box:box(v[k]),px:v[k].style.fontSize*Math.abs(v[k].worldTransform.a)})));
  const viewport={x:0,y:0,width:stage.width,height:stage.height};
  const ui=[...document.querySelectorAll('.pl-stepper,.pl-toptools,.pl-toolbar,.pl-hud,.pl-req-card,.pl-overview,.pl-add-btn,.pl-palette-toggle')].filter(e=>e.checkVisibility()).map(e=>{const b=e.getBoundingClientRect();return{selector:e.className,x:b.x-stage.x,y:b.y-stage.y,width:b.width,height:b.height};});
  const visibleTexts=texts.filter(t=>hit(t.box,viewport));

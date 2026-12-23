@@ -19,7 +19,11 @@ function texFrom(PIXI, c, mip = false) {
   return new PIXI.Texture({ source: new PIXI.CanvasSource({ resource: c, autoGenerateMipmaps: mip }) });
 }
 
+// On paper a request is a small cut-out: a coloured shape with an ink outline and its own hard shadow.
+const CUTOUT = { shape: 30, outline: 4.2, shadow: 3 };
+
 function bakeParticleAtlas(PIXI, P, types, images) {
+  const cut = P.look === 'paper' ? CUTOUT : { shape: P_SHAPE, outline: P_OUTLINE, shadow: 0 };
   const cols = 8;
   const rows = Math.ceil(types.length / cols);
   const W = 512, H = Math.max(64, 1 << Math.ceil(Math.log2(rows * P_CELL)));
@@ -28,14 +32,14 @@ function bakeParticleAtlas(PIXI, P, types, images) {
   const frames = [];
   types.forEach((t, i) => {
     const x = (i % cols) * P_CELL, y = Math.floor(i / cols) * P_CELL;
-    const ox = x + (P_CELL - P_SHAPE) / 2, oy = y + (P_CELL - P_SHAPE) / 2;
+    const ox = x + (P_CELL - cut.shape - cut.shadow) / 2, oy = y + (P_CELL - cut.shape - cut.shadow) / 2;
     const pair = images[i];
     if (pair && pair.fill && pair.edge) {
-      for (let k = 0; k < 16; k++) {
+      for (let s = cut.shadow; s >= 0; s -= Math.max(1, cut.shadow)) for (let k = 0; k < 16; k++) {
         const a = (k / 16) * Math.PI * 2;
-        g.drawImage(pair.edge, ox + Math.cos(a) * P_OUTLINE, oy + Math.sin(a) * P_OUTLINE, P_SHAPE, P_SHAPE);
+        g.drawImage(pair.edge, ox + s + Math.cos(a) * cut.outline, oy + s + Math.sin(a) * cut.outline, cut.shape, cut.shape);
       }
-      g.drawImage(pair.fill, ox, oy, P_SHAPE, P_SHAPE);
+      g.drawImage(pair.fill, ox, oy, cut.shape, cut.shape);
     } else {
       // shape file missing: plain dot so the flow still reads
       g.fillStyle = hexStr(P.ink);
@@ -47,12 +51,22 @@ function bakeParticleAtlas(PIXI, P, types, images) {
   });
   const base = texFrom(PIXI, c, true);
   const textures = frames.map(([x, y]) => new PIXI.Texture({ source: base.source, frame: new PIXI.Rectangle(x, y, P_CELL, P_CELL) }));
-  return { base, textures };
+  return { base, textures, shape: cut.shape };
 }
 
 // Flat shapes only: white so they can be tinted; no gradients, blur or glow.
-function bakeFx(PIXI) {
+function bakeFx(PIXI, P) {
   const out = {};
+  {
+    // a turned-away request, crumpled: white so it takes any colour, with the ink outline and creases left black
+    const c = makeCanvas(48, 48), g = c.getContext('2d');
+    const pts = [[13, 9], [23, 5], [31, 11], [40, 14], [39, 25], [43, 33], [33, 40], [23, 38], [13, 42], [9, 31], [4, 22], [10, 16]];
+    const path = d => { g.beginPath(); pts.forEach(([x, y]) => g.lineTo(x + d, y + d)); g.closePath(); };
+    g.lineJoin = 'round'; g.lineCap = 'round'; g.strokeStyle = hexStr(P.ink); g.lineWidth = 4.5;
+    path(0); g.fillStyle = '#fff'; g.fill(); g.stroke();
+    g.lineWidth = 2.6; g.beginPath(); g.moveTo(14, 18); g.lineTo(24, 22); g.lineTo(32, 17); g.moveTo(24, 22); g.lineTo(20, 32); g.moveTo(24, 22); g.lineTo(34, 30); g.stroke();
+    out.scrap = texFrom(PIXI, c, true);
+  }
   {
     const c = makeCanvas(128, 128), g = c.getContext('2d');
     g.strokeStyle = '#fff'; g.lineWidth = 6;
@@ -242,7 +256,7 @@ export async function createKit(PIXI, P, catalog, res, onIconLoad) {
     return { fill, edge };
   }));
   const atlas = bakeParticleAtlas(PIXI, P, types, images);
-  const fx = bakeFx(PIXI);
+  const fx = bakeFx(PIXI, P);
   const shapes = new Set(catalog.categories.map(c => c.nodeShape));
   const bodyTex = {}, selectTex = {}, select = {}, ghost = {}, faint = {}, leadTex = {};
   const downTex = bakeBody(PIXI, P, 'rounded-square', P.tomato, res, true);

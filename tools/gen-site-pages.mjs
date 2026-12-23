@@ -17,6 +17,7 @@ import { canonical, replaceSeoTags, faqData, articleData } from './site-seo.mjs'
 import { makeGuides } from './site-guides.mjs';
 import { ABOUT, aboutPage } from './site-about.mjs';
 import { heroHtml } from '../ui/shell/hero-markup.js';
+import { dailyDay, dayHours, dayMarkup, daySummary } from './site-day.mjs';
 
 const MANIFEST = 'tools/site-pages-manifest.json';
 const HOME_HEAD = /  <!-- site:head:start -->[\s\S]*?<!-- site:head:end -->\n?/;
@@ -43,12 +44,15 @@ export function buildSitePages(root = process.cwd(), {dailyDates = []} = {}) {
   }
   const action = (file,route,label)=>`<a class="site-button" href="${relative(file,'index.html#/'+route)}">${esc(label)}</a>`;
   const image = (file,id)=>`<img src="${relative(file,`assets/scenes/${id}.svg`)}" width="240" height="180" alt="${esc(lessonById.get(id)?.summary || 'System design learning illustration')}">`;
+  // The problem's own day, as the game draws it on its cards.
+  const dayOf = new Map(JSON.parse(read('content/data/lite.json')).problems.map(p=>[p.id,p]));
+  const dayFigure = day => day?.day ? `<figure class="site-day"><div role="img" aria-label="${esc(`Traffic through one day. ${daySummary(day)}`)}">${dayMarkup(day)}</div><figcaption><span class="site-day-hours" aria-hidden="true">${dayHours}</span><b>${esc(daySummary(day))}</b></figcaption></figure>` : '';
   for (const p of problems) {
     const file = `p/${p.id}/index.html`;
     const description = `${p.brief} Practise this ${p.difficulty.toLowerCase()} system design problem for free without signing up.`;
     add(file,page(file,{
       title:p.title,metaTitle:p.title+': system design practice',description,
-      kicker:`${p.difficulty} · ${groups.find(g=>g.id===p.group).title}`,
+      kicker:`${p.difficulty}, ${groups.find(g=>g.id===p.group).title}`,figure:dayFigure(dayOf.get(p.id)),
       crumbs:[rootCrumb,['Problems','problems/index.html'],[p.title,file]],
       preview:`p/${p.id}/preview.jpg`,script:beatScript,
       body:problemBody(p,catalog,problems,lessonById,file,action(file,'practice/'+p.id,'Play this problem'))+`<section><h2>Related guides</h2>${listLinks([
@@ -63,7 +67,7 @@ export function buildSitePages(root = process.cwd(), {dailyDates = []} = {}) {
     const file = `learn/${l.id}/index.html`;
     add(file,page(file,{
       title:l.title,metaTitle:l.title+': system design lesson',description:l.summary,
-      kicker:`${l.track} · ${l.minutes} minutes`,image:image(file,l.id),
+      kicker:`${l.track}, ${l.minutes} minutes`,image:image(file,l.id),
       crumbs:[rootCrumb,['Learn','learn/index.html'],[l.title,file]],
       preview:exists(`learn/${l.id}/preview.jpg`)?`learn/${l.id}/preview.jpg`:undefined,
       action:action(file,l.id==='intro'?'intro':'learn/'+l.id,'Open this lesson'),
@@ -97,15 +101,14 @@ export function buildSitePages(root = process.cwd(), {dailyDates = []} = {}) {
     const intro = at < 0 ? '' : g.body.slice(0,at);
     const rest = at < 0 ? g.body : g.body.slice(at);
     add(g.file,page(g.file,{
-    title:g.title,description:g.description,article:true,preview:'assets/share/guides.png',kicker:'A System Designer guide',
+    title:g.title,description:g.description,article:true,preview:'assets/share/guides.png',
     crumbs:[rootCrumb,['Guides',gIndex],[g.title,g.file]],
-    body:gateReading(g.file,`<div class="site-prose"><p class="site-byline">By ${link(relative(g.file,ABOUT),'Aditya Reddy')} · <time datetime="2026-11-07">7 November 2026</time></p>${intro}</div>`,`<div class="site-prose site-cols">${rest}<h2>Keep practising</h2>${listLinks(guides.filter(q=>q!==g).slice(0,3).map(q=>[relative(g.file,q.file),q.title]))}</div>`),
+    body:gateReading(g.file,`<div class="site-prose"><p class="site-byline">By ${link(relative(g.file,ABOUT),'Aditya Reddy')}, <time datetime="2026-11-07">7 November 2026</time></p>${intro}</div>`,`<div class="site-prose site-cols">${rest}<h2>Keep practising</h2>${listLinks(guides.filter(q=>q!==g).slice(0,3).map(q=>[relative(g.file,q.file),q.title]))}</div>`),
     data:[articleData({...g,gatedSelector:'.sd-gated'})]
   }));
   }
   for (const entry of interviews) add(entry.file,page(entry.file,{
     title:entry.title,description:entry.description,preview:'assets/share/interview.png',
-    kicker:'System design interview preparation',
     crumbs:[rootCrumb,['Problems',pIndex],[entry.title,entry.file]],
     action:action(entry.file,'practice/'+entry.problemId,'Play the matching problem'),
     body:entry.body,
@@ -120,7 +123,7 @@ export function buildSitePages(root = process.cwd(), {dailyDates = []} = {}) {
     add(file,page(file,{
       title:`${p.title}: daily challenge, ${date}`,metaTitle:`Daily ${date}: ${p.title}`,description:`The shared System Designer challenge for ${date}: ${p.title}. Build a design and test the same seeded traffic day as everyone else. Free and open to guests.`,
       crumbs:[rootCrumb,['Daily challenge, '+date,file]],preview:`d/${date}/preview.jpg`,
-      action:action(file,'challenge/'+date,'Open the challenge'),
+      action:action(file,'challenge/'+date,'Open the challenge'),figure:dayFigure(dailyDay(p,daily.variant,catalog)),
       body:`<div class="site-prose">${para(p.brief)}<p>The daily scenario changes the event schedule and pressure. ${link(relative(file,`p/${p.id}/index.html`),'Read the base problem')} for its requirements and concepts, then open this date’s challenge to see the daily variant.</p><section><h2>Related guides</h2>${listLinks([[relative(file,'guides/how-to-practise-system-design/index.html'),'Practise with predictions and measurements'],[relative(file,'guides/two-week-system-design-plan/index.html'),'Follow the two-week interview plan']])}</section></div><section><h2>Related problems</h2>${problemCards(relatedProblems(p,problems),file)}</section>`,
       script:beatScript,
       data:[{'@type':'LearningResource',learningResourceType:'Daily challenge',educationalLevel:p.difficulty}]
@@ -146,7 +149,7 @@ export function buildSitePages(root = process.cwd(), {dailyDates = []} = {}) {
   // The first screen is the game's own hero (same markup as ui/shell/home.js), inside the same frame the game draws, so the game
   // takes over without a change. The readable page (description, links, questions) follows it for readers without scripts and for search.
   const hero = heroHtml();
-  const readable = `<div class="site site-below"><div class="site-prose"><p class="site-lead">${esc(homeOpts.description)}</p>${homeOpts.body}</div><footer class="site-footer"><p>System Designer · Free system design practice in your browser. Open source under the MIT License.</p><nav aria-label="Footer">${link('problems/','All problems')} ${link('learn/','All lessons')} ${link('guides/','Guides')} ${link('about/','About')} ${link('privacy.html','Privacy')} ${link(REPO,'Source on GitHub')}</nav></footer></div>`;
+  const readable = `<div class="site site-below"><div class="site-prose"><p class="site-lead">${esc(homeOpts.description)}</p>${homeOpts.body}</div><footer class="site-footer"><p>System Designer: free system design practice in your browser. Open source under the MIT License.</p><nav aria-label="Footer">${link('problems/','All problems')} ${link('learn/','All lessons')} ${link('guides/','Guides')} ${link('about/','About')} ${link('privacy.html','Privacy')} ${link(REPO,'Source on GitHub')}</nav></footer></div>`;
   const homeBlock = `<!-- site:body:start -->\n<div id="app"><div class="sh-shell" data-immersive="0" data-nav="0">${navigation('index.html').replace('<script src="assets/header.js"></script>','<script src="assets/header.js" defer></script>')}<main id="content" class="sh-main" tabindex="-1"><div class="sh-view sh-view--still">${hero}<div class="sh-page sh-home-page">${readable}</div></div></main></div></div>\n  <div id="overlay"></div>\n  <noscript><p class="site site-note">Read the <a href="problems/">problem briefs</a> or preview the <a href="learn/">lessons</a> and <a href="guides/">guides</a>. Turn on JavaScript to play or unlock the full readings.</p></noscript>\n<!-- site:body:end -->`;
   home = HOME_BODY.test(home) ? home.replace(HOME_BODY,()=>homeBlock) : home.replace(/  <div id="app">[\s\S]*?<\/noscript>/,()=>homeBlock);
   home = replaceSeoTags(home,'index.html',homeOpts,homeData);

@@ -4,7 +4,7 @@ import { lutAt } from './geom.js';
 import { P_SHAPE } from './textures.js';
 
 export const MAX_PARTICLES = 1500;
-const PER_EDGE = 8;
+const PER_EDGE = 96;
 const SCREEN_SPEED = 240;   // px per second at 1x
 const EASE_IN_MS = 80;
 
@@ -31,7 +31,8 @@ export function createParticles(PIXI, parent, env) {
   const phase = new Uint8Array(N);
   const s = new Float32Array(N);
   const seg = new Uint16Array(N);
-  const lane = new Float32Array(N);
+  const lane = new Float32Array(N);   // distance off the wire, in screen px
+  const pace = new Float32Array(N);
   const age = new Float32Array(N);
   const tph = new Float32Array(N);
   const edge = new Array(N).fill(null);
@@ -65,7 +66,9 @@ export function createParticles(PIXI, parent, env) {
   function spawn(v, t, s0) {
     const i = free.pop();
     alive[i] = 1; type[i] = t; atlasIdx[i] = v.texMap ? v.texMap[t] : t; phase[i] = TRAVEL; s[i] = s0; seg[i] = 0;
-    lane[i] = ((t % 3) - 1) * 2.6 + (Math.random() - 0.5) * 2;
+    // a light load keeps to the wire; a flood spills out on both sides of it
+    lane[i] = (Math.random() + Math.random() - 1) * (2 + 9 * Math.min(1, (v.flood || 0)));
+    pace[i] = 0.93 + Math.random() * 0.14;
     age[i] = 0; tph[i] = 0; edge[i] = v;
     v.pc = (v.pc || 0) + 1;
     const p = pool[i];
@@ -76,11 +79,14 @@ export function createParticles(PIXI, parent, env) {
     return i;
   }
 
+  let unit = 1;
   function place(i, v, scale, alpha) {
     lutAt(v.lut, s[i], tmp, seg[i]);
     seg[i] = tmp.seg;
     const p = pool[i];
-    const x = tmp.x - tmp.ty * lane[i], y = tmp.y + tmp.tx * lane[i];
+    // dots leave and arrive on the wire and spread out in between
+    const open = lane[i] * unit * Math.min(1, s[i] * 3 / v.lut.len, (v.lut.len - s[i]) * 3 / v.lut.len + 0.3);
+    const x = tmp.x - tmp.ty * open, y = tmp.y + tmp.tx * open;
     if (hasPC) { p.x = x; p.y = y; p.scaleX = p.scaleY = scale; }
     else { p.position.set(x, y); p.scale.set(scale); }
     p.alpha = alpha;
@@ -89,8 +95,9 @@ export function createParticles(PIXI, parent, env) {
   return {
     get count() { return live; },
     // edges: carrying edge views with .rates (particles per second per type), .acc, .pFail/.pHit/.pFizzle (per type)
-    update(dt, { edges, speed, zoom, cap, size, colorBad, colorHit, fx }) {
-      const base = size / P_SHAPE;
+    update(dt, { edges, speed, zoom, cap, size, colorBad, colorHit, fx, fail }) {
+      const base = size / (env.kit().atlas.shape || P_SHAPE);
+      unit = 1 / Math.max(zoom, 0.05);
       const running = speed > 0;
       const worldSpeed = (SCREEN_SPEED * Math.sqrt(Math.max(speed, 0))) / Math.max(zoom, 0.05);
       // emission
@@ -100,18 +107,20 @@ export function createParticles(PIXI, parent, env) {
           const v = edges[e];
           if (!v.ok || !v.rates) continue;
           const rates = v.rates, acc = v.acc;
+          let sum = 0;
+          for (let t = 0; t < rates.length; t++) sum += rates[t];
+          v.flood = sum / 24;
           for (let t = 0; t < rates.length; t++) {
             const r = rates[t];
             if (r <= 0) continue;
-            acc[t] += r * tsec;
+            acc[t] = Math.min(acc[t] + r * tsec, 6);
             while (acc[t] >= 1) {
               acc[t] -= 1;
-              if ((v.pc || 0) >= PER_EDGE || live >= cap || !free.length) { acc[t] = Math.min(acc[t], 1); break; }
+              if ((v.pc || 0) >= PER_EDGE || live >= cap || !free.length) continue; // no room: this dot is left out, the stream keeps its rhythm
               // spread particles born in the same frame along the first stretch of the edge
               const lead = Math.min(v.lut.len * 0.5, (acc[t] / r) * worldSpeed);
               spawn(v, t, lead);
             }
-            if (acc[t] > 2) acc[t] = 1;
           }
         }
       }
@@ -127,7 +136,7 @@ export function createParticles(PIXI, parent, env) {
           if (!running) { place(i, v, base, 1); continue; }
           age[i] += dt;
           const ease = age[i] < EASE_IN_MS ? 0.25 + 0.75 * (age[i] / EASE_IN_MS) : 1;
-          s[i] += step * ease;
+          s[i] += step * ease * pace[i];
           if (s[i] >= v.lut.len) {
             s[i] = v.lut.len;
             const t = type[i];
@@ -135,7 +144,8 @@ export function createParticles(PIXI, parent, env) {
             const pf = v.pFail ? v.pFail[t] : 0, ph2 = v.pHit ? v.pHit[t] : 0, pz = v.pFizzle ? v.pFizzle[t] : 0;
             if (r < pf) {
               lutAt(v.lut, s[i], tmp, seg[i]);
-              if (!v.quiet) fx.burst(tmp.x, tmp.y, colorBad, size / 10);
+              if (fail) fail(v, tmp.x, tmp.y);
+              else if (!v.quiet) fx.burst(tmp.x, tmp.y, colorBad, size / 10);
               kill(i);
               continue;
             } else if (r < pf + ph2) {

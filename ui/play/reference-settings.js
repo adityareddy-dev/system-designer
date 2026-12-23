@@ -15,5 +15,5 @@ export function referenceSettings(node, catalog, homeRegion = 'us') {
     if (typeof value === 'boolean') value = value ? 'On' : 'Off';
     if (key === 'autoscale') value = value.on ? `${value.min} to ${value.max}, target ${Math.round(value.targetUtil * 100)}% busy` : 'Off';
     return `${catalog.knobs[key]?.label || key}: ${value}`;
-  }).filter(Boolean).join(' · ');
+  }).filter(Boolean).join(', ');
 }

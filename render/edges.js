@@ -40,7 +40,8 @@ export function createEdgeLayer(PIXI, parent, glowParent, env) {
     const v = {
       id: e.id, from: e.from, to: e.to, kind: e.kind || 'flow', carries: edgeCarries(e.kind || 'flow'),
       g: new PIXI.Graphics(), lut: makeLut(), ok: false, oa: 0, ob: 0,
-      ax: NaN, ay: NaN, bx: NaN, by: NaN, a: env.reduced() ? 1 : 0, fade: 0, removing: false,
+      ax: NaN, ay: NaN, bx: NaN, by: NaN, a: env.reduced() || env.kit().look === 'paper' ? 1 : 0, fade: 0, removing: false,
+      age: env.reduced() ? Infinity : 0, // how long the pen has been drawing this wire, in ms
       rps: 0, band: 0, bandColor: 0, dirty: true, drawnW: -1, drawnColor: -1, drawnBand: -1, drawnHi: false,
       glow: 0,
     };
@@ -113,6 +114,11 @@ export function createEdgeLayer(PIXI, parent, glowParent, env) {
   }
 
   function wantsRedraw(v, P) {
+    if (env.kit().look === 'paper') {
+      const z = env.zoom?.() || 1, thin = PAPER.wire.screen / PAPER.wire.width;
+      return v.dirty || (highlight === v.id || !!env.pathEdge?.(v.id) || trace.has(v.id)) !== v.drawnHi
+        || (z !== v.drawnZoom && (z < thin || v.drawnZoom < thin)) || (env.reduced() && (v.rps > .01 !== v.drawnRps > .01 || v.band !== v.drawnBand || v.bandColor !== v.drawnBandColor));
+    }
     if (cardLook(env.kit().look)) return v.dirty || (!env.reduced() && (v.rps > .01 || !v.carries) && v.drawnTime !== env.visualTime()) || (highlight === v.id || !!env.pathEdge?.(v.id) || trace.has(v.id)) !== v.drawnHi || v.rps !== v.drawnRps || v.band !== v.drawnBand;
     if (v.dirty) return true;
     const hi = highlight === v.id || env.pathEdge?.(v.id) || trace.has(v.id);
@@ -129,18 +135,24 @@ export function createEdgeLayer(PIXI, parent, glowParent, env) {
     sync(graph) {
       const seen = new Set();
       let changed = false;
+      const fresh = [];
       for (const e of graph?.edges || []) {
         seen.add(e.id);
         let v = views.get(e.id);
         if (v && (v.from !== e.from || v.to !== e.to || v.kind !== (e.kind || 'flow'))) {
           v.removing = true; v.fade = 0; dying.push(v); views.delete(v.id); v = null;
         }
-        if (!v) { v = create(e); changed = true; }
+        if (!v) { v = create(e); fresh.push(v); changed = true; }
       }
       for (const v of [...views.values()]) {
         if (!seen.has(v.id)) { views.delete(v.id); v.removing = true; v.fade = 0; dying.push(v); changed = true; }
       }
       list = [...views.values()];
+      // A whole design is wired up one line after another once its parts have landed; a single wire is drawn at once.
+      if (!env.reduced() && fresh.length > 1) {
+        const lead = fresh.length > 2 ? 170 : 60, gap = fresh.length > 2 ? Math.min(40, 420 / fresh.length) : 0;
+        fresh.forEach((v, i) => { v.age = -(lead + i * gap); });
+      }
       if (changed) structDirty = true;
       return changed;
     },
@@ -209,8 +221,9 @@ export function createEdgeLayer(PIXI, parent, glowParent, env) {
     },
     update(dt) {
       const P = env.kit().P;
-      const reduced = env.reduced();
+      const reduced = env.reduced(), paper = env.kit().look === 'paper', drawn = PAPER.wire.drawMs + PAPER.wire.pluckMs;
       for (const v of list) {
+        if (paper && v.age < drawn && v.ok) { v.age = reduced ? Infinity : v.age + dt; v.dirty = true; }
         if (v.a < 1) { v.a = Math.min(1, v.a + dt / (reduced ? 120 : 180)); v.g.alpha = v.a; }
         if (wantsRedraw(v, P)) { draw(v, P); v.dirty = false; }
       }
@@ -252,6 +265,7 @@ export function createEdgeLayer(PIXI, parent, glowParent, env) {
         r.rope.alpha = env.kit().look === 'e08' ? .4 : 1;
       }
     },
+    get drawing() { return env.kit().look === 'paper' && list.some(v => v.age < PAPER.wire.drawMs + PAPER.wire.pluckMs); },
     redrawAll() { for (const v of list) v.dirty = true; },
     cull(x0, y0, x1, y1) {
       for (const v of list) v.g.visible = !v.ok || (v.maxX > x0 && v.minX < x1 && v.maxY > y0 && v.minY < y1);

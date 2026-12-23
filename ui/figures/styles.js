@@ -28,9 +28,7 @@ export const styles = `/* Lesson instruments: cream cards, ink outlines, hard sh
 .fg-control output {font:14px var(--font-mono)}
 .fg-motion {justify-self:start;min-height:44px}
 .fg-note {margin:0;font-size:13px;line-height:1.45;color:var(--text-2)}
-.sh-lp-card:has(.fg-bench) {gap:14px}
-.sh-lp-card:has(.fg-bench)>.sh-lp-text {font-size:15px}
-@media(max-width:719px) {.sh-lp-card:has(.fg-bench){padding:16px;min-width:0}.fg-drawing{max-height:none}.fg-stats{gap:6px 14px}.fg-stats strong{font-size:18px}.fg-controls{gap:8px}.fg-control{flex:1 1 auto}.fg-control:has(select),.fg-control:has(input[type=range]){flex-basis:120px}.fg-caption{min-height:0}.fg-note{font-size:12px}}
+@media(max-width:719px) {.fg-drawing{max-height:none}.fg-stats{gap:6px 14px}.fg-stats strong{font-size:18px}.fg-controls{gap:8px}.fg-control{flex:1 1 auto}.fg-control:has(select),.fg-control:has(input[type=range]){flex-basis:120px}.fg-caption{min-height:0}.fg-note{font-size:12px}}
 @media(prefers-reduced-motion:reduce){.fg-bench *{scroll-behavior:auto}}
 
 .fg-bench[data-motion=reduce] * {transition:none;animation:none}

@@ -1,43 +1,25 @@
 // Result card: draws a 1200 x 630 PNG with Canvas 2D, and hands it to the share sheet or downloads it.
 import { getPalette } from '../assets/palette.js';
-import { elementById, hexCss, fmtInt, fmtMoney, fmtPct } from './util.js';
+import { elementById, fmtInt, fmtMoney, fmtPct } from './util.js';
 
 const W = 1200, H = 630;
 // The site's own faces (assets/fonts.css): Space Grotesk (400 to 700) and Space Mono in 400 and 700.
 const DISPLAY = '"Space Grotesk", Arial, sans-serif';
 const BODY = DISPLAY;
 const MONO = '"Space Mono", ui-monospace, monospace';
-// Text keeps to x 76..1124 inside the panel. The architecture drawing gets the right half, above the four results.
-const L = 76, R = W - 76;
-const FRAME = { x: 560, y: 72, w: 564, h: 272 };
+// Text keeps to x 64..1128 inside the sheet. The drawing gets the right half, above the four results.
+const L = 64, R = 1128;
+const FRAME = { x: 566, y: 60, w: 562, h: 288 };
 // The size to ask the canvas for: the frame's shape at twice its pixels, so the drawing stays sharp when it is fitted in.
 export const THUMB = { width: FRAME.w * 2, height: FRAME.h * 2 };
+
+// The same paper, ink and tomato as every screen of the game.
+const INK = '#141414', PAPER = '#FFF4E0', CARD = '#FFFCF4', TOMATO = '#FF5B3A', BLUE = '#2D5BFF', YELLOW = '#FFC93C', MINT = '#7FD9A8', SOFT = '#33312C';
 
 function colors(palette) {
   const fallback = getPalette('light').css;
   const css = palette?.css || {};
-  const hx = palette?.hex || {};
-  const pick = (token, key, fb) => css[token] || (hx[key] != null ? hexCss(hx[key]) : palette?.theme === 'dark' ? fb : fallback[token] || fb);
-  const dark = palette?.theme === 'dark';
-  return {
-    dark,
-    bg: pick('--bg', 'bg', dark ? '#0A0E18' : '#F3F5FA'),
-    bg2: pick('--bg-2', 'bg2', dark ? '#111827' : '#E8ECF5'),
-    canvas: pick('--canvas', 'canvas', dark ? '#0C111D' : '#F6F8FC'),
-    solid: pick('--surface-solid', 'surfaceSolid', dark ? '#151B2C' : '#FFFFFF'),
-    border: pick('--border-strong', 'border', dark ? 'rgba(226,232,240,0.16)' : 'rgba(15,23,42,0.16)'),
-    line: pick('--border', 'border', dark ? 'rgba(226,232,240,0.12)' : 'rgba(15,23,42,0.12)'),
-    dot: pick('--grid-dot', 'gridDot', dark ? 'rgba(226,232,240,0.07)' : 'rgba(30,41,59,0.10)'),
-    text: pick('--text', 'text', dark ? '#E7ECF6' : '#0E1525'),
-    text2: pick('--text-2', 'text2', dark ? '#B4BDD0' : '#3A4458'),
-    text3: pick('--text-3', 'text3', dark ? '#8B95AA' : '#6B7486'),
-    accent: pick('--accent', 'accent', '#5146E5'),
-    accent2: pick('--accent-2', 'accent2', '#0E9F94'),
-    ok: pick('--ok', 'ok', '#138A4B'),
-    warn: pick('--warn', 'warn', '#B7791F'),
-    bad: pick('--bad', 'bad', '#C9372C'),
-    cat: (id) => (hx.cat && hx.cat[id] != null ? hexCss(hx.cat[id]) : pick('--cat-' + id, '', '#64748B')),
-  };
+  return { canvas: css['--canvas'] || fallback['--canvas'] || PAPER, cat: (id) => css['--cat-' + id] || fallback['--cat-' + id] || '#64748B' };
 }
 
 function rrect(ctx, x, y, w, h, r) {
@@ -48,25 +30,6 @@ function rrect(ctx, x, y, w, h, r) {
   ctx.arcTo(x, y + h, x, y, r);
   ctx.arcTo(x, y, x + w, y, r);
   ctx.closePath();
-}
-
-function wrap(ctx, text, maxW, maxLines) {
-  const words = String(text).split(/\s+/);
-  const lines = [];
-  let cur = '';
-  for (const w of words) {
-    const t = cur ? cur + ' ' + w : w;
-    if (ctx.measureText(t).width <= maxW || !cur) cur = t;
-    else { lines.push(cur); cur = w; }
-  }
-  if (cur) lines.push(cur);
-  if (lines.length > maxLines) {
-    lines.length = maxLines;
-    let last = lines[maxLines - 1];
-    while (last.length > 1 && ctx.measureText(last + '…').width > maxW) last = last.slice(0, -1);
-    lines[maxLines - 1] = last + '…';
-  }
-  return lines;
 }
 
 function fit(ctx, text, maxW) {
@@ -91,7 +54,14 @@ function wrapLines(ctx, text, maxW, maxLines) {
   return lines.map((l) => fit(ctx, l, maxW));
 }
 
-function star(ctx, cx, cy, r, filled, c) {
+// An outlined card with a hard shadow, the shape everything on this site is made of.
+function slab(ctx, x, y, w, h, r, fill, shadow = 0, line = 3) {
+  if (shadow) { ctx.fillStyle = INK; rrect(ctx, x + shadow, y + shadow, w, h, r); ctx.fill(); }
+  ctx.fillStyle = fill; rrect(ctx, x, y, w, h, r); ctx.fill();
+  ctx.strokeStyle = INK; ctx.lineWidth = line; rrect(ctx, x, y, w, h, r); ctx.stroke();
+}
+
+function star(ctx, cx, cy, r, filled) {
   ctx.beginPath();
   for (let i = 0; i < 10; i++) {
     const a = -Math.PI / 2 + (i * Math.PI) / 5;
@@ -100,40 +70,38 @@ function star(ctx, cx, cy, r, filled, c) {
   }
   ctx.closePath();
   ctx.lineJoin = 'round';
-  if (filled) { ctx.fillStyle = c.warn; ctx.fill(); }
-  ctx.lineWidth = 2.5;
-  ctx.strokeStyle = filled ? c.warn : c.text3;
-  ctx.stroke();
+  ctx.fillStyle = filled ? YELLOW : CARD; ctx.fill();
+  ctx.lineWidth = 2.5; ctx.strokeStyle = INK; ctx.stroke();
 }
 
-// Status glyphs differ in shape as well as colour: circle with a tick, triangle, cross in a circle.
-function glyph(ctx, kind, cx, cy, r, c) {
-  const col = kind === 'ok' ? c.ok : kind === 'warn' ? c.warn : c.bad;
+// Status marks differ in shape as well as colour: a tick in a circle, a triangle, a cross in a square.
+function glyph(ctx, kind, cx, cy, r) {
   ctx.save();
-  ctx.fillStyle = col;
-  // the mark inside: white on the deep light-theme colours, the panel colour on the pale dark-theme ones
-  ctx.strokeStyle = c.dark ? c.solid : '#fff';
-  ctx.lineWidth = 2.6;
-  ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
-  if (kind === 'warn') {
-    ctx.beginPath();
-    ctx.moveTo(cx, cy - r);
-    ctx.lineTo(cx + r * 1.05, cy + r * 0.85);
-    ctx.lineTo(cx - r * 1.05, cy + r * 0.85);
-    ctx.closePath();
-    ctx.fill();
-    ctx.beginPath(); ctx.moveTo(cx, cy - r * 0.3); ctx.lineTo(cx, cy + r * 0.25); ctx.stroke();
-    ctx.beginPath(); ctx.arc(cx, cy + r * 0.58, 0.5, 0, 6.3); ctx.stroke();
-  } else {
-    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath();
-    if (kind === 'ok') { ctx.moveTo(cx - r * 0.45, cy + r * 0.02); ctx.lineTo(cx - r * 0.1, cy + r * 0.36); ctx.lineTo(cx + r * 0.5, cy - r * 0.34); }
-    else { ctx.moveTo(cx - r * 0.38, cy - r * 0.38); ctx.lineTo(cx + r * 0.38, cy + r * 0.38); ctx.moveTo(cx + r * 0.38, cy - r * 0.38); ctx.lineTo(cx - r * 0.38, cy + r * 0.38); }
-    ctx.stroke();
-  }
+  ctx.fillStyle = kind === 'ok' ? MINT : kind === 'warn' ? YELLOW : TOMATO;
+  ctx.strokeStyle = INK; ctx.lineWidth = 2.5; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.beginPath();
+  if (kind === 'warn') { ctx.moveTo(cx, cy - r); ctx.lineTo(cx + r * 1.08, cy + r * 0.86); ctx.lineTo(cx - r * 1.08, cy + r * 0.86); ctx.closePath(); }
+  else if (kind === 'ok') ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  else ctx.rect(cx - r * 0.9, cy - r * 0.9, r * 1.8, r * 1.8);
+  ctx.fill(); ctx.stroke();
+  ctx.beginPath();
+  if (kind === 'warn') { ctx.moveTo(cx, cy - r * 0.28); ctx.lineTo(cx, cy + r * 0.22); ctx.moveTo(cx, cy + r * 0.55); ctx.lineTo(cx, cy + r * 0.56); }
+  else if (kind === 'ok') { ctx.moveTo(cx - r * 0.45, cy + r * 0.02); ctx.lineTo(cx - r * 0.1, cy + r * 0.36); ctx.lineTo(cx + r * 0.5, cy - r * 0.34); }
+  else { ctx.moveTo(cx - r * 0.38, cy - r * 0.38); ctx.lineTo(cx + r * 0.38, cy + r * 0.38); ctx.moveTo(cx + r * 0.38, cy - r * 0.38); ctx.lineTo(cx - r * 0.38, cy + r * 0.38); }
+  ctx.stroke();
   ctx.restore();
 }
+
+// The three wired dots of the site's mark.
+function mark(ctx, x, y, s) {
+  ctx.fillStyle = INK; rrect(ctx, x, y, s, s, s * 0.2); ctx.fill();
+  const at = (px, py) => [x + ((px - 2) / 28) * s, y + ((py - 2) / 28) * s];
+  const a = at(8.5, 16), b = at(23, 8.5), c = at(23, 23.5);
+  ctx.strokeStyle = CARD; ctx.lineWidth = s * 0.072; ctx.beginPath(); ctx.moveTo(...b); ctx.lineTo(...a); ctx.lineTo(...c); ctx.stroke();
+  for (const [p, col] of [[a, YELLOW], [b, TOMATO], [c, BLUE]]) { ctx.fillStyle = col; ctx.beginPath(); ctx.arc(p[0], p[1], s * 0.125, 0, Math.PI * 2); ctx.fill(); }
+}
+
+const longDate = (d) => { const [y, m, day] = String(d || '').split('-').map(Number); return y ? new Date(y, m - 1, day).toLocaleDateString('en-US', { month: 'long', day: 'numeric' }) : 'the day'; };
 
 function chipData(result, problem) {
   const slo = result.slo || {};
@@ -147,7 +115,7 @@ function chipData(result, problem) {
   const lost = s.lostWrites || 0;
   // speed, safety and cost points count only for the share of requests served: say so instead of a bare red mark
   const served = a.actual ?? 1;
-  const scaled = served < 0.999 ? `, but only ${fmtPct(served)} served` : '';
+  const few = served < 0.999 ? `only ${fmtPct(served)} served` : '';
   const checks = result.checks || {};
   const safeOk = checks.safety ?? (sc.safety ?? 0) >= 150;
   const latOk = checks.latency ?? (l.shareOk ?? 0) >= 0.95;
@@ -157,17 +125,17 @@ function chipData(result, problem) {
       sub: `target ${fmtPct(a.target)}`, state: a.actual >= a.target ? 'ok' : (sc.reliability ?? 0) >= 200 ? 'warn' : 'bad',
     },
     {
-      label: 'Latency on time', value: fmtPct(l.shareOk ?? 0), pts: sc.latency, max: 200,
+      label: 'Speed on time', value: fmtPct(l.shareOk ?? 0), pts: sc.latency, max: 200,
       sub: `worst ${fmtInt(l.worstP99Ms)} ms, goal ${goalTxt(l)}`, state: latOk ? (served < 0.999 ? 'warn' : 'ok') : (l.shareOk ?? 0) >= 0.7 ? 'warn' : 'bad',
     },
     {
       label: 'Data safety', value: lost > 0 ? '≈ ' + fmtInt(lost) + ' lost' : 'Nothing lost', pts: sc.safety, max: 200,
-      sub: (s.duplicates ? '≈ ' + fmtInt(s.duplicates) + ' duplicates' : 'no duplicates') + (s.compliance?.failed?.length ? `, ${s.compliance.failed.length} audit fail` : '') + scaled,
+      sub: [s.duplicates ? '≈ ' + fmtInt(s.duplicates) + ' duplicates' : few || 'no duplicates', s.compliance?.failed?.length && `${s.compliance.failed.length} audit fail`].filter(Boolean).join(', '),
       state: safeOk ? (served < 0.999 ? 'warn' : 'ok') : 'bad',
     },
     {
       label: 'Cost', value: '≈ ' + fmtMoney(co.perMonth) + '/mo', pts: sc.cost, max: 200,
-      sub: (budget ? `budget ${fmtMoney(budget)}/mo` : 'no budget set') + scaled, state: costState === 'ok' && served < 0.999 ? 'warn' : costState,
+      sub: few || (budget ? `budget ${fmtMoney(budget)}/mo` : 'no budget set'), state: costState === 'ok' && served < 0.999 ? 'warn' : costState,
     },
   ];
 }
@@ -186,7 +154,7 @@ function drawMiniGraph(ctx, graph, catalog, c, x, y, w, h) {
   const oy = y + h / 2 - ((y0 + y1) / 2) * s;
   const pos = new Map(nodes.map((n) => [n.id, [ox + n.x * s, oy + n.y * s, n]]));
   ctx.lineWidth = 2.5;
-  ctx.strokeStyle = c.dark ? 'rgba(226,232,240,0.38)' : 'rgba(30,41,59,0.36)';
+  ctx.strokeStyle = INK;
   for (const e of graph.edges || []) {
     const a = pos.get(e.from), b = pos.get(e.to);
     if (!a || !b) continue;
@@ -197,13 +165,9 @@ function drawMiniGraph(ctx, graph, catalog, c, x, y, w, h) {
   const r = Math.max(10, Math.min(22, 40 * s + 4));
   for (const [px, py, n] of pos.values()) {
     const cat = elementById(catalog, n.type)?.category || 'compute';
-    ctx.fillStyle = c.solid;
-    ctx.strokeStyle = c.cat(cat);
-    ctx.lineWidth = 3;
-    rrect(ctx, px - r, py - r, r * 2, r * 2, r * 0.45);
-    ctx.fill(); ctx.stroke();
+    slab(ctx, px - r, py - r, r * 2, r * 2, r * 0.3, CARD, 3, 2.5);
     ctx.fillStyle = c.cat(cat);
-    ctx.beginPath(); ctx.arc(px, py, r * 0.32, 0, Math.PI * 2); ctx.fill();
+    ctx.fillRect(px - r + 1.2, py - r + 1.2, r * 2 - 2.4, r * 0.62);
   }
 }
 
@@ -213,96 +177,85 @@ async function ensureFonts() {
   await Promise.race([Promise.all(loads), new Promise((r) => setTimeout(r, 1200))]);
 }
 
-export async function renderCard({ result, problem, catalog, palette, thumbCanvas, date, url, name }) {
+export async function renderCard({ result, problem, catalog, palette, thumbCanvas, date, url, name, verdict = result.passed ? 'Held the day' : 'Did not hold' }) {
   await ensureFonts();
   const c = colors(palette);
   const canvas = typeof OffscreenCanvas !== 'undefined' && typeof document === 'undefined' ? new OffscreenCanvas(W, H) : Object.assign(document.createElement('canvas'), { width: W, height: H });
   const ctx = canvas.getContext('2d');
   ctx.textBaseline = 'alphabetic';
 
-  // Background and soft glows
-  const bg = ctx.createLinearGradient(0, 0, W, H);
-  bg.addColorStop(0, c.bg); bg.addColorStop(1, c.bg2);
-  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-  ctx.fillStyle = c.dot;
-  for (let gx = 20; gx < W; gx += 24) for (let gy = 20; gy < H; gy += 24) ctx.fillRect(gx, gy, 2, 2);
-  for (const [gx, gy, col] of [[130, 60, c.accent], [1100, 580, c.accent2]]) {
-    const g = ctx.createRadialGradient(gx, gy, 0, gx, gy, 380);
-    g.addColorStop(0, col + (col.length === 7 ? '38' : '')); g.addColorStop(1, col.length === 7 ? col + '00' : 'rgba(0,0,0,0)');
-    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-  }
-
-  // Panel
-  ctx.save();
-  ctx.shadowColor = c.dark ? 'rgba(0,0,0,0.5)' : 'rgba(15,23,42,0.16)';
-  ctx.shadowBlur = 40; ctx.shadowOffsetY = 14;
-  ctx.fillStyle = c.solid; rrect(ctx, 36, 32, W - 72, H - 64, 28); ctx.fill();
-  ctx.restore();
-  ctx.strokeStyle = c.border; ctx.lineWidth = 1.5; rrect(ctx, 36, 32, W - 72, H - 64, 28); ctx.stroke();
-
   const score = result.score || {};
   const mode = result.mode || 'practice';
-  const kicker = (mode === 'challenge' ? 'DAILY CHALLENGE' : mode === 'beat' ? 'BEAT MY DESIGN' : 'PRACTICE') + (date ? '  ·  ' + date : '');
+  const total = score.total || 0;
 
-  // Header: the column to the left of the drawing. A long title gets smaller before it wraps.
-  const colW = FRAME.x - 32 - L;
-  const kickerText = 'SYSTEM DESIGNER   ' + kicker;
-  let ks = 15;
-  ctx.font = `700 ${ks}px ${BODY}`;
-  while (ks > 12 && ctx.measureText(kickerText).width > colW) { ks -= 0.5; ctx.font = `700 ${ks}px ${BODY}`; }
-  ctx.fillStyle = c.accent;
-  ctx.fillText(kickerText, L, 92);
+  // One paper sheet with a hard shadow
+  ctx.fillStyle = PAPER; ctx.fillRect(0, 0, W, H);
+  slab(ctx, 26, 24, W - 60, H - 56, 14, CARD, 8);
+
+  // Left column: whose game this is, the problem, the score
+  const colW = FRAME.x - 34 - L;
+  mark(ctx, L, 58, 28);
+  ctx.fillStyle = INK; ctx.font = `700 19px ${DISPLAY}`;
+  ctx.fillText('System Designer', L + 38, 79);
+  const used = 38 + ctx.measureText('System Designer').width + 16;
+  const what = mode === 'challenge' ? `Challenge of ${longDate(date)}` : mode === 'beat' ? 'Beat my design' : '';
+  if (what) { ctx.fillStyle = SOFT; ctx.font = `400 16px ${BODY}`; ctx.textAlign = 'right'; ctx.fillText(fit(ctx, what, colW - used), L + colW, 79); ctx.textAlign = 'left'; }
+
   const title = problem?.title || result.problemId || 'System design';
-  let ts = 42;
-  ctx.font = `700 ${ts}px ${DISPLAY}`;
-  while (ts > 30 && ctx.measureText(title).width > colW) { ts -= 2; ctx.font = `700 ${ts}px ${DISPLAY}`; }
-  ctx.fillStyle = c.text;
-  const titleLines = wrap(ctx, title, colW, 2);
-  const tl = Math.round(ts * 1.18);
-  titleLines.forEach((t, i) => ctx.fillText(t, L, 100 + ts + i * tl));
-  let hy = 100 + ts + (titleLines.length - 1) * tl;
-  const sub = [problem?.difficulty, problem?.like].filter(Boolean).join('  ·  ');
-  if (sub) {
-    ctx.fillStyle = c.text2; ctx.font = `400 17px ${BODY}`;
-    const subLines = wrapLines(ctx, sub, colW, 2);
-    subLines.forEach((t, i) => ctx.fillText(t, L, hy + 30 + i * 23));
-    hy += 30 + (subLines.length - 1) * 23;
+  let ts = 46;
+  const titleFont = () => { ctx.font = `700 ${ts}px ${DISPLAY}`; try { ctx.letterSpacing = `${-ts * 0.035}px`; } catch { /* older canvas */ } };
+  titleFont();
+  while (ts > 32 && ctx.measureText(title).width > colW) { ts -= 2; titleFont(); }
+  ctx.fillStyle = INK;
+  const titleLines = wrapLines(ctx, title, colW, 2);
+  const tl = Math.round(ts * 1.06);
+  titleLines.forEach((t, i) => ctx.fillText(t, L - 1, 98 + ts + i * tl));
+  try { ctx.letterSpacing = '0px'; } catch { /* older canvas */ }
+  let y = 98 + ts + (titleLines.length - 1) * tl;
+  const like = problem?.like ? problem.like.charAt(0).toUpperCase() + problem.like.slice(1) : problem?.difficulty || '';
+  if (like) {
+    ctx.fillStyle = SOFT; ctx.font = `400 17px ${BODY}`;
+    const lines = wrapLines(ctx, like, colW, 2);
+    lines.forEach((t, i) => ctx.fillText(t, L, y + 30 + i * 22));
+    y += 30 + (lines.length - 1) * 22;
   }
 
-  // Score dial: as large as the room under the header allows, with the stars and the verdict beside it
-  const floor = FRAME.y + FRAME.h + 22;
-  const top = hy + 20;
-  const dr = Math.max(56, Math.min(96, (floor - top - 18) / 1.707));
-  const k = dr / 98;
-  const dlw = Math.round(18 * k);
-  const dcx = L + dlw / 2 + dr;
-  const dcy = top + Math.max(0, (floor - top - (dr * 1.707 + dlw)) / 2) + dlw / 2 + dr;
-  ctx.lineWidth = dlw; ctx.lineCap = 'round';
-  ctx.strokeStyle = c.dark ? 'rgba(226,232,240,0.10)' : 'rgba(15,23,42,0.08)';
-  ctx.beginPath(); ctx.arc(dcx, dcy, dr, Math.PI * 0.75, Math.PI * 2.25); ctx.stroke();
-  const frac = Math.max(0, Math.min(1, (score.total || 0) / 1000));
-  const grad = ctx.createLinearGradient(dcx - dr, dcy + dr, dcx + dr, dcy - dr);
-  grad.addColorStop(0, result.passed ? c.accent : c.warn); grad.addColorStop(1, result.passed ? c.accent2 : c.bad);
-  ctx.strokeStyle = grad;
-  if (frac > 0) { ctx.beginPath(); ctx.arc(dcx, dcy, dr, Math.PI * 0.75, Math.PI * (0.75 + 1.5 * frac)); ctx.stroke(); }
-  ctx.textAlign = 'center';
-  ctx.fillStyle = c.text; ctx.font = `700 ${Math.round(58 * k)}px ${DISPLAY}`;
-  ctx.fillText(fmtInt(score.total), dcx, dcy + 14 * k);
-  ctx.fillStyle = c.text3; ctx.font = `400 ${Math.max(13, Math.round(16 * k))}px ${BODY}`;
-  ctx.fillText('out of 1,000', dcx, dcy + 14 * k + Math.max(22, 28 * k));
-  const sx = (dcx + dr + dlw / 2 + L + colW) / 2;
-  const sy = dcy - dr * 0.146;
-  for (let i = 0; i < 3; i++) star(ctx, sx + (i - 1) * 54, sy - 18, 20, i < (result.stars || 0), c);
-  ctx.fillStyle = result.passed ? c.ok : c.warn; ctx.font = `700 17px ${BODY}`;
-  ctx.fillText(result.passed ? 'Held the day' : 'Did not hold', sx, sy + 36);
+  // The score ring takes the room that is left, the verdict is stamped beside it
+  const floor = FRAME.y + FRAME.h + 1;
+  const top = y + 22;
+  const outer = Math.max(50, Math.min(84, (floor - top) / 2));
+  const inner = outer * 0.74;
+  const cx = L + outer, cy = floor - outer;
+  const start = -Math.PI / 2, end = start + Math.PI * 2 * Math.max(0, Math.min(1, total / 1000));
+  ctx.fillStyle = CARD; ctx.beginPath(); ctx.arc(cx, cy, outer, 0, Math.PI * 2); ctx.fill();
+  if (total > 0) {
+    ctx.fillStyle = result.passed ? MINT : TOMATO;
+    ctx.beginPath(); ctx.arc(cx, cy, outer, start, end); ctx.arc(cx, cy, inner, end, start, true); ctx.closePath(); ctx.fill();
+  }
+  ctx.strokeStyle = INK; ctx.lineWidth = 3;
+  for (const r of [outer, inner]) { ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke(); }
+  for (const t of total > 0 && total < 1000 ? [start, end] : [start]) { ctx.beginPath(); ctx.moveTo(cx + Math.cos(t) * inner, cy + Math.sin(t) * inner); ctx.lineTo(cx + Math.cos(t) * outer, cy + Math.sin(t) * outer); ctx.stroke(); }
+  ctx.textAlign = 'center'; ctx.fillStyle = INK;
+  ctx.font = `700 ${Math.round(outer * 0.5)}px ${DISPLAY}`; ctx.fillText(fmtInt(total), cx, cy + outer * 0.1);
+  ctx.fillStyle = SOFT; ctx.font = `400 ${Math.max(12, Math.round(outer * 0.18))}px ${BODY}`; ctx.fillText('out of 1,000', cx, cy + outer * 0.38);
+
+  const room = L + colW - (cx + outer) - 24;
+  const mid = cx + outer + 24 + room / 2;
+  for (let i = 0; i < 3; i++) star(ctx, mid + (i - 1) * 50, cy - 34, 19, i < (result.stars || 0));
+  ctx.save();
+  ctx.translate(mid, cy + 25); ctx.rotate(-0.045);
+  ctx.font = `700 28px ${DISPLAY}`;
+  const vw = Math.min(room - 6, ctx.measureText(verdict).width + 34);
+  slab(ctx, -vw / 2, -25, vw, 50, 7, result.passed ? MINT : TOMATO, 4);
+  ctx.fillStyle = INK; ctx.fillText(verdict, 0, 10);
+  ctx.restore();
   ctx.textAlign = 'left';
 
-  // Architecture drawing: the canvas's own colour edge to edge, so the picture has no band around it
+  // The architecture, on the canvas's own colour from edge to edge
   const { x: tx, y: ty0, w: tw, h: th } = FRAME;
+  slab(ctx, tx, ty0, tw, th, 9, c.canvas, 5);
   ctx.save();
-  rrect(ctx, tx, ty0, tw, th, 16);
-  ctx.fillStyle = c.canvas; ctx.fill();
-  ctx.clip();
+  rrect(ctx, tx + 1.5, ty0 + 1.5, tw - 3, th - 3, 7.5); ctx.clip();
   const tc = thumbCanvas;
   if (tc && tc.width && tc.height) {
     const s = Math.min(tw / tc.width, th / tc.height);
@@ -312,47 +265,45 @@ export async function renderCard({ result, problem, catalog, palette, thumbCanva
     drawMiniGraph(ctx, result.graph, catalog, c, tx, ty0, tw, th);
   }
   ctx.restore();
-  ctx.strokeStyle = c.line; ctx.lineWidth = 1.5; rrect(ctx, tx, ty0, tw, th, 16); ctx.stroke();
-  ctx.fillStyle = c.text3; ctx.font = `700 13px ${BODY}`;
-  const caption = `ARCHITECTURE  ·  ${(result.graph?.nodes || []).length} elements`;
-  ctx.fillText(caption, tx + 2, ty0 + th + 22);
+  ctx.strokeStyle = INK; ctx.lineWidth = 3; rrect(ctx, tx, ty0, tw, th, 9); ctx.stroke();
+  // whose design it is, on a tab over the drawing's lower edge
   if (name) {
-    const used = ctx.measureText(caption).width;
-    ctx.textAlign = 'right'; ctx.fillStyle = c.text2; ctx.font = `700 16px ${BODY}`;
-    ctx.fillText(fit(ctx, name, tw - used - 40), R - 2, ty0 + th + 22);
-    ctx.textAlign = 'left';
+    ctx.font = `700 17px ${BODY}`;
+    const label = fit(ctx, name, 300), lw = ctx.measureText(label).width + 26;
+    slab(ctx, tx + 16, ty0 + th - 20, lw, 36, 6, YELLOW, 3, 2.5);
+    ctx.fillStyle = INK; ctx.fillText(label, tx + 29, ty0 + th + 4);
   }
 
-  // The four results in one row
+  // The four results: one strip, four cells
   const chips = chipData(result, problem);
-  const cy0 = 378, ch = 134, gap = 16, cw = (R - L - gap * 3) / 4;
+  const sy = 382, sh = 118, cw = (R - L) / 4;
+  slab(ctx, L, sy, R - L, sh, 9, CARD, 5);
   chips.forEach((chip, i) => {
-    const x = L + i * (cw + gap), y = cy0;
-    ctx.fillStyle = c.dark ? 'rgba(226,232,240,0.05)' : 'rgba(15,23,42,0.035)';
-    rrect(ctx, x, y, cw, ch, 16); ctx.fill();
-    ctx.strokeStyle = c.line; ctx.lineWidth = 1.5; rrect(ctx, x, y, cw, ch, 16); ctx.stroke();
-    glyph(ctx, chip.state, x + 27, y + 27, 11, c);
-    ctx.fillStyle = c.text3; ctx.font = `700 13px ${BODY}`;
-    ctx.fillText(chip.label.toUpperCase(), x + 46, y + 32);
-    ctx.fillStyle = c.text; ctx.font = `700 23px ${DISPLAY}`;
-    ctx.fillText(fit(ctx, chip.value, cw - 36), x + 18, y + 65);
-    ctx.fillStyle = c.text2; ctx.font = `400 13px ${BODY}`;
-    wrapLines(ctx, chip.sub, cw - 36, 2).forEach((ln, j) => ctx.fillText(ln, x + 18, y + 85 + j * 16));
-    ctx.fillStyle = c.text3; ctx.font = `400 13px ${MONO}`;
-    ctx.fillText(`${fmtInt(chip.pts)} / ${chip.max} pts`, x + 18, y + ch - 12);
+    const x = L + i * cw;
+    if (i) { ctx.strokeStyle = INK; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(x, sy); ctx.lineTo(x, sy + sh); ctx.stroke(); }
+    glyph(ctx, chip.state, x + 29, sy + 30, 12);
+    ctx.fillStyle = SOFT; ctx.font = `500 16px ${BODY}`;
+    ctx.fillText(chip.label, x + 51, sy + 36);
+    ctx.fillStyle = INK; ctx.font = `700 25px ${DISPLAY}`;
+    ctx.fillText(fit(ctx, chip.value, cw - 34), x + 17, sy + 72);
+    ctx.fillStyle = SOFT; ctx.font = `400 14px ${BODY}`;
+    ctx.fillText(fit(ctx, chip.sub, cw - 34), x + 17, sy + 98);
   });
 
-  // Footer
-  ctx.fillStyle = c.text; ctx.font = `700 24px ${DISPLAY}`;
-  ctx.fillText(`Can you beat ${fmtInt(score.total)}?`, L, 546);
-  ctx.fillStyle = c.text2; ctx.font = `400 15px ${MONO}`;
+  // The invitation
+  ctx.font = `700 25px ${DISPLAY}`;
+  const dare = `Can you beat ${fmtInt(total)}?`, dw = ctx.measureText(dare).width + 38;
+  slab(ctx, L, 524, dw, 50, 7, TOMATO, 4);
+  ctx.fillStyle = INK; ctx.fillText(dare, L + 19, 558);
   let site = '', shortPath = '';
   try { const u = new URL(url); site = u.host; const m = /\/d\/(\d{4}-\d{2}-\d{2})\//.exec(u.pathname); if (m) shortPath = '/d/' + m[1]; } catch { site = ''; }
   // a daily result prints a short address anyone can type to play the same day; the design itself rides in the link
-  const shown = shortPath ? `${site}${shortPath}  ·  play the same day` : url ? `${site || 'systemdesigner.io'}  ·  design link in the message` : 'Free and open source';
-  ctx.fillText(fit(ctx, shown, 640), L, 574);
-  ctx.textAlign = 'right'; ctx.fillStyle = c.text3; ctx.font = `400 13px ${BODY}`;
-  ctx.fillText('Numbers are approximate, from a simulation.', R, 574);
+  ctx.font = `700 19px ${MONO}`;
+  ctx.fillText(fit(ctx, (site || 'systemdesigner.io') + shortPath, 520), L + dw + 26, 546);
+  ctx.fillStyle = SOFT; ctx.font = `400 15px ${BODY}`;
+  ctx.fillText(shortPath ? 'Play the same day in your browser, free' : 'Play it in your browser, free', L + dw + 26, 569);
+  ctx.textAlign = 'right';
+  ctx.fillText('Approximate numbers, from a simulation', R, 569);
   ctx.textAlign = 'left';
 
   return new Promise((resolve, reject) => {

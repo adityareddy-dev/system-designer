@@ -27,7 +27,7 @@ export function mount(host, ctx, step, model) {
   let state=model.initial(step.view), destroyed=false, animations=[], visible=true, paused=false, revision=0;
   const root=document.createElement('figure'); root.className='fg-bench'; root.dataset.figure=step.figure; root.dataset.view=step.view||'main';
   const controls=document.createElement('div'); controls.className='fg-controls'; controls.setAttribute('role','group'); controls.setAttribute('aria-label','Figure controls');
-  const drawing=document.createElementNS('http://www.w3.org/2000/svg','svg'); drawing.setAttribute('viewBox','0 0 360 250'); drawing.setAttribute('role','img'); drawing.classList.add('fg-drawing');
+  const drawing=document.createElementNS('http://www.w3.org/2000/svg','svg'); drawing.setAttribute('viewBox',`0 0 360 ${model.height||250}`); drawing.setAttribute('role','img'); drawing.classList.add('fg-drawing');
   const stats=document.createElement('div'); stats.className='fg-stats';
   const caption=document.createElement('figcaption'); caption.className='fg-caption'; caption.setAttribute('role','status'); caption.setAttribute('aria-live','polite');
   const note=document.createElement('p'); note.className='fg-note'; note.textContent=model.note;

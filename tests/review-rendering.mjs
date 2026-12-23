@@ -50,15 +50,16 @@ try {
   const expected = await page.evaluate(async () => (await import('./assets/palette.js')).getPalette('light').hex.text2);
   assert.equal(light, expected, 'fleet availability uses the current secondary text color');
 
-  for (const [route, selector] of [['learn', '.sh-chapter-art'], ['practice', '.sh-industry-art']]) {
-    await page.goto(base + '#/' + route);
-    try { await page.waitForSelector(selector + ' svg'); }
-    catch (error) {
-      console.error({ errors, page: await page.$eval('#sh-main', el => el.textContent) });
-      throw error;
-    }
-    const backgrounds = await page.$$eval(selector, elements => elements.map(el => el.querySelector('svg') ? 1 : 0));
-    assert(backgrounds.length > 1 && backgrounds.every(Boolean), `${route} artwork is drawn`);
-  }
-  console.log('Idle Draw state reads, HUD cadence, fleet contrast and chapter/industry scenes passed.');
+  await page.goto(base + '#/learn');
+  await page.waitForSelector('.sh-lesson-art img');
+  await page.evaluate(() => document.querySelectorAll('.sh-lesson-art img').forEach((img) => { img.loading = 'eager'; }));
+  await page.waitForFunction(() => [...document.querySelectorAll('.sh-lesson-art img')].every((img) => img.complete && img.naturalWidth > 0), { timeout: 15000 });
+  assert(await page.$$eval('.sh-lesson-art', (items) => items.length > 1 && items.every((el) => el.querySelector('img'))), 'every lesson shows its picture');
+
+  await page.goto(base + '#/practice');
+  await page.waitForSelector('.sh-prob .sh-day svg');
+  const days = await page.$$eval('.sh-prob', (cards) => cards.map((card) => card.querySelector('.sh-day-hill')?.getAttribute('d')));
+  assert(days.length > 80 && days.every(Boolean), 'every problem shows its day');
+  assert(new Set(days).size > 20, 'the days come from the problems, not one shape');
+  console.log('Idle Draw state reads, HUD cadence, fleet contrast and lesson and day pictures passed.');
 } finally { await browser.close(); await site.close(); }

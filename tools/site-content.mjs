@@ -82,7 +82,7 @@ export function trafficDay(p,catalog) {
   const events = (p.events || []).map((entry,i)=>{
     const inst = makeInstance(catalog,entry,i,catalog.world.sim.dayMs);
     const time = entry.at || `${Math.floor(entry.atMs/3600000).toString().padStart(2,'0')}:${Math.floor(entry.atMs/60000)%60}`;
-    return `<li><h3>${esc(time)} · ${esc(inst.name)}</h3>${para(entry.text?.description ?? EVENT_STORY[inst.id] ?? inst.def.description)}${para(inst.effects.map(effect => effectFact(effect, catalog)).filter(Boolean).join(' '))}</li>`;
+    return `<li><h3>${esc(time)}, ${esc(inst.name)}</h3>${para(entry.text?.description ?? EVENT_STORY[inst.id] ?? inst.def.description)}${para(inst.effects.map(effect => effectFact(effect, catalog)).filter(Boolean).join(' '))}</li>`;
   }).join('');
   return `${para((CURVE[p.traffic.curve] || p.traffic.curve) + '. The clock covers 00:00 to 24:00 in the home region. Events add pressure on top of that normal traffic.')}${events ? `<ol>${events}</ol>`:para('This scenario has no scheduled disruptions. Test whether the design meets the steady workload.')}`;
 }

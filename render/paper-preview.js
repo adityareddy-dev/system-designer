@@ -14,7 +14,7 @@ export function paperDesignDiagram(design,catalog) {
   for(const[from,to]of design.graph.edges){
     const a=pos.get(from),b=pos.get(to);if(!a||!b)continue;
     const sign=b.x>=a.x?1:-1,x=a.x+sign*PAPER.wire.port,end=b.x-sign*PAPER.wire.port,h=Math.max(30,Math.abs(end-x)*.5);
-    svg.append(el('path',{d:`M${x} ${a.y}C${x+sign*h} ${a.y} ${end-sign*h} ${b.y} ${end} ${b.y}`,fill:'none',stroke:ink,'stroke-width':PAPER.wire.width,'stroke-dasharray':`${PAPER.wire.dash} ${PAPER.wire.gap}`}));
+    svg.append(el('path',{d:`M${x} ${a.y}C${x+sign*h} ${a.y} ${end-sign*h} ${b.y} ${end} ${b.y}`,fill:'none',stroke:ink,'stroke-width':PAPER.wire.width}));
     svg.append(el('path',{d:`M${end} ${b.y}l${-sign*PAPER.wire.arrowLength} ${-PAPER.wire.arrowHalf}v${2*PAPER.wire.arrowHalf}Z`,fill:ink}));
   }
   for(const{x,y,n}of pos.values()){

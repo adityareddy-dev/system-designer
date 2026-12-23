@@ -34,7 +34,7 @@ try{
  await page.setViewport({width:1366,height:800});
  await page.goto(base+'#/learn/load-balancing?step=1',{waitUntil:'networkidle0'});
  const formWidth=await page.$eval('.sh-estimate-form',el=>({form:el.getBoundingClientRect().width,card:el.parentElement.getBoundingClientRect().width}));
- assert(Math.abs(formWidth.form-formWidth.card)<2,'the prediction form spans both desktop columns');
+ assert(formWidth.form>=440&&formWidth.form<=formWidth.card,'the prediction form keeps a readable width beside the brief');
  await page.type('.sh-estimate-form textarea','I expect the server pool to saturate before the database.');
  await page.click('.sh-estimate-form button[type=submit]');
  await page.waitForFunction(()=>!!document.querySelector('.sh-play-host canvas'));

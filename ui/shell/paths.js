@@ -1,0 +1,2 @@
+// Zero to Staff is an explicit beginner-to-Staff sequence. Its order is the teaching order, not difficulty or industry.
+export const ZERO_TO_STAFF = ['url-shortener', 'news-site', 'status-page', 'game-patch-day', 'rate-limiter-service', 'login-sso', 'feature-flag-service', 'clickstream-analytics', 'browser-rum-vitals', 'firmware-rollout', 'observability-platform', 'logs-platform', 'tracing-platform', 'tenant-metrics', 'edge-cdn-telemetry', 'multi-region-identity', 'edge-routing-control-plane', 'device-notes'];

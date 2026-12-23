@@ -19,7 +19,7 @@ export function createSteps(host, { onGo }) {
     btns[id] = b;
     list.append(h('li', {}, b));
   });
-  const picker = h('select', { class: 'pl-step-picker', 'aria-label': 'Current step and all problem steps', onChange: () => onGo(picker.value) }, STEPS.map(([id, label], i) => h('option', { value: id }, `${i + 1} · ${label}`)));
+  const picker = h('select', { class: 'pl-step-picker', 'aria-label': 'Current step and all problem steps', onChange: () => onGo(picker.value) }, STEPS.map(([id, label], i) => h('option', { value: id }, `${i + 1}. ${label}`)));
   nav.append(list, picker);
   host.append(nav);
   return {

@@ -9,6 +9,8 @@ import { lessons } from '../content/lessons/index.js';
 import { dailyFor, addDays, todayLocal } from '../compete/daily.js';
 import { previewHtml, PREVIEW_FONTS } from './site-preview.mjs';
 import { writeSitePages } from './gen-site-pages.mjs';
+import { createCatalog } from '../sim/catalog.js';
+import { dailyDay } from './site-day.mjs';
 
 const arg = (k,d)=>{const i=process.argv.indexOf('--'+k);return i<0?d:process.argv[i+1];};
 const root=process.cwd();
@@ -17,10 +19,13 @@ const days=Number(arg('days',120));
 const dates=Array.from({length:days},(_,i)=>addDays(from,i));
 writeSitePages(root,{dailyDates:dates});
 const dailyDates=fs.readdirSync(path.join(root,'d')).filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&fs.existsSync(path.join(root,'d',d,'index.html'))).sort();
+const dayOf=new Map(JSON.parse(fs.readFileSync(path.join(root,'content/data/lite.json'),'utf8')).problems.map(p=>[p.id,p]));
+const catalog=createCatalog(Object.fromEntries(['elements','requests','events','world'].map(k=>[k,JSON.parse(fs.readFileSync(path.join(root,`catalog/${k}.json`),'utf8'))])));
+const tracks=[...new Set(lessons.map(l=>l.track))];
 const rows=[
-  ...problems.map(p=>({kind:'practice',id:p.id,title:p.title,like:p.like,difficulty:p.difficulty})),
-  ...lessons.map(l=>({kind:'lesson',id:l.id,title:l.title,track:l.track,minutes:l.minutes})),
-  ...dailyDates.map(date=>{const p=problems.find(p=>p.id===dailyFor(date,problems).problemId);return {kind:'daily',date,title:p.title,like:p.like,difficulty:p.difficulty};})
+  ...problems.map(p=>({kind:'practice',id:p.id,title:p.title,like:p.like,day:dayOf.get(p.id)})),
+  ...lessons.map(l=>({kind:'lesson',id:l.id,title:l.title,line:l.summary,track:tracks.indexOf(l.track),scene:fs.readFileSync(path.join(root,`assets/scenes/${l.id}.svg`),'utf8')})),
+  ...dailyDates.map(date=>{const daily=dailyFor(date,problems),p=problems.find(p=>p.id===daily.problemId);return {kind:'daily',date,title:p.title,like:p.like,day:dailyDay(p,daily.variant,catalog)};})
 ];
 const dirOf=r=>path.join(root,r.kind==='practice'?'p':r.kind==='lesson'?'learn':'d',r.id || r.date);
 const keyOf=r=>path.relative(root,dirOf(r)).replaceAll(path.sep,'/');

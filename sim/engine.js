@@ -9,6 +9,7 @@ import { newCounters, computeCost, nodeLabel } from './cost.js';
 import { scoreAll, passOf, starsOf, PASS_LATENCY_SHARE, PASS_LATENCY_SHARE_EASY } from './score.js';
 import { validateModel, blockedTypes } from './validate.js';
 import { buildResult } from './debrief.js';
+import { buildCurve } from './curve.js';
 import { queueFactor, geomRetries, fmtClock, parseClock } from './util.js';
 import { efficiencyOf, efficiencyLoss } from './efficiency.js';
 import { obligationFailures } from './obligations.js';
@@ -86,36 +87,6 @@ export function queueLimitFor(req, r) {
 const DAY_TICKS = 8640;
 // Share of reads that can be someone reading back their own change, at most (approx.).
 const READ_BACK_MAX = 0.25;
-
-function buildCurve(world, traffic) {
-  const out = new Float64Array(1440);
-  const id = traffic.curve;
-  const params = traffic.params || {};
-  const hourly = (arr, m) => {
-    const h = m / 60;
-    const h0 = Math.floor(h) % 24, h1 = (h0 + 1) % 24, f = h - Math.floor(h);
-    return arr[h0] * (1 - f) + arr[h1] * f;
-  };
-  if (Array.isArray(world.curves[id])) {
-    for (let m = 0; m < 1440; m++) out[m] = hourly(world.curves[id], m);
-  } else if (id === 'deadline') {
-    const base = world.curves['consumer-evening'];
-    const dl = Math.min(1439, Math.floor(parseClock(params.deadlineAt || '23:59') / 60000));
-    const climb = Math.max(1, Math.round((params.climbHours || 6) * 60));
-    const start = Math.max(0, dl - climb);
-    const b0 = hourly(base, start) * 0.4;
-    for (let m = 0; m < 1440; m++) {
-      if (m < start) out[m] = hourly(base, m) * 0.4;
-      else if (m <= dl) out[m] = b0 + (1 - b0) * ((m - start) / Math.max(1, dl - start));
-      else out[m] = 0.1;
-    }
-  } else if (id === 'drop') {
-    out.fill(0.1);
-  } else {
-    for (let m = 0; m < 1440; m++) out[m] = hourly(world.curves.flat, m);
-  }
-  return out;
-}
 
 function statusOf(util, down, bands) {
   if (down) return 4;
@@ -2019,6 +1990,10 @@ export function createSim({ catalog, problem, seed = 'practice', mode = 'practic
       return (S.instances.length ? S.instances : prob.events.map((e, i) => makeInstance(catalog, e, i, dayMs)).filter(Boolean))
         .map((i) => ({ id: i.id, name: i.name, severity: i.severity, atMs: i.atMs, endMs: i.endMs, started: !!i.started, ended: !!i.ended }));
     },
+    // The ordinary day, minute by minute, as a share of peakRps. Events come on top of it.
+    forecast() { return { peakRps: S.peakRps, curve: S.curve }; },
+    // Requests that came in and requests served in each minute of the day so far.
+    minutes() { return { offered: S.minOff, served: S.minSucc }; },
     debug() { return S; },
   };
 

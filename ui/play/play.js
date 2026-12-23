@@ -7,8 +7,10 @@ import { pathLayout } from '../../render/layout.js';
 import { fitInsets } from '../../render/fit.js';
 import { renderDesignCheck } from './design-check.js';
 import { createSim } from '../../sim/engine.js';
+import { dayTraffic, shortDay } from '../../sim/curve.js';
 import { canvasLook } from '../../render/look.js';
 import { createScene } from '../../render/scene.js';
+import { daylight, STUDIO } from '../../render/daylight.js';
 import { h, iconEl, clamp, clockLabel, snd as sndRaw, debounce, STATUS_NAMES, fmtMs, fmtPct } from './util.js';
 import { createSteps } from './steps.js';
 import { createReqCard } from './req-card.js';
@@ -18,7 +20,7 @@ import { createToolbar } from './toolbar.js';
 import { createInspector } from './inspector.js';
 import { createHud } from './hud.js';
 import { createHints } from './hints.js';
-import { renderDebrief, predictionVerdict } from './debrief.js';
+import { renderDebrief, predictionVerdict, stampWord } from './debrief.js';
 import { renderEditorial } from './editorial.js';
 import { createTrafficPanel, DEFAULT_TRAFFIC, trafficInput } from './traffic-panel.js';
 import { queueDrainAdvice } from './lesson-queue.js';
@@ -27,7 +29,7 @@ import { learningCredit } from './mastery.js';
 import { previewLimits } from './capacity-preview.js';
 import { renderCheckpointForm, checkpointCorrect } from './correctness.js';
 import { introPathHolds, repairInsertion } from './intro-path.js';
-import { showVictory } from './victory.js';
+import { showVictory, cleanSweep } from './victory.js';
 import { carryRunIntoReport } from './run-transition.js';
 import { transitionScreen } from '../shell/motion.js';
 import { insertionLayout, createInsertionPlanner } from '../../render/placement.js';
@@ -121,6 +123,7 @@ export async function mountPlay(hostEl, ctx, opts = {}) {
 
   // ---- scene
   const scene = await createScene(stage, { catalog, look: canvasLook(mode, opts.problem), palette: ctx.palette(), theme: ctx.theme(), reducedMotion: ctx.reducedMotion(), quality: ctx.settings.get('quality') || 'auto' });
+  scene.setHighContrast(ctx.settings.get('highContrast'));
   const routeTrace = createRouteTrace(root, catalog, scene);
   let traceOptBtn = null;
   function refreshTrace() {
@@ -250,7 +253,7 @@ export async function mountPlay(hostEl, ctx, opts = {}) {
         select(id); inspector.fold(true);
         const g = graph(), nodeIds = [id, ...g.edges.filter(e => e.kind === 'flow' && (e.from === id || e.to === id)).flatMap(e => [e.from,e.to])];
         const a = freeArea(); scene.fit({ l: 36, r: 36, t: a.t + 28, b: a.b + 32 }, true, { nodeIds, minZ: .55, maxZ: .9 });
-      } }, h('option', { value: '', text: 'Inspect a branch…' }), graph().nodes.map(n => h('option', { value: n.id, text: `${n.id} · ${catalog.elementById.get(n.type)?.name || n.type}` })));
+      } }, h('option', { value: '', text: 'Inspect a branch…' }), graph().nodes.map(n => h('option', { value: n.id, text: `${n.id}: ${catalog.elementById.get(n.type)?.name || n.type}` })));
       overview.replaceChildren(...(graph().nodes.length > 1 ? [cameraMap()] : []), choose, h('button', { class: 'pl-btn', type: 'button', onClick: () => { select(null); fitAll(); }, text: 'Fit all' }));
     }
     // a handful of parts is all in view: the strip (map, branch picker, Fit all) is for bigger diagrams, and Fit is in the tools row
@@ -355,6 +358,8 @@ export async function mountPlay(hostEl, ctx, opts = {}) {
 
   // ---- visible canvas area (the parts of the stage not covered by panels)
   const isPhone = () => !!globalThis.matchMedia?.('(max-width: 719px)').matches;
+  // a phone with the browser's own bars on screen: the event line moves to the bottom, beside the Add component button
+  const isShort = () => !!globalThis.matchMedia?.('(max-width: 719px) and (max-height: 800px)').matches;
   // r4-lesson: a page that is scaled up with CSS zoom (lessons on a big screen) reports rectangles in screen pixels while the
   // canvas and its camera work in the page's own pixels. Every measurement here is brought into the canvas's pixels.
   const stageScale = () => { const w = stage.getBoundingClientRect().width; return w > 0 && stage.clientWidth > 0 ? w / stage.clientWidth : 1; };
@@ -375,12 +380,15 @@ export async function mountPlay(hostEl, ctx, opts = {}) {
       if (tb) t = Math.max(t, tb.bottom - r.top);
       for (const el of [caption, goalChip, bannerEl()]) { const overlay = box(el); if (overlay && overlay.top < r.top + r.height / 2) t = Math.max(t, overlay.bottom - r.top + 4); }
       b = 72;
-      // an open parts drawer, and the Add component button riding on its edge, are not free canvas either
+      // an open parts drawer is not free canvas either
       const tbBox = box(toolbar.el);
-      if (tbBox && tbBox.height > 120 && toolbar.el.classList.contains('pl-toolbar--open')) b = Math.max(b, r.bottom - tbBox.top + 56);
+      if (tbBox && tbBox.height > 120 && toolbar.el.classList.contains('pl-toolbar--open')) b = Math.max(b, r.bottom - tbBox.top);
       // whatever floats at the bottom (the folded requirements strip, the sandbox traffic panel) is not free canvas
       const low = [...right.children].map(box).filter((x) => x && x.height);
       if (low.length) b = Math.max(b, r.bottom - Math.min(...low.map((x) => x.top)));
+      // the closed Add component button covers a corner: the drawing sits above it wherever that leaves a useful height
+      const add = isLesson || toolbar.el.classList.contains('pl-toolbar--open') ? null : box(toolbar.el.querySelector('.pl-tb-grab'));
+      if (add && add.height && add.top - r.top - t >= (isShort() ? 100 : 200)) b = Math.max(b, r.bottom - add.top);
     } else {
       if (tb) t = Math.max(t, tb.bottom - r.top);
       if (hb) b = Math.max(b, r.bottom - hb.top);
@@ -456,7 +464,7 @@ export async function mountPlay(hostEl, ctx, opts = {}) {
   function bannerReserve(a) {
     if (!stepped || !['running', 'paused'].includes(S.sim?.phase)) return 0;
     // on a phone the event strip is one line under the status bar
-    if (isPhone()) { const shown = bannerEl(); return shown && !shown.hidden ? 0 : a.t + 44; }
+    if (isPhone()) { const shown = bannerEl(); return isShort() || (shown && !shown.hidden) ? 0 : a.t + 44; }
     const docked = root.classList.contains('pl-slot');
     const width = Math.min(560, docked ? parseFloat(root.style.getPropertyValue('--pl-slot-w')) || 0 : a.w - 32);
     if (!(width > 0)) return 0;
@@ -469,7 +477,7 @@ export async function mountPlay(hostEl, ctx, opts = {}) {
     const a = freeArea();
     const phone = isPhone();
     // clear space kept above the first row and below the last name
-    const pad = phone ? 10 : 20, low = phone ? 24 : 30;
+    const short = isShort(), pad = short ? 6 : phone ? 10 : 20, low = short ? 12 : phone ? 24 : 30;
     // names sit under the parts and are about 80 px wide, so the sides keep room for half a name and the bottom for a name line
     const side = phone ? 40 : Math.max(pad, 46);
     const room = a.room ? a.room() : a;
@@ -477,7 +485,8 @@ export async function mountPlay(hostEl, ctx, opts = {}) {
     // a big build zooms out far enough to sit between the panels instead of running underneath them; on a big screen the panels
     // are scaled up, so a small diagram may grow with them
     const uiScale = () => Math.min(2, Math.max(1, parseFloat(globalThis.getComputedStyle?.(root)?.getPropertyValue?.('--z')) || 1));
-    const zoom = phone ? { minZ: minZoom ?? 0, maxZ: 0.9, reserveY: 0 } : { minZ: minZoom ?? 0, maxZ: (mode === 'lesson' ? 1.35 : 1.4) * uiScale() };
+    const live = ['running', 'paused'].includes(S.sim?.phase); // the first limit's caption stands above its card
+    const zoom = phone ? { minZ: minZoom ?? 0, maxZ: 0.9, reserveY: 0, headroom: live ? 44 : 0 } : { minZ: minZoom ?? 0, maxZ: (mode === 'lesson' ? 1.35 : 1.4) * uiScale() };
     S.viewManual = false;
     try {
       const bounds = phone || a.blocks?.length ? scene.bounds?.() : null;
@@ -508,7 +517,16 @@ export async function mountPlay(hostEl, ctx, opts = {}) {
     S.manualViewUntil = performance.now() + 4000;
     if (isPhone()) { inspector.fold(true); toolbar.el.classList.remove('pl-toolbar--open'); reqCard?.toggle(false); trafficPanel?.fold(true); }
     clearTimeout(fitAllTimer); timers.delete(fitAllTimer);
-    fitAllTimer = later(() => { fitAllTimer = 0; fitView(true, 0); }, 40);
+    fitAllTimer = later(() => { fitAllTimer = 0; fitView(true, 0); later(roomBesideBrief, 460); }, 40);
+  }
+  // A drawing that runs on under the brief gets the brief's room: the card folds to its title, one tap from open.
+  function roomBesideBrief() {
+    if (!stepped || interview || S.destroyed || S.step !== 'draw' || isPhone() || !reqCard || reqCard.el.hidden || reqCard.el.classList.contains('pl-req--closed')) return;
+    const a = freeArea();
+    // a card the canvas hides because a panel sits on it counts too, so this looks at where cards are, not at what shows
+    if (!a.r || !scene.measureDiagram().parts.some((p) => p.x + p.width > a.w - a.r + 2 || p.x < a.l - 2)) return;
+    reqCard.toggle(false);
+    fitView(true, 0);
   }
   function placeAtCentre(type) {
     const a = freeArea();
@@ -563,7 +581,8 @@ export async function mountPlay(hostEl, ctx, opts = {}) {
         if (S.destroyed || S.connectFrom || performance.now() < (S.editUntil || 0)) return;
         if (S.selected) {
           const area = freeArea();
-          scene.fit({ l: 38, r: 38, t: area.t + 26, b: area.b + 26 }, true, { focusId: S.selected, maxZ: .9 });
+          const air = isShort() ? 16 : 26;
+          scene.fit({ l: 38, r: 38, t: area.t + air, b: area.b + air }, true, { focusId: S.selected, maxZ: .9 });
         } else fitView(true);
       }, 60);
     } catch { /* optional */ }
@@ -827,6 +846,7 @@ export async function mountPlay(hostEl, ctx, opts = {}) {
     go('draw');
     toast(`Loaded "${design.name}". You can change it and run it.`, 'ok');
     if (run) startTraffic();
+    else later(roomBesideBrief, 520);
   }
 
   // ---- selection and interaction
@@ -1076,21 +1096,23 @@ export async function mountPlay(hostEl, ctx, opts = {}) {
     return () => { stopped = true; try { inspector.setFocus(null); } catch { /* gone */ } right.querySelectorAll('.pl-knob--point').forEach((n) => n.classList.remove('pl-knob--point')); };
   }
 
-  // r4-lesson: a soft ring on the part of the diagram that the tip is talking about (the parts list is for parts not placed yet)
+  // A marker drawn round the card the tip is talking about (the parts list is for parts not placed yet).
   function pointAtPart(type) {
-    const ring = h('div', { class: 'pl-point', 'aria-hidden': 'true' });
+    const ring = h('div', { class: 'pl-point', 'aria-hidden': 'true' }), box = {}, margin = 9;
     root.append(ring);
     let at = '';
     const place = () => {
       const n = graph().nodes.find((q) => q.type === type);
-      if (!n) { ring.hidden = true; return; }
-      ring.hidden = false;
-      try {
-        const p = scene.worldToScreen(n.x, n.y), cz = scene.worldToScreen(1, 0).x - scene.worldToScreen(0, 0).x, r = 46 * cz;
-        const next = `translate(${(p.x - r).toFixed(1)}px, ${(p.y - r).toFixed(1)}px)`;
-        ring.style.width = ring.style.height = (2 * r).toFixed(1) + 'px';
-        if (next !== at) { at = next; ring.style.transform = next; }
-      } catch { /* optional */ }
+      let r = null;
+      try { r = n && scene.partRect(n.id, box); } catch { /* optional */ }
+      ring.hidden = !r;
+      if (!r) return;
+      const next = `${(r.x - margin).toFixed(1)}px ${(r.y - margin).toFixed(1)}px`;
+      const w = (r.width + 2 * margin).toFixed(1) + 'px', tall = (r.height + 2 * margin).toFixed(1) + 'px';
+      if (next + w + tall === at) return;
+      at = next + w + tall;
+      // `translate` and not `transform`: the pulse scales the ring, and a transform would be scaled with it and drift off the card
+      ring.style.translate = next; ring.style.width = w; ring.style.height = tall;
     };
     place();
     const off = scene.onFrame(place);
@@ -1478,7 +1500,7 @@ export async function mountPlay(hostEl, ctx, opts = {}) {
     } }, 'Tidy request paths'));
   }
   if (stepped && !interview) tools.append(hintBtn, edBtn);
-  const interviewClock = interview ? h('output', { class: 'pl-interview-clock', title: '45-minute guide. Play continues after time runs out.', text: 'Interview · 45:00' }) : null;
+  const interviewClock = interview ? h('output', { class: 'pl-interview-clock', title: '45-minute guide. Play continues after time runs out.', text: 'Interview 45:00' }) : null;
   if (interviewClock) tools.append(interviewClock);
   top.append(tools);
   let ghostBtn = null;
@@ -1516,7 +1538,7 @@ export async function mountPlay(hostEl, ctx, opts = {}) {
     debriefWrap.hidden = step !== 'debrief';
     showPanel(step === 'clarify' || step === 'numbers');
     if (interview && step === 'clarify') renderInterviewPrep(panel, S.problem, interviewState, () => go('draw', true), syncInterviewRequirements);
-    if (!interview && step === 'clarify') renderClarify(panel, { problem: S.problem, revealed: S.revealed, snd, warm: !!S.problem?.warmUp, onNext: () => go('numbers', true) });
+    if (!interview && step === 'clarify') renderClarify(panel, { problem: S.problem, revealed: S.revealed, snd, warm: !!S.problem?.warmUp, day: dayPicture(), onNext: () => go('numbers', true) });
     if (!interview && step === 'numbers') renderNumbers(panel, { problem: S.problem, guesses: S.guesses, snd, progress: ctx.progress, onBack: () => go('clarify', true), onNext: () => go('draw', true) });
     if (step === 'draw') { toolbar.setEnabled(canStructure(), ''); }
     stepsBar.set(step, { clarify: S.sim.phase === 'build', numbers: S.sim.phase === 'build', draw: true, debrief: !!S.result });
@@ -1774,7 +1796,7 @@ export async function mountPlay(hostEl, ctx, opts = {}) {
     const list = ctx.content?.problems || [];
     const idx = list.findIndex((p) => p.id === S.problem.id);
     renderDebrief(debriefWrap, {
-      result: S.result, problem: S.problem, catalog, ctx, hintsUsed: hints.used(), assistWhy: S.assistWhy || [], prevBest: S.prevBest, reduced: ctx.reducedMotion(), correctnessAnswer: mode === 'practice' ? S.correctnessAnswer : null,
+      result: S.result, problem: S.problem, catalog, ctx, hintsUsed: hints.used(), assistWhy: S.assistWhy || [], prevBest: S.prevBest, minutes: S.sim?.minutes?.(), reduced: ctx.reducedMotion(), correctnessAnswer: mode === 'practice' ? S.correctnessAnswer : null,
       opponent: mode === 'beat' && opts.overlay ? opts.overlay : null,
       hasNext: mode === 'practice' && idx >= 0 && idx < list.length - 1,
       handlers: {
@@ -1862,7 +1884,7 @@ export async function mountPlay(hostEl, ctx, opts = {}) {
             status.textContent = 'Drawing the card…';
             const url = await makeUrl();
             const thumb = await scene.snapshot({ ...c.card.THUMB, graph: r.graph });
-            const blob = await c.card.renderCard({ result: r, problem: S.problem, catalog, palette: ctx.palette(), thumbCanvas: thumb, date: dateStr, url, name });
+            const blob = await c.card.renderCard({ result: r, problem: S.problem, catalog, palette: ctx.palette(), thumbCanvas: thumb, date: dateStr, url, name, verdict: cleanSweep(r) ? 'Clean sweep' : r.passed ? 'Held the day' : stampWord(r, S.problem) });
             const how = await c.card.shareCard(blob, { title: `${S.problem.title}: ${Math.round(r.score.total)} points`, text: `I scored ${Math.round(r.score.total)} on ${S.problem.title}. Can you beat it?`, url });
             status.textContent = how === 'shared' ? 'Shared.' : 'Card saved to your downloads.';
           } catch (e) { status.textContent = 'Could not make the card: ' + (e.message || e); }
@@ -1919,7 +1941,8 @@ export async function mountPlay(hostEl, ctx, opts = {}) {
     onKnob: setKnob, onDelete: removeNode, onDuplicate: duplicate, onConnect: startConnect, onClose: () => select(null), lesson: isLesson,
   });
   const hud = createHud(root, {
-    catalog, mode,
+    catalog, mode, reduced: () => ctx.reducedMotion(),
+    day: () => S.sim && { forecast: S.sim.forecast(), minutes: S.sim.minutes(), clockMs: S.sim.clockMs },
     onStart: () => startFromUi(), onPause: pause, onResume: resume, onSpeed: setSpeed,
     onReset: () => reset(),
   });
@@ -1974,6 +1997,14 @@ export async function mountPlay(hostEl, ctx, opts = {}) {
       const at = new Map(src.map((n, i) => [n, Math.round((mid + (i - (src.length - 1) / 2) * GAP) / 20) * 20]));
       return { ...problem, starter: { ...problem.starter, nodes: nodes.map((n) => (at.has(n) ? { ...n, y: at.get(n) } : n)) } };
     } catch { return problem; }
+  }
+  // The day for the brief: the real one, and the warm-up in front of it when that is what plays first.
+  function dayPicture() {
+    try {
+      const short = (p) => shortDay(dayTraffic(catalog.world, catalog.eventById, p));
+      const full = S.warm ? { ...S.problem, events: S.fullEvents, requirements: S.fullRequirements } : S.problem;
+      return { full: { ...full, ...short(full) }, today: S.warm ? short(S.problem) : null };
+    } catch { return null; }
   }
   function warmUpOf(problem) {
     S.warm = false; S.fullEvents = null; S.fullRequirements = null;
@@ -2043,6 +2074,14 @@ export async function mountPlay(hostEl, ctx, opts = {}) {
     S.lastClock = S.sim.clockMs;
   }
 
+  // This minute's share of the ordinary day's busiest minute, so the canvas can keep one scale for its moving requests.
+  let dayCurve = null, dayMax = 1;
+  function dayShare(sim) {
+    const { curve } = sim.forecast();
+    if (dayCurve !== curve) { dayCurve = curve; dayMax = curve.reduce((a, b) => Math.max(a, b), 0) || 1; }
+    return curve[Math.floor(sim.clockMs / 60000) % 1440] / dayMax;
+  }
+
   // ---- frame loop
   const effectiveSpeed = () => (S.slowUntil > performance.now() ? Math.min(S.speed, 1) : S.speed);
   let hudAt = performance.now();
@@ -2079,11 +2118,11 @@ export async function mountPlay(hostEl, ctx, opts = {}) {
     S.dropSeen = perf.droppedTicks;
     if (interviewClock && !interviewState.complete) {
       const left = 2700 - Math.floor((Date.now() - interviewState.startedAt) / 1000);
-      const shown = left >= 0 ? `Interview · ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : 'Interview · Overtime';
+      const shown = left >= 0 ? `Interview ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : 'Interview overtime';
       if (interviewClock.textContent !== shown) interviewClock.textContent = shown;
     }
     if (performance.now() - hudAt >= 250) { hudAt = performance.now(); const d0 = performance.now(); hudTick(); lowEffects(); perf.domMs = performance.now() - d0; }
-    try { scene.setFlows(sim.phase === 'build' ? null : sim.flows(), { speed: sim.phase === 'running' ? effectiveSpeed() : 0, dtWallMs: dt, nodeStates: S.nodeStates }); } catch (e) { if (!S.flowErr) { S.flowErr = 1; S.errors.push({ code: 'render', message: String(e?.message || e) }); } }
+    try { scene.setFlows(sim.phase === 'build' ? null : sim.flows(), { speed: sim.phase === 'running' ? effectiveSpeed() : 0, dtWallMs: dt, nodeStates: S.nodeStates, clockMs: sim.clockMs, dayShare: dayShare(sim) }); } catch (e) { if (!S.flowErr) { S.flowErr = 1; S.errors.push({ code: 'render', message: String(e?.message || e) }); } }
     if (ctx.recordFrame) {
       try {
         const rs = scene.stats();
@@ -2098,11 +2137,23 @@ export async function mountPlay(hostEl, ctx, opts = {}) {
     const low = q === 'low' || ctx.settings.get('quality') === 'low';
     if ((document.documentElement.dataset.fx === 'low') !== low) document.documentElement.dataset.fx = low ? 'low' : 'full';
   }
+  // The panels stand in the same light as the parts on the canvas, so their hard shadows swing with the hour too.
+  // Half-pixel steps: the page is only restyled a few dozen times in a whole day.
+  let panelLight = '1,1';
+  function lightPanels(clockMs) {
+    const l = clockMs == null || isLesson || mode === 'intro' || ctx.reducedMotion() || ctx.settings.get('highContrast') ? null : daylight(clockMs), half = (n) => Math.round(n * 8) / 8;
+    const x = l ? half(clamp(l.x / STUDIO.x, -1.5, 1.5)) : 1, y = l ? half(clamp(l.y / STUDIO.y, 1, 1.5)) : 1, next = x + ',' + y;
+    if (next === panelLight) return;
+    panelLight = next;
+    if (next === '1,1') { root.style.removeProperty('--sun-x'); root.style.removeProperty('--sun-y'); }
+    else { root.style.setProperty('--sun-x', x); root.style.setProperty('--sun-y', y); }
+  }
   function hudTick() {
-    if (S.sim.phase === 'build') return;
+    if (S.sim.phase === 'build') return lightPanels(null);
     const st = S.sim.state();
+    lightPanels(S.sim.phase === 'done' ? null : S.sim.clockMs);
     S.nodeStates = st.nodes;
-    hud.update(st, { problem: S.problem, types: Object.keys(S.problem.requirements.mix || {}), goalMetric: S.problem.goal?.metric || (mode === 'intro' ? 'availability' : null), goalMet: S.goalMet });
+    hud.update(st, { problem: S.problem, types: Object.keys(S.problem.requirements.mix || {}), goalMetric: S.problem.goal?.metric || (mode === 'intro' ? 'availability' : null), goalMet: S.goalMet, dotScale: scene.stats().dotScale });
     if (S.selected) inspector.update(st.nodes.find((n) => n.id === S.selected));
     let maxUtil = 0;
     for (const nd of st.nodes) if (nd.util > maxUtil) maxUtil = nd.util;
@@ -2186,6 +2237,7 @@ export async function mountPlay(hostEl, ctx, opts = {}) {
     try {
       if (key === 'reducedMotion') scene.setReducedMotion(ctx.reducedMotion());
       if (key === 'quality') scene.setQuality(ctx.settings.get('quality'));
+      if (key === 'highContrast') scene.setHighContrast(ctx.settings.get('highContrast'));
       if (key === 'theme' || key === 'highContrast') hud.refreshColors();
     } catch { /* optional */ }
   }));
@@ -2232,7 +2284,7 @@ export async function mountPlay(hostEl, ctx, opts = {}) {
       hud.setPhase(S.sim.phase === 'done' ? 'done' : S.sim.phase);
       if (S.sim.phase === 'done') finish();
     }
-    try { scene.setFlows(S.sim.flows(), { speed: 0, dtWallMs: 16, nodeStates: S.sim.state().nodes }); } catch { /* optional */ }
+    try { scene.setFlows(S.sim.flows(), { speed: 0, dtWallMs: 16, nodeStates: S.sim.state().nodes, clockMs: S.sim.clockMs, dayShare: dayShare(S.sim) }); } catch { /* optional */ }
     hudTick();
     scene.renderNow(0);
     return getState();
@@ -2259,7 +2311,7 @@ export async function mountPlay(hostEl, ctx, opts = {}) {
     top.classList.add('pl-top--plain');
   }
   if (isPhone()) trafficPanel?.fold(true);
-  later(() => { if (!S.destroyed) fitEntry(); }, 60);
+  later(() => { if (!S.destroyed) { fitEntry(); roomBesideBrief(); } }, 60);
   // Panels keep the canvas clear: their edges follow the HUD's real height.
   let hudObs = null, toolbarObs = null, hudSyncFrame = 0;
   // The status bar keeps the height it has while a day runs, so pressing Run does not push the panels and the diagram.
@@ -2397,7 +2449,7 @@ export async function mountPlay(hostEl, ctx, opts = {}) {
     const name = id => { const n = graph().nodes.find(n => n.id === id); return catalog.elementById.get(n?.type)?.name || id; };
     const a = graph().nodes.find(n => n.id === pair.from), b = graph().nodes.find(n => n.id === pair.to);
     const normalized = S.sim.canConnect(a?.type, b?.type);
-    wirePreview.textContent = `${name(normalized.swap ? pair.to : pair.from)} → ${name(normalized.swap ? pair.from : pair.to)} · ${pair.ok ? 'Release to connect' : 'This connection is not allowed'}`;
+    wirePreview.textContent = `${name(normalized.swap ? pair.to : pair.from)} → ${name(normalized.swap ? pair.from : pair.to)}. ${pair.ok ? 'Release to connect' : 'This connection is not allowed'}`;
   }));
   offs.push(scene.on('placement:preview', preview => {
     const plan = preview?.plan;
@@ -2459,6 +2511,7 @@ export async function mountPlay(hostEl, ctx, opts = {}) {
       clearTimeout(captionTimer);
       try { S.sim.pause?.(); } catch { /* ignore */ }
       try { toolbar.destroy(); } catch { /* ignore */ }
+      try { hud.destroy(); } catch { /* ignore */ }
       try { trafficPanel?.destroy(); } catch { /* ignore */ }
       try { ctx.audio?.setLoad(0); } catch { /* ignore */ }
       try { hudObs?.disconnect(); toolbarObs?.disconnect(); } catch { /* ignore */ }

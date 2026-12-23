@@ -59,7 +59,7 @@ const writing = (label, value, update) => h('label', { class: 'pl-defense-field'
 
 export function renderInterviewPrep(host, problem, state, ready, onStage = () => {}) {
   onStage(state.stage);
-  host.replaceChildren(h('div', { class: 'pl-kicker', text: 'Interview mode · You lead' }), h('h2', { class: 'pl-h2', text: problem.title }), h('p', { class: 'pl-lead', text: problem.brief }));
+  host.replaceChildren(h('div', { class: 'pl-kicker', text: 'Interview mode, you lead' }), h('h2', { class: 'pl-h2', text: problem.title }), h('p', { class: 'pl-lead', text: problem.brief }));
   const draw = () => renderInterviewPrep(host, problem, state, ready, onStage);
   const notice = h('p', { role: 'status', class: 'pl-muted' });
   if (state.stage === 'questions') {
@@ -75,7 +75,7 @@ export function renderInterviewPrep(host, problem, state, ready, onStage = () =>
       const automatic = state.closest?.some(row => row.matches?.some(match => match.question === i));
       return selfAssigned && !automatic ? 'Self-assigned topic' : 'Topic matched';
     };
-    host.append(h('p', { text: `${state.coverage.filter(Boolean).length} of ${problem.clarify.length} topics recorded. Read every answer, including topics the wording check may have missed. Self-assigned topics are marked below.` }), ...problem.clarify.map((q,i) => h('section', { class: 'pl-sec' }, h('b', { text: `${topicLabel(i)} · ${q.q}` }), h('p', { text: q.a }), h('small', { text: `Design implication: ${implication(q)}` }))), button('Write requirements', () => { state.stage = 'requirements'; draw(); }));
+    host.append(h('p', { text: `${state.coverage.filter(Boolean).length} of ${problem.clarify.length} topics recorded. Read every answer, including topics the wording check may have missed. Self-assigned topics are marked below.` }), ...problem.clarify.map((q,i) => h('section', { class: 'pl-sec' }, h('b', { text: `${topicLabel(i)}: ${q.q}` }), h('p', { text: q.a }), h('small', { text: `Design implication: ${implication(q)}` }))), button('Write requirements', () => { state.stage = 'requirements'; draw(); }));
     host.append(h('p', { class: 'pl-muted', text: 'This is a wording check. Automatic matches and self-assigned topics do not grade your questions.' }));
     host.append(...(state.closest || []).map(q => {
       if (q.matched) return h('section', { class: 'pl-sec' }, h('p', { text: `Your question: ${q.text}` }), (q.matches || [{ question: q.question, phrase: q.phrase }]).map(m => h('p', { class: 'pl-muted', text: `Matched phrase: “${m.phrase}”. Topic: ${problem.clarify[m.question]?.q}` })));
@@ -92,7 +92,7 @@ export function renderInterviewPrep(host, problem, state, ready, onStage = () =>
       button('Commit requirements', () => { if (state.requirements.trim().length < 20) { notice.textContent = 'State your scope and targets first.'; return; } state.stage = 'compare'; draw(); }));
   } else if (state.stage === 'compare') {
     const r = problem.requirements;
-    host.append(h('div', { class: 'pl-interview-compare' }, h('section', {}, h('h3', { text: 'Your scope and targets' }), h('p', { text: state.requirements })), h('section', {}, h('h3', { text: 'The actual requirements' }), h('p', { text: `${fmtNum(r.peakRps)} req/s · ${r.availability * 100}% served · p99 ${r.latencyP99Ms.default} ms · ${fmtUsd(r.budgetPerMonth)}/month · ${r.dataSafety}` }), h('p', { text: Object.entries(r.mix).map(([t,v]) => `${t}: ${Math.round(v * 100)}%`).join(', ') }), h('p', { text: (r.notes || []).join(' ') }))), button('Estimate the workload', () => { state.stage = 'numbers'; draw(); }));
+    host.append(h('div', { class: 'pl-interview-compare' }, h('section', {}, h('h3', { text: 'Your scope and targets' }), h('p', { text: state.requirements })), h('section', {}, h('h3', { text: 'The actual requirements' }), h('p', { text: `${fmtNum(r.peakRps)} req/s, ${r.availability * 100}% served, p99 ${r.latencyP99Ms.default} ms, ${fmtUsd(r.budgetPerMonth)} a month, data safety: ${r.dataSafety}` }), h('p', { text: Object.entries(r.mix).map(([t,v]) => `${t}: ${Math.round(v * 100)}%`).join(', ') }), h('p', { text: (r.notes || []).join(' ') }))), button('Estimate the workload', () => { state.stage = 'numbers'; draw(); }));
   } else if (state.stage === 'numbers') {
     host.append(h('p', { text: 'Type your estimates. Commit every estimate before seeing the arithmetic.' }), h('aside', { class: 'pl-number-assumptions' }, h('b', { text: 'Given workload' }), h('p', { text: `Peak: ≈ ${fmtNum(problem.requirements.peakRps)} req/s. Mix: ${Object.entries(problem.requirements.mix).map(([t,v]) => `${t} ${Math.round(v * 100)}%`).join(', ')}.` }), h('ul', {}, (problem.requirements.notes || []).map(text => h('li', { text })))));
     problem.numbers.forEach((source,i) => { const spec = estimateUnit(source), row = { ...source, unit: spec.unit }; host.append(h('label', { class: 'pl-defense-field' }, h('span', { text: `${row.label} (${row.unit})` }), h('input', { class: 'pl-input', type: 'number', min: String(spec.lo), max: String(spec.hi), step: 'any', value: state.estimates[i] == null ? '' : state.estimates[i] * spec.factor, onInput: e => state.estimates[i] = e.target.value === '' ? null : Number(e.target.value) / spec.factor }))); });
@@ -113,9 +113,9 @@ function implication(q) {
 export function renderInterviewResult(host, problem, state, result, catalog, save) {
   const questions = defenseQuestions(problem, result.graph, result, catalog);
   const root = h('div', { class: 'pl-debrief pl-interview-result' },
-    h('div', { class: 'pl-kicker', text: 'Interview mode · Defend your design' }),
+    h('div', { class: 'pl-kicker', text: 'Interview mode, defend your design' }),
     h('h2', { class: 'pl-h2', text: result.passed ? 'The system held. Explain the tradeoffs.' : 'The day found a limit. Explain the evidence.' }),
-    h('p', { text: result.score.total + '/1,000 · ' + fmtUsd(result.slo.cost.perMonth) + '/month' }),
+    h('p', { text: result.score.total + ' of 1,000 points at ' + fmtUsd(result.slo.cost.perMonth) + ' a month' }),
     h('p', { text: 'Write before each reveal, then predict whether the listed claim holds or fails. Replays test your design against that prediction. Writing review and predictions are separate from the day score.' }));
   host.replaceChildren(root);
   const priorities = h('section', { class: 'pl-interview-priorities', 'aria-live': 'polite' });

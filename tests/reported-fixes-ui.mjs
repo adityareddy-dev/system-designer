@@ -182,7 +182,7 @@ try {
     await sleep(1200);
     if (w >= 2560) {
       const d = await page.evaluate(() => {
-        const deb = document.querySelector('.pl-debrief'); const story = deb.querySelector('.pl-story, .pl-run-evidence'); const cs = getComputedStyle(story);
+        const deb = document.querySelector('.pl-debrief'); const cs = getComputedStyle(deb.querySelector('.pl-verdict-sec'));
         const z = parseFloat(getComputedStyle(deb).zoom) || 1;
         return { width: deb.getBoundingClientRect().width, vw: innerWidth, border: [cs.borderTopWidth, cs.borderRightWidth, cs.borderBottomWidth].map((x) => Math.round(parseFloat(x) * z * 10) / 10), shadow: (cs.boxShadow.match(/-?[\d.]+px/g) || []).slice(0, 2).map((x) => Math.round(parseFloat(x) * 10) / 10) };
       });

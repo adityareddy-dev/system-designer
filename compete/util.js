@@ -55,9 +55,6 @@ export function problemLookup(ctx, id) {
   return (ctx?.content?.problems || []).find((p) => p.id === id) || null;
 }
 
-export function hexCss(n) {
-  return typeof n === 'number' ? '#' + n.toString(16).padStart(6, '0') : String(n);
-}
 export function fmtInt(n) {
   return Math.round(Number(n) || 0).toLocaleString('en-US');
 }

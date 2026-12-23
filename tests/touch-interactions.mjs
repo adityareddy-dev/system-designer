@@ -27,10 +27,10 @@ assert.equal(menus, 1);
 
 const connectSource = source.slice(source.indexOf('  function startConnect('), source.indexOf('  function cancelModes('));
 const fitSource = source.slice(source.indexOf('  function fitView('), source.indexOf('  function placeAtCentre('));
-let phone = true, folded = 0, hidden = 0, stopped = 0, fits = 0, lastFit;
+let phone = true, short = false, folded = 0, hidden = 0, stopped = 0, fits = 0, lastFit, lastPadding;
 const context = vm.createContext({
-  S, isLesson: false, graph: () => g, isPhone: () => phone, isCoarse: () => phone, inspector: { fold: () => { folded++; }, hide: () => { hidden++; } },
-  scene: { stopCamera: () => { stopped++; }, fit: (padding, animate, opts) => { fits++; lastFit = opts; }, stats: () => ({ zoom: .9 }) },
+  S, isLesson: false, graph: () => g, isPhone: () => phone, isShort: () => short, isCoarse: () => phone, inspector: { fold: () => { folded++; }, hide: () => { hidden++; } },
+  scene: { stopCamera: () => { stopped++; }, fit: (padding, animate, opts) => { fits++; lastFit = opts; lastPadding = padding; }, stats: () => ({ zoom: .9 }) },
   root: { classList: { add() {} } }, showCaption() {},
   freeArea: () => ({ l: 0, t: 100, r: 0, b: 240 }), mode: 'practice',
   performance: { now: () => 10000 },
@@ -54,6 +54,13 @@ assert.equal(fits, 2);
 phone = true; S.selected = 'a';
 vm.runInContext('fitView();', context);
 assert.equal(lastFit.focusId, undefined, 'explicit fitting includes the graph even with a selected part');
+assert.equal(lastFit.headroom, 0, 'a drawing that is not running keeps no room for a caption');
+const tall = lastPadding;
+short = true; S.sim = { phase: 'running' };
+vm.runInContext('fitView();', context);
+assert.equal(lastFit.headroom, 44, 'a running day on a phone keeps room for the first limit caption');
+assert.ok(lastPadding.t < tall.t && lastPadding.b < tall.b, 'a short phone gives the drawing more of the canvas');
+short = false; delete S.sim;
 S.booted = true;
 const beforeAutomaticFit = fits;
 vm.runInContext('fitView(true, null, true);', context);

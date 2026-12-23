@@ -19,37 +19,37 @@ URL shortener
 
 People paste a long web address and get back a short one. Millions of other people then tap that short link, so reading is almost everything. Keep every tap fast, and never lose a link.
 
-Play this problem · Easy
+Play this problem (easy)
 
 Rate limiter for a public API
 
 Developers call your public API from scripts and apps. A few misbehaving or malicious clients can crowd out everyone else. Build limits that are fair, fast and cheap, and that survive a retry storm.
 
-Play this problem · Medium
+Play this problem (medium)
 
 One-to-one chat
 
 People send short messages to each other from their phones. A message must arrive once, in order, even when the phone is on a bad connection and sends it again. If the other person is offline, the message waits and a notification goes out.
 
-Play this problem · Medium
+Play this problem (medium)
 
 Notification service
 
 Every other team asks you to send messages: order shipped, new login, a sale starting. You send them by push, email and text through outside providers who have their own limits. Send each message once, and never block the team that asked.
 
-Play this problem · Medium
+Play this problem (medium)
 
 Social feed
 
 Every person opens the app and sees a feed of posts from the people they follow. Most people have a few hundred followers, but a few have millions, and when they post, millions of feeds must change. The feed must be fast and your own post must show up at once.
 
-Play this problem · Hard
+Play this problem (hard)
 
 Hotel booking
 
 You run a hotel booking site. People search for rooms, open hotel pages and book. Search can be a little behind, but you must never sell the last room twice. Bots copy your prices all day, and sometimes the payment company slows down.
 
-Play this problem · Medium
+Play this problem (medium)
 
 Use the same loop for each question
 
@@ -681,9 +681,9 @@ Read the linked lessons, try the named problem and write a short explanation aft
 
 Day 1: Start with one request
 
-Lessons: Your first system · What a request is, and p50 versus p99.
+Lessons: Your first system, What a request is, and p50 versus p99.
 
-Problem: URL shortener · Practice.
+Problem: URL shortener. Practice.
 
 Follow a request from the user to the store and back. Name the work on that path and where the response-time target applies. Finish the introduction, then attempt the shortener without looking at the editorial. Save your first bottleneck prediction.
 
@@ -691,9 +691,9 @@ Play this problem.
 
 Day 2: Do the numbers
 
-Lessons: Numbers you can do in your head · Spreading load.
+Lessons: Numbers you can do in your head, Spreading load.
 
-Problem: URL shortener · Practice.
+Problem: URL shortener. Practice.
 
 Repeat the shortener. Separate its normal peak from its viral event. Estimate capacity with spare room, then check whether that spare room survives losing capacity. Record the difference between your estimate and the run.
 
@@ -701,9 +701,9 @@ Play this problem.
 
 Day 3: Remember repeated answers
 
-Lessons: Remembering answers · Copies near users.
+Lessons: Remembering answers, Copies near users.
 
-Problem: News site · Practice.
+Problem: News site. Practice.
 
 Identify which reads can share an answer and how stale it may be. Predict the effect of a cold cache before running. Keep the original data separate from copies that can be rebuilt.
 
@@ -711,9 +711,9 @@ Play this problem.
 
 Day 4: Move work off the reply path
 
-Lessons: Waiting instead of breaking · Exactly once, on purpose.
+Lessons: Waiting instead of breaking, Exactly once, on purpose.
 
-Problem: Package tracking · Practice.
+Problem: Package tracking. Practice.
 
 Trace acceptance and completion separately. Write down the waiting deadline and the duplicate policy. Watch the age of waiting work as well as its count; a queue is only useful if work can finish in time.
 
@@ -721,9 +721,9 @@ Play this problem.
 
 Day 5: Keep copies honest
 
-Lessons: Copies are a little behind · Which copy is the truth.
+Lessons: Copies are a little behind, Which copy is the truth.
 
-Problem: Restaurant reservations · Practice.
+Problem: Restaurant reservations. Practice.
 
 Explain where a newly saved booking is read back and what happens if a copy is behind. Write the rule that prevents conflicting reservations, then distinguish it from the traffic capacity you measured.
 
@@ -731,9 +731,9 @@ Play this problem.
 
 Day 6: Prepare for pressure
 
-Lessons: Saying "slow down" politely · Timeouts and failing fast · Adding servers, and why it is late.
+Lessons: Saying "slow down" politely, Timeouts and failing fast, Adding servers, and why it is late.
 
-Problem: Rate limiter for a public API · Practice.
+Problem: Rate limiter for a public API. Practice.
 
 Compare refusing excess work, waiting for it and adding capacity. State the limiter outage policy. A scheduled crowd can arrive before new servers are ready, so predict the first interval separately from later recovery.
 
@@ -741,9 +741,9 @@ Play this problem.
 
 Day 7: Review the first week
 
-Lessons: Where the money goes · How to lead a design interview.
+Lessons: Where the money goes, How to lead a design interview.
 
-Problem: Notification service · Practice.
+Problem: Notification service. Practice.
 
 Do a complete attempt with a written scope, estimates and one failure prediction. Read the debrief only after recording your explanation. Write the requirement, mechanism, alternative and measurement behind one decision.
 
@@ -753,7 +753,7 @@ Day 8: Lead the API discussion
 
 Lessons: Many customers on one system.
 
-Problem: Rate limiter for a public API · Interview.
+Problem: Rate limiter for a public API. Interview.
 
 Ask about per-customer fairness and shared counters before choosing a mechanism. Use the timed flow, then defend an outage policy and test one claim. Keep measured traffic results separate from written reasoning.
 
@@ -761,9 +761,9 @@ Open Interview mode.
 
 Day 9: Defend delayed work
 
-Lessons: Work across services · SLOs and error budgets.
+Lessons: Work across services, SLOs and error budgets.
 
-Problem: Notification service · Interview.
+Problem: Notification service. Interview.
 
 Clarify urgency, provider acceptance and expiry. Explain how a lost reply differs from a confirmed failure. Defend the queue policy with observed waiting time and a tested claim about a changed workload.
 
@@ -771,9 +771,9 @@ Open Interview mode.
 
 Day 10: Handle a weak connection
 
-Lessons: Live sockets and presence · Ordering and time.
+Lessons: Live sockets and presence, Ordering and time.
 
-Problem: One-to-one chat · Interview.
+Problem: One-to-one chat. Interview.
 
 Clarify ordering and the identity of a message across retries. Estimate message traffic separately from open connections. Explain the recovery path after a lost acknowledgement, then compare it with what the run proves.
 
@@ -781,9 +781,9 @@ Open Interview mode.
 
 Day 11: Protect a booking
 
-Lessons: Search is a copy · Copies and quorums.
+Lessons: Search is a copy, Copies and quorums.
 
-Problem: Hotel booking · Interview.
+Problem: Hotel booking. Interview.
 
 Separate search results from authoritative booking state. Explain what happens when a dependency is slow or a replica is behind. Defend which work can use an old copy and which operation must wait or fail.
 
@@ -791,9 +791,9 @@ Open Interview mode.
 
 Day 12: Bound fanout
 
-Lessons: One post, millions of feeds · When one item is popular.
+Lessons: One post, millions of feeds, When one item is popular.
 
-Problem: Social feed · Interview.
+Problem: Social feed. Interview.
 
 Explain how an ordinary account and a celebrity change write amplification. State the promise for your own post. Test a claim about a hot item and defend the point at which you would change the policy.
 
@@ -801,9 +801,9 @@ Open Interview mode.
 
 Day 13: Design for the known rush
 
-Lessons: Surviving a region · Seeing problems early.
+Lessons: Surviving a region, Seeing problems early.
 
-Problem: Concert ticket drop · Interview.
+Problem: Concert ticket drop. Interview.
 
 Use the scenario’s event peak, not its quiet baseline, for admission planning. Trace a retry through seat holds and payments. Defend a failure experiment and identify the user promise that extra capacity alone cannot protect.
 
@@ -811,9 +811,9 @@ Open Interview mode.
 
 Day 14: Repeat and compare
 
-Lessons: The simplest thing that works · Designs that other teams must live with.
+Lessons: The simplest thing that works, Designs that other teams must live with.
 
-Problem: One-to-one chat · Interview.
+Problem: One-to-one chat. Interview.
 
 Start again from the brief without loading your old design. Compare the quality of your clarification, estimates and tested claims with day ten. Keep one concrete weakness to practise next and one unnecessary part you removed.
 
@@ -864,9 +864,9 @@ Learn what a request does, put numbers on it and keep it fast. These sessions bu
 
 Session 1: Follow one request
 
-Lessons: Your first system · What a request is, and p50 versus p99.
+Lessons: Your first system, What a request is, and p50 versus p99.
 
-Problem: URL shortener · Practice mode.
+Problem: URL shortener. Practice mode.
 
 Trace a short link from the phone to the store and back. Name each step and where the time goes. Build the shortener without the editorial and write down the first part you expect to break.
 
@@ -874,9 +874,9 @@ URL shortener: Play this problem.
 
 Session 2: Estimate before you draw
 
-Lessons: Numbers you can do in your head · Remembering answers.
+Lessons: Numbers you can do in your head, Remembering answers.
 
-Problem: News site · Practice mode.
+Problem: News site. Practice mode.
 
 Turn the audience into reads per second at the peak. Decide which pages can be shared and how stale they may be. Predict how much load a cold cache sends to the origin, then run the day and compare.
 
@@ -884,9 +884,9 @@ News site: Play this problem.
 
 Session 3: Spread load and go to the edge
 
-Lessons: Spreading load · Copies near users.
+Lessons: Spreading load, Copies near users.
 
-Problem: Status page · Practice mode.
+Problem: Status page. Practice mode.
 
 A status page must stay up when everything else is down. Serve it from the edge, spread the rest across zones and check what still works when one building loses power.
 
@@ -900,7 +900,7 @@ Session 4: Survive a known crowd
 
 Lessons: Adding servers, and why it is late.
 
-Problem: Patch day downloads · Practice mode.
+Problem: Patch day downloads. Practice mode.
 
 A patch drops and everyone downloads at once. New servers take minutes to start, so decide what to scale before the release and what the edge can carry for you.
 
@@ -908,9 +908,9 @@ Patch day downloads: Play this problem.
 
 Session 5: Say no fairly
 
-Lessons: Saying "slow down" politely · When one item is popular.
+Lessons: Saying "slow down" politely, When one item is popular.
 
-Problem: Rate limiter for a public API · Practice mode.
+Problem: Rate limiter for a public API. Practice mode.
 
 Write the limit as an identity, a window and a burst. Test whether one heavy caller on one hot key can still starve everyone else. Choose what happens when the limiter itself fails.
 
@@ -918,9 +918,9 @@ Rate limiter for a public API: Play this problem.
 
 Session 6: Keep copies honest
 
-Lessons: Copies are a little behind · Which copy is the truth.
+Lessons: Copies are a little behind, Which copy is the truth.
 
-Problem: Login and single sign-on · Practice mode.
+Problem: Login and single sign-on. Practice mode.
 
 A sign-out must stick even when a copy is behind. Decide which reads may use an older copy and which must go to the source. State how long a revoked session can still work.
 
@@ -930,7 +930,7 @@ Session 7: Roll back in seconds
 
 Lessons: Timeouts and failing fast.
 
-Problem: Feature flag service · Practice mode.
+Problem: Feature flag service. Practice mode.
 
 A bad flag change can reach every server at once. Stage the change, keep the last good version and decide what clients do when the flag service is slow or down.
 
@@ -938,9 +938,9 @@ Feature flag service: Play this problem.
 
 Session 8: Buffer, deduplicate and partition
 
-Lessons: Waiting instead of breaking · Exactly once, on purpose · Splitting data.
+Lessons: Waiting instead of breaking, Exactly once, on purpose, Splitting data.
 
-Problem: Clickstream analytics · Practice mode.
+Problem: Clickstream analytics. Practice mode.
 
 Accept events quickly, then count each one once. Choose a partition key that spreads the load. Trace one event through a lost reply and a consumer crash.
 
@@ -952,9 +952,9 @@ Run systems that watch other systems, deliver bytes worldwide and decide who may
 
 Session 9: Measure real users
 
-Lessons: Seeing problems early · Privacy by design.
+Lessons: Seeing problems early, Privacy by design.
 
-Problem: Browser RUM and Web Vitals · Practice mode.
+Problem: Browser RUM and Web Vitals. Practice mode.
 
 Strip personal data and raw URLs at intake, before anything is stored. Keep dashboards on their own path. Explain what a viral page does to beacons and to queries.
 
@@ -962,9 +962,9 @@ Browser RUM and Web Vitals: Play this problem.
 
 Session 10: Ship to millions and count the cost
 
-Lessons: Where the money goes · How metrics systems work.
+Lessons: Where the money goes, How metrics systems work.
 
-Problems: Firmware rollout · Metrics platform · Practice mode.
+Problems: Firmware rollout, Metrics platform. Practice mode.
 
 Roll firmware out in stages and stop when the canary fails. Then build a metrics platform for thousands of services. Price the bill line by line and find the label that could multiply it.
 
@@ -974,9 +974,9 @@ Metrics platform: Play this problem.
 
 Session 11: Logs and traces at scale
 
-Lessons: Logs and traces · Many customers on one system.
+Lessons: Logs and traces, Many customers on one system.
 
-Problems: Logs platform · Tracing platform · Practice mode.
+Problems: Logs platform, Tracing platform. Practice mode.
 
 Keep one noisy team from slowing everyone else. Bound what a search can scan and what a trace sampler can hold. Say which evidence you lose when a limit is hit.
 
@@ -988,7 +988,7 @@ Session 12: Deliver at the edge and place the fault
 
 Lessons: Surviving a region.
 
-Problem: Global edge CDN and fault attribution · Practice mode.
+Problem: Global edge CDN and fault attribution. Practice mode.
 
 Keep origin safe when a release goes live and a region fails. Then use beacons, edge logs and probes together to tell a bad ISP from a sick edge POP.
 
@@ -998,7 +998,7 @@ Session 13: Identity on every continent
 
 Lessons: Proof built in.
 
-Problem: Multi-region identity and tokens · Practice mode.
+Problem: Multi-region identity and tokens. Practice mode.
 
 Check tokens near users and bound how long a revoked session still works. Rotate a leaked signing key without a global outage. Filter credential stuffing before the password hash.
 
@@ -1008,7 +1008,7 @@ Session 14: Steer traffic safely
 
 Lessons: SLOs and error budgets.
 
-Problem: Global edge routing control plane · Practice mode.
+Problem: Global edge routing control plane. Practice mode.
 
 Spend your error budget on purpose. Roll routing changes out through a canary with automatic rollback. Drain a failing POP only when independent probes agree.
 
@@ -1020,9 +1020,9 @@ Lead the whole conversation. Clarify, estimate, design, defend and plan the chan
 
 Session 15: Lead with the simplest design
 
-Lessons: How to lead a design interview · The simplest thing that works.
+Lessons: How to lead a design interview, The simplest thing that works.
 
-Problems: Global edge CDN and fault attribution · Tracing platform · Interview mode.
+Problems: Global edge CDN and fault attribution, Tracing platform. Interview mode.
 
 Clarify scope before you draw. Estimate the busiest path and start from the simplest design that keeps the promises. Defend each part you add with a measured result.
 
@@ -1032,9 +1032,9 @@ Tracing platform: Open Interview mode.
 
 Session 16: Plan the change and the owners
 
-Lessons: Changing a running system · Designs that other teams must live with.
+Lessons: Changing a running system, Designs that other teams must live with.
 
-Problems: Multi-region identity and tokens · Global edge routing control plane · Interview mode.
+Problems: Multi-region identity and tokens, Global edge routing control plane. Interview mode.
 
 Explain how you would move from the current system to yours without an outage, and which team owns each part. Defend one tradeoff with evidence from the run.
 
@@ -1135,13 +1135,13 @@ The day that tests the design
 
 Consumer traffic, busiest in the evening. The clock covers 00:00 to 24:00 in the home region. Events add pressure on top of that normal traffic.
 
-19:30 · Viral spike
+19:30, Viral spike
 
 A post blows up. Traffic climbs to several times normal within minutes.
 
 Traffic reaches 3 times the scheduled load; rises over 600 seconds, holds for 3,600 seconds and eases over 3,600 seconds.
 
-12:10 · Cache stampede
+12:10, Cache stampede
 
 The cache empties (restart, purge, mass expiry) and every request rushes to the database at once.
 
@@ -1228,13 +1228,13 @@ The day that tests the design
 
 Traffic concentrated in working hours. The clock covers 00:00 to 24:00 in the home region. Events add pressure on top of that normal traffic.
 
-10:00 · Bot scraping
+10:00, Bot scraping
 
 Bots try stolen passwords and scrape pages, adding unwanted traffic.
 
 Extra attack traffic is equal to the configured peak. Duration: ≈ 7,200 seconds.
 
-15:30 · Retry storm
+15:30, Retry storm
 
 A brief failure causes clients to retry, adding load while the service recovers.
 
@@ -1327,19 +1327,19 @@ The day that tests the design
 
 Consumer traffic, busiest in the evening. The clock covers 00:00 to 24:00 in the home region. Events add pressure on top of that normal traffic.
 
-08:00 · Synchronized rush
+08:00, Synchronized rush
 
 Many callers send requests together instead of spreading them over time.
 
 Traffic for Sign-in, Message, Read, Sync change reaches 10 times the scheduled load; rises over 10 seconds, holds for 60 seconds and eases over 300 seconds. Other request types keep their scheduled load.
 
-14:00 · Zone outage
+14:00, Zone outage
 
 An availability zone loses power or network access.
 
 Duration: ≈ 3,600 seconds.
 
-19:00 · Duplicate delivery
+19:00, Duplicate delivery
 
 The queue redelivers messages. Without duplicate protection, side effects may be applied twice.
 
@@ -1432,19 +1432,19 @@ The day that tests the design
 
 Consumer traffic, busiest in the evening. The clock covers 00:00 to 24:00 in the home region. Events add pressure on top of that normal traffic.
 
-12:00 · Celebrity post
+12:00, Celebrity post
 
 A popular account posts, multiplying the work needed to update follower feeds.
 
 Work multiplier: 25. Duration: ≈ 900 seconds.
 
-17:30 · Hot key
+17:30, Hot key
 
 One item gets a huge share of traffic: a celebrity profile, one product, one merchant.
 
 Affected share: 30%. Duration: ≈ 3,600 seconds.
 
-08:15 · Cache stampede
+08:15, Cache stampede
 
 The cache empties (restart, purge, mass expiry) and every request rushes to the database at once.
 
@@ -1537,19 +1537,19 @@ The day that tests the design
 
 Consumer traffic, busiest in the evening. The clock covers 00:00 to 24:00 in the home region. Events add pressure on top of that normal traffic.
 
-09:00 · Provider rate limit
+09:00, Provider rate limit
 
 An outside service lowers its configured request quota and answers 'too many requests' above the reduced limit.
 
 Provider capacity falls to 40% of its configured quota. Duration: ≈ 3,600 seconds.
 
-13:00 · Duplicate delivery
+13:00, Duplicate delivery
 
 The queue redelivers messages. Without duplicate protection, side effects may be applied twice.
 
 Affected share: 3%. Duration: ≈ 3,600 seconds.
 
-18:30 · Dependency outage
+18:30, Dependency outage
 
 An outside service fails calls during an outage.
 

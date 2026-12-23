@@ -3,6 +3,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { createCatalog } from '../sim/catalog.js';
+import { dayTraffic, shortDay } from '../sim/curve.js';
 
 const root = process.cwd();
 const out = path.join(root, 'content/data');
@@ -12,14 +14,19 @@ const { lessons } = await import(pathToFileURL(path.join(root, 'content/lessons/
 // Fields a list, a card or the daily draw needs before a problem or lesson is opened.
 const PROBLEM_LIST = ['id', 'title', 'difficulty', 'concepts', 'like', 'brief', 'group', 'daily', 'requires', 'palette', 'events', 'eventPool'];
 const LESSON_LIST = ['id', 'title', 'track', 'minutes', 'summary', 'takeaway'];
+
+// The day each card draws, from the engine's own curve and surges.
+const json = (file) => JSON.parse(fs.readFileSync(path.join(root, file), 'utf8'));
+const catalog = createCatalog(Object.fromEntries(['elements', 'requests', 'events', 'world'].map((k) => [k, json('catalog/' + k + '.json')])));
+const dayOf = (problem) => shortDay(dayTraffic(catalog.world, catalog.eventById, problem));
 const pick = (o, keys) => Object.fromEntries(keys.filter((k) => o[k] !== undefined).map((k) => [k, o[k]]));
 const write = (file, data) => { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, JSON.stringify(data)); };
 
 fs.rmSync(out, { recursive: true, force: true });
 const lite = {
   groups: groups.map((g) => ({ id: g.id, title: g.title, blurb: g.blurb, problems: g.problems.map((p) => p.id) })),
-  problems: problems.map((p) => pick(p, PROBLEM_LIST)),
-  lessons: lessons.map((l) => ({ ...pick(l, LESSON_LIST), icon: (l.steps || []).find((s) => s.icon)?.icon || null })),
+  problems: problems.map((p) => ({ ...pick(p, PROBLEM_LIST), ...dayOf(p) })),
+  lessons: lessons.map((l) => pick(l, LESSON_LIST)),
 };
 write(path.join(out, 'lite.json'), lite);
 for (const p of problems) write(path.join(out, 'p', p.id + '.json'), p);

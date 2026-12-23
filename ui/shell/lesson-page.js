@@ -9,7 +9,7 @@ import { sceneMarkup } from '../../assets/scenes/index.js';
 import { lessonScene } from '../../assets/scenes/workloads.js';
 import { mountAllocation } from './allocation.js';
 import { drawDefend } from './defend.js';
-import { lessonVisualStyles, readingDiagram, predictionBrief, predictionQuestion } from './lesson-visuals.js';
+import { readingDiagram, predictionBrief, predictionQuestion } from './lesson-visuals.js';
 import { predictionGate } from './prediction.js';
 
 function notFoundLesson() {
@@ -62,6 +62,12 @@ function introSketch() {
   return t.firstElementChild;
 }
 
+// What each kind of step asks of the learner: its card on the ribbon carries the icon, the name is for tooltips and screen readers.
+const STEPS = {
+  read: ['ui.learn', 'Read'], figure: ['ui.motion', 'Try the figure'], demo: ['ui.sandbox', 'Build it'], numbers: ['ui.units', 'The numbers'],
+  quiz: ['ui.check', 'Quick check'], defend: ['ui.shield', 'Defend your choice'], transfer: ['ui.challenge', 'A new situation'], takeaway: ['ui.trophy', 'Takeaway'],
+};
+
 const approx = (v) => { const s = String(v); return s.trim().startsWith('≈') ? s : '≈ ' + s; };
 
 export function renderLesson(host, ctx, route) {
@@ -69,7 +75,6 @@ export function renderLesson(host, ctx, route) {
   if (!lesson) { host.append(notFoundLesson()); return {}; }
   if (lesson.id === 'intro') { ctx.router.replace('#/intro'); return {}; }
 
-  lessonVisualStyles();
   const transfer = lesson.transfer || transferFor(lesson.id);
   const steps = [...(lesson.steps || []), ...(transfer ? [transfer] : [])];
   let transferDone = false;
@@ -86,7 +91,9 @@ export function renderLesson(host, ctx, route) {
   let goalOff = null;
   let prediction = null;
 
-  const wrap = h('div', { class: 'sh-lesson-page' });
+  // The page wears the colour its track has on the Learn page.
+  const tracks = [...new Set((ctx.content.lessons || []).map((l) => l.track))];
+  const wrap = h('div', { class: 'sh-lesson-page', dataset: { track: String(tracks.indexOf(lesson.track)) } });
   const head = h('header', { class: 'sh-lp-head' });
   const body = h('div', { class: 'sh-lp-body' });
   wrap.append(head, body);
@@ -118,13 +125,25 @@ export function renderLesson(host, ctx, route) {
 
   function drawHead() {
     clear(head);
-    const dots = h('ol', { class: 'sh-dots', 'aria-label': `Step ${idx + 1} of ${total}` },
-      Array.from({ length: total }, (_, i) => h('li', { class: 'sh-dot' + (i < idx ? ' is-done' : i === idx ? ' is-now' : ''), 'aria-current': i === idx ? 'step' : null })));
+    const kinds = [...steps.map((s) => s.kind), 'takeaway'];
+    wrap.dataset.kind = kinds[idx];
+    // One small card for each step, wired together like the parts on the canvas. Finished steps are links back.
+    const ribbon = h('ol', { class: 'sh-lp-steps', 'aria-label': `Step ${idx + 1} of ${total}` }, kinds.map((kind, i) => {
+      const [icon, name] = STEPS[kind] || STEPS.read;
+      const label = `Step ${i + 1}: ${name}`;
+      return h('li', { class: i < idx ? 'is-done' : i === idx ? 'is-now' : '', 'aria-current': i === idx ? 'step' : null },
+        i < idx ? h('a', { href: buildHash(`learn/${lesson.id}`, i ? { step: i } : {}), title: label, 'aria-label': label }, ico(icon, 18))
+          : h('span', { title: label, role: 'img', 'aria-label': label }, ico(icon, 18)));
+    }));
     head.append(
       h('a', { class: 'sh-back', href: '#/learn' }, ico('ui.chevron-left', 18), 'Lessons'),
-      h('div', { class: 'sh-lp-title' }, h('span', { class: 'sh-eyebrow', text: lesson.track || 'Lesson' }), h('h1', { class: 'sh-h1 sh-h1--sm', text: lesson.title })),
-      dots);
+      h('div', { class: 'sh-lp-title' }, h('h1', { class: 'sh-h1 sh-h1--sm', text: lesson.title }), h('span', { class: 'sh-lp-track', text: lesson.track || 'Lesson' })),
+      h('div', { class: 'sh-lp-progress' }, h('span', { class: 'sh-lp-count', 'aria-hidden': 'true', text: `Step ${idx + 1} of ${total}` }), ribbon));
   }
+
+  // A step is one sheet: what it says or asks on the track's colour, and the place to answer beside it.
+  const band = (title, ...text) => h('header', { class: 'sh-lp-band' }, h('div', null, title ? h('h2', { class: 'sh-h2', text: title }) : null, ...text));
+  const work = (...kids) => h('div', { class: 'sh-lp-work' }, ...kids);
 
   function draw() {
     stopPlay();
@@ -137,22 +156,23 @@ export function renderLesson(host, ctx, route) {
     body.append(card);
     if (step.kind === 'read' && !step.tap && (idx === 0 || !lesson.steps.some(s => s.kind === 'figure'))) {
       card.classList.add('sh-lp-card--illustrated');
-      card.append(h('figure', { class: 'sh-concept-plate', 'aria-label': `${lesson.title}: the people behind the workload`, html: sceneMarkup(lessonScene(lesson.id)) }));
+      card.append(h('figure', { class: 'sh-concept-plate', 'aria-label': `${lesson.title}, drawn`, html: sceneMarkup(lesson.id) }));
     }
     if (step.kind === 'read' && step.tap) {
       drawTap(card, step);
     } else if (step.kind === 'read') {
+      const words = h('p', { class: 'sh-lp-text', text: step.text });
       append(card, [
-        step.icon ? h('div', { class: 'sh-lp-hero-ico' }, ico(step.icon, 40)) : null,
-        step.title ? h('h2', { class: 'sh-h2', text: step.title }) : null,
-        step.diagram ? readingDiagram(step.diagram) : null,
-        h('p', { class: 'sh-lp-text', text: step.text }),
+        card.classList.contains('sh-lp-card--illustrated')
+          ? h('div', { class: 'sh-lp-say' }, step.title ? h('h2', { class: 'sh-h2', text: step.title }) : null, words)
+          : band(step.title, words),
+        step.diagram ? work(readingDiagram(step.diagram)) : null,
         navRow({})]);
     } else if (step.kind === 'figure') {
       const version = figureVersion;
-      card.append(h('h2', { class: 'sh-h2', text: step.title }), h('p', { class: 'sh-lp-text', text: step.text || '' }));
+      card.append(band(step.title, h('p', { class: 'sh-lp-text', text: step.text || '' })));
       const stage = h('div', { class: 'sh-figure-host', 'aria-busy': 'true' }, h('p', { text: 'Opening the figure...' }));
-      card.append(stage, navRow({}));
+      card.append(work(stage), navRow({}));
       // The lesson id is validated against content, never an arbitrary import path.
       import(`../figures/${lesson.id}.js`).then(module => {
         if (version !== figureVersion) return;
@@ -166,14 +186,13 @@ export function renderLesson(host, ctx, route) {
       });
     } else if (step.kind === 'numbers') {
       card.append(
-        h('h2', { class: 'sh-h2', text: 'The numbers' }),
-        h('p', { class: 'sh-muted', text: 'Real-world approximations, rounded to be easy to remember.' }),
-        h('div', { class: 'sh-table-wrap' }, h('table', { class: 'sh-table' },
+        band('The numbers', h('p', { class: 'sh-lp-text', text: 'Real-world approximations, rounded to be easy to remember.' })),
+        work(h('div', { class: 'sh-table-wrap' }, h('table', { class: 'sh-table' },
           h('thead', null, h('tr', null, h('th', { scope: 'col', text: 'What' }), h('th', { scope: 'col', text: 'About' }), h('th', { scope: 'col', text: 'Why' }))),
           h('tbody', null, (step.rows || []).map((r) => h('tr', null,
             h('th', { scope: 'row', text: r.label }),
             h('td', { class: 'sh-num' }, h('span', { title: 'Approximate figure', text: approx(r.value) })),
-            h('td', { class: 'sh-muted', text: r.how || '' })))))),
+            h('td', { class: 'sh-muted', text: r.how || '' }))))))),
         navRow({}));
     } else if (step.kind === 'transfer') {
       drawTransfer(card, step);
@@ -194,7 +213,7 @@ export function renderLesson(host, ctx, route) {
     // a fixed run of waits, mostly quick with the odd slow one, so the next card (p50 and p99) has something to point at (approx.)
     const waits = [84, 96, 72, 110, 91, 640, 78, 103, 88, 121, 85, 760, 93, 99];
     let n = 0;
-    const reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const reduce = ctx.reducedMotion();
     const dot = h('span', { class: 'sh-tap-dot', 'aria-hidden': 'true' });
     const lane = h('div', { class: 'sh-tap-lane' },
       h('div', { class: 'sh-tap-end' }, ico('el.mobile-app', 32), h('span', { text: 'Your phone' })),
@@ -233,10 +252,8 @@ export function renderLesson(host, ctx, route) {
       }, t / 2);
     });
     append(card, [
-      step.icon ? h('div', { class: 'sh-lp-hero-ico' }, ico(step.icon, 40)) : null,
-      step.title ? h('h2', { class: 'sh-h2', text: step.title }) : null,
-      h('p', { class: 'sh-lp-text', text: step.text }),
-      lane, h('div', { class: 'sh-tap-act' }, send, out), log, next]);
+      band(step.title, h('p', { class: 'sh-lp-text', text: step.text })),
+      work(lane, h('div', { class: 'sh-tap-act' }, send, out), log), next]);
   }
 
   function drawQuiz(card, step) {
@@ -257,7 +274,7 @@ export function renderLesson(host, ctx, route) {
         b.dataset.state = right ? 'right' : 'wrong';
         b.prepend(ico(right ? 'ui.check' : 'ui.close', 18));
         // a wrong pick gets the idea behind the answer, not just a no
-        result.textContent = `Your prediction (not graded): ${prediction.value}. ` + (right ? `Your choice is correct. ${step.why || ''}` : `Revisit your choice. ${step.why || ''} Try another.`);
+        result.textContent = right ? `Your choice is correct. ${step.why || ''}` : `Revisit your choice. ${step.why || ''} Try another.`;
         result.dataset.ok = right ? '1' : '0';
         if (right) {
           choices.querySelectorAll('button').forEach((x) => { x.disabled = true; });
@@ -267,7 +284,7 @@ export function renderLesson(host, ctx, route) {
       });
       choices.append(b);
     });
-    card.append(h('h2', { class: 'sh-h2', text: 'Quick check' }), h('p', { class: 'sh-lp-text', text: step.q }), prediction.form, choices, result, next);
+    card.append(band('Quick check', h('p', { class: 'sh-lp-text sh-lp-question', text: step.q })), work(prediction.form, choices, result), next);
   }
 
   function drawDemo(card, step) {
@@ -277,8 +294,8 @@ export function renderLesson(host, ctx, route) {
     const hintBox = h('p', { class: 'sh-lp-hint', hidden: true, text: step.hint || '' });
     const hintBtn = step.hint ? h('button', { type: 'button', class: 'sh-btn sh-btn--ghost', onclick: () => { hintBox.hidden = !hintBox.hidden; } }, ico('ui.hint', 18), 'Hint') : null;
     const committed = estimates.has(idx);
-    const brief = h('div', { class: 'sh-demo-prompt', hidden: committed, 'data-prediction-brief': '' }, ico('ui.sandbox', 20), h('p', { class: 'sh-lp-text', text: predictionBrief(lesson.id) }));
-    const instructions = h('div', { class: 'sh-demo-prompt', hidden: !committed, 'data-demo-instructions': '' }, ico('ui.sandbox', 20), h('p', { class: 'sh-lp-text', text: step.prompt }));
+    const brief = h('div', { class: 'sh-demo-prompt', hidden: committed, 'data-prediction-brief': '' }, ico('ui.sandbox', 22), h('p', { class: 'sh-lp-text', text: predictionBrief(lesson.id) }));
+    const instructions = h('div', { class: 'sh-demo-prompt', hidden: !committed, 'data-demo-instructions': '' }, ico('ui.sandbox', 22), h('p', { class: 'sh-lp-text', text: step.prompt }));
     card.classList.add('sh-lp-card--demo');
     card.append(
       brief, instructions,
@@ -352,11 +369,13 @@ export function renderLesson(host, ctx, route) {
         result.dataset.ok = '0';
       }
     } }, h('h2', { class: 'sh-h2', text: 'Try a new situation' }), h('p', { class: 'sh-lp-text', text: step.q }), options,
-      h('label', {}, h('p', { text: step.calculation }), input, h('span', { class: 'sh-muted', text: step.unit })),
+      h('label', {}, h('p', { text: step.calculation }), input, h('span', { class: 'sh-muted sh-unit', text: step.unit })),
       h('button', { class: 'sh-btn', type: 'submit', text: 'Check my prediction' }), result);
     const next = h('button', { class: 'sh-btn sh-btn--primary', type: 'button', disabled: true, onclick: () => go(steps.length) }, 'Finish lesson');
     const question = form.querySelector('.sh-lp-text');
-    card.append(form.querySelector('h2'), question, prediction.form, form, h('div', { class: 'sh-lp-nav' }, h('button', { class: 'sh-btn sh-btn--ghost', type: 'button', onclick: () => go(idx - 1) }, 'Back'), next));
+    question.classList.add('sh-lp-question');
+    card.append(h('header', { class: 'sh-lp-band' }, h('div', null, form.querySelector('h2'), question)), work(prediction.form, form),
+      h('div', { class: 'sh-lp-nav' }, h('button', { class: 'sh-btn sh-btn--ghost', type: 'button', onclick: () => go(idx - 1) }, ico('ui.chevron-left', 18), 'Back'), next));
   }
 
   function drawTakeaway() {
@@ -368,13 +387,14 @@ export function renderLesson(host, ctx, route) {
     const nextLesson = all.slice(i + 1).find((l) => !ctx.progress.isLessonDone(l.id)) || all[i + 1];
     const related = (ctx.content.problems || []).filter((p) => (p.concepts || []).includes(lesson.id));
     const card = h('section', { class: 'sh-card sh-lp-card sh-lp-done' },
-      h('div', { class: 'sh-lp-hero-ico is-ok' }, ico('ui.check', 40)),
-      h('p', { class: 'sh-eyebrow', text: 'Takeaway' }),
-      h('p', { class: 'sh-takeaway', text: lesson.takeaway || lesson.summary || '' }),
+      h('figure', { class: 'sh-concept-plate', 'aria-label': `${lesson.title}: the people behind the workload`, html: sceneMarkup(lessonScene(lesson.id)) }),
+      h('div', { class: 'sh-lp-say' },
+        h('p', { class: 'sh-lp-finished' }, ico('ui.check', 20), 'Lesson done'),
+        h('p', { class: 'sh-takeaway', text: lesson.takeaway || lesson.summary || '' }),
       related.length ? h('div', { class: 'sh-lp-related' },
         h('h2', { class: 'sh-h3', text: `Try it on ${related.length} real problem${related.length === 1 ? '' : 's'}` }),
         h('div', { class: 'sh-chip-wrap' }, related.slice(0, 6).map((p) => h('a', { class: 'sh-chip', href: '#/practice/' + p.id }, p.title)),
-          related.length > 6 ? h('a', { class: 'sh-chip', href: '#/practice?c=' + lesson.id }, `All ${related.length}`) : null)) : null,
+          related.length > 6 ? h('a', { class: 'sh-chip', href: '#/practice?c=' + lesson.id }, `All ${related.length}`) : null)) : null),
       h('div', { class: 'sh-lp-nav' },
         h('button', { type: 'button', class: 'sh-btn sh-btn--ghost', onclick: () => go(0) }, ico('ui.restart', 18), 'Replay'),
         nextLesson ? h('a', { class: 'sh-btn sh-btn--primary', href: '#/learn/' + nextLesson.id }, `Next: ${nextLesson.title}`, ico('ui.chevron-right', 18))

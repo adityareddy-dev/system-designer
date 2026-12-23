@@ -62,7 +62,7 @@ export function createGrid(PIXI, parent, env) {
     // Called whenever the camera changed.
     update(cx, cy, w, h, z) {
       const P = env.kit().P;
-      const fade = env.kit().look === 'e08' ? 1 : Math.max(0, Math.min(1, (z - 0.3) / 0.25));
+      const fade = ['e08', 'paper'].includes(env.kit().look) ? 1 : Math.max(0, Math.min(1, (z - 0.3) / 0.25));
       pc.visible = fade > 0;
       pc.alpha = Math.min(1, P.gridDotAlpha * 1.6) * fade;
       pc.tint = P.gridDot;

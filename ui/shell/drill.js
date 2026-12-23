@@ -7,6 +7,7 @@ import { predictionGate } from './prediction.js';
 
 const ROUND = 10;
 const KEY = 'drill';
+const longDay = (iso) => new Date(iso + 'T12:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
 
 function shuffle(a, rnd = Math.random) {
   const b = a.slice();
@@ -71,7 +72,8 @@ export function renderDrill(host, ctx) {
   const dailyPool = buildPool(review, dailyRnd());
   const pool = buildPool(review);
   const saved = () => ctx.store.get(KEY, null) || { best: 0, rounds: 0, days: {} };
-  const page = h('div', { class: 'sh-page sh-page--narrow sh-drill' });
+  const page = h('div', { class: 'sh-lesson-page sh-drill' });
+  const tracks = [...new Set((ctx.content.lessons || []).map(l => l.track))];
   host.append(page);
   let alive = true;
   let keyOff = null;
@@ -80,19 +82,24 @@ export function renderDrill(host, ctx) {
   function start(daily = false) {
     daily = daily === true;
     const qs = daily ? pickRound(dailyPool, ROUND, dailyRnd()) : pickRound(pool);
-    const S = { daily, qs, i: 0, right: 0, streak: 0, bestStreak: 0, skipLeft: 1, answered: false };
+    const S = { daily, qs, i: 0, right: 0, streak: 0, bestStreak: 0, skipLeft: 1, answered: false, marks: [] };
     if (!qs.length) { clear(page); page.append(h('h1', { class: 'sh-h1', text: 'Drill' }), h('p', { class: 'sh-muted', text: 'Questions are on their way.' })); return; }
     drawQ(S);
   }
 
-  function head(S) {
-    return h('header', { class: 'sh-page-head' },
-      h('div', null,
-        h('p', { class: 'sh-eyebrow', text: S.daily ? `Today's set, ${today}` : 'Drill' }),
-        h('h1', { class: 'sh-h1', text: 'One decision at a time' })),
-      h('div', { class: 'sh-drill-stats', 'aria-live': 'polite' },
-        h('span', { class: 'sh-progress-pill' }, h('span', { class: 'sh-progress-num', text: `${Math.min(S.i + 1, S.qs.length)}/${S.qs.length}` }), h('span', { text: 'question' })),
-        h('span', { class: 'sh-progress-pill sh-drill-streak' }, ico('ui.speed', 16), h('span', { class: 'sh-progress-num', text: String(S.streak) }), h('span', { text: 'in a row' }))));
+  const streakText = (n) => (n ? `${n} in a row` : 'No run yet');
+  // One small card for each question: a tick, a cross, the one you are on, and the ones still face down.
+  const ribbon = (S) => h('ol', { class: 'sh-lp-steps sh-drill-steps', 'aria-label': `${S.right} of ${S.marks.length} answered right` }, S.qs.map((_, i) => {
+    const mark = S.marks[i], done = mark !== undefined;
+    return h('li', { class: done ? (mark ? 'is-done' : 'is-miss') : i === S.i ? 'is-now' : '', 'aria-current': !done && i === S.i ? 'step' : null },
+      h('span', { 'aria-hidden': 'true' }, done ? ico(mark ? 'ui.check' : 'ui.close', 16) : String(i + 1)));
+  }));
+
+  function head(S, title, ...side) {
+    return h('header', { class: 'sh-lp-head' },
+      h('a', { class: 'sh-back', href: '#/learn' }, ico('ui.chevron-left', 18), 'Lessons'),
+      h('div', { class: 'sh-lp-title' }, h('h1', { class: 'sh-h1 sh-h1--sm', text: title }), h('span', { class: 'sh-lp-track', text: S.daily ? `Today's set, ${longDay(today)}` : 'Quick drill' })),
+      h('div', { class: 'sh-lp-progress' }, ...side, ribbon(S)));
   }
 
   function drawQ(S) {
@@ -101,8 +108,6 @@ export function renderDrill(host, ctx) {
     S.answered = false;
     const q = S.qs[S.i];
     const result = h('div', { class: 'sh-quiz-result', role: 'status' });
-    const bar = h('div', { class: 'sh-bar', role: 'presentation' }, h('span', { class: 'sh-bar-fill' }));
-    bar.firstChild.style.width = (S.i / S.qs.length) * 100 + '%';
     const choices = h('div', { class: 'sh-choices', role: 'group', 'aria-label': 'Answers', hidden: true });
     const nextBtn = h('button', { type: 'button', class: 'sh-btn sh-btn--primary', hidden: true, onclick: () => next(S) }, S.i + 1 >= S.qs.length ? 'See result' : 'Next', ico('ui.chevron-right', 18));
     const skipBtn = h('button', { type: 'button', class: 'sh-btn sh-btn--ghost', disabled: S.skipLeft < 1 || S.i >= S.qs.length - 1, title: 'Move on without it counting for or against you. One skip per round.', onclick: () => {
@@ -119,14 +124,17 @@ export function renderDrill(host, ctx) {
       return b;
     });
     prediction = predictionGate(choices, { prompt: q.calculation || 'What do you expect, and why?', onCommit: value => S.qs[S.i].prediction = value });
-    page.append(head(S), bar,
-      S.qs.length < ROUND ? h('p', { class: 'sh-muted', text: `This short set covers ${S.qs.length} distinct lesson mechanisms. Finish more lessons for a longer drill.` }) : null,
+    page.dataset.track = String(Math.max(0, tracks.indexOf((ctx.content.lessons || []).find(l => l.id === q.lessonId)?.track)));
+    page.append(head(S, 'One decision at a time',
+      h('span', { class: 'sh-lp-count' }, 'Question ', h('b', { class: 'sh-progress-num', text: `${Math.min(S.i + 1, S.qs.length)}/${S.qs.length}` }))),
+      ...(S.qs.length < ROUND ? [h('p', { class: 'sh-muted sh-drill-short', text: 'One question from each lesson. Finish more lessons for a longer drill.' })] : []),
       h('section', { class: 'sh-card sh-lp-card', 'aria-live': 'polite' },
-        h('p', { class: 'sh-eyebrow', text: q.lesson ? `From the lesson: ${q.lesson}` : 'Drill' }),
-        h('p', { class: 'sh-lp-text sh-drill-q', text: q.q }),
-        q.measures ? h('p', { class: 'sh-muted', text: `What it measures: ${q.measures}` }) : null,
-        prediction.form, choices, result,
-        h('div', { class: 'sh-lp-nav' }, skipBtn, nextBtn)));
+        h('header', { class: 'sh-lp-band' }, h('div', null,
+          h('p', { class: 'sh-eyebrow', text: q.lesson ? `From the lesson: ${q.lesson}` : 'Drill' }),
+          h('p', { class: 'sh-lp-text sh-lp-question sh-drill-q', text: q.q.replace(/^(Predict|Calculate) before choosing: /, '') }),
+          q.measures ? h('p', { class: 'sh-drill-measures', text: `What it measures: ${q.measures}` }) : null)),
+        h('div', { class: 'sh-lp-work' }, prediction.form, choices, result),
+        h('div', { class: 'sh-lp-nav' }, skipBtn, h('span', { class: 'sh-drill-streak', 'aria-live': 'polite', text: streakText(S.streak) }), nextBtn)));
     keyOff?.();
     const onKey = (e) => {
       if (!alive || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -148,9 +156,11 @@ export function renderDrill(host, ctx) {
       else if (i === pos) { b.dataset.state = 'wrong'; b.prepend(ico('ui.close', 18)); }
     });
     if (right) { S.right++; S.streak++; S.bestStreak = Math.max(S.bestStreak, S.streak); } else S.streak = 0;
-    result.textContent = `Your prediction (not graded): ${q.prediction}. ` + (right ? `Your choice is correct. ${q.why}` : `Revisit your choice. ${q.why}`);
+    result.textContent = right ? `Your choice is correct. ${q.why}` : `Revisit your choice. ${q.why}`;
     result.dataset.ok = right ? '1' : '0';
-    page.querySelector('.sh-drill-streak .sh-progress-num').textContent = String(S.streak);
+    S.marks[S.i] = right;
+    page.querySelector('.sh-drill-streak').textContent = streakText(S.streak);
+    page.querySelector('.sh-drill-steps').replaceWith(ribbon(S));
     skipBtn.hidden = true;
     nextBtn.hidden = false;
     nextBtn.focus();
@@ -173,7 +183,6 @@ export function renderDrill(host, ctx) {
     const isBest = S.bestStreak > (prev.best || 0);
     ctx.store.set(KEY, { best: Math.max(prev.best || 0, S.bestStreak), rounds: (prev.rounds || 0) + 1, days });
     clear(page);
-    const pct = Math.round((S.right / S.qs.length) * 100);
     const run = drillStreak(days, today);
     const url = 'https://systemdesigner.io/#/drill';
     const line = S.daily
@@ -182,15 +191,17 @@ export function renderDrill(host, ctx) {
     const copy = async () => {
       try { await navigator.clipboard.writeText(line); toast({ text: 'Result copied.', level: 'ok' }); } catch { toast({ text: 'Could not copy. Select the line and copy it.', level: 'bad' }); }
     };
-    page.append(
-      h('header', { class: 'sh-page-head' }, h('div', null, h('p', { class: 'sh-eyebrow', text: S.daily ? `Today's set, ${today}` : 'Drill' }), h('h1', { class: 'sh-h1', text: 'Round done' }))),
-      h('section', { class: 'sh-card sh-lp-card' },
-        h('p', { class: 'sh-lp-text', text: `${S.right} of ${S.qs.length} right (${pct} percent). Longest run: ${S.bestStreak} in a row.${isBest && S.bestStreak > 1 ? ' That is a new best.' : ` Your best run is ${Math.max(prev.best || 0, S.bestStreak)}.`}` }),
-        run ? h('p', { class: 'sh-lp-text', text: `Drill day streak: ${run} ${run === 1 ? 'day' : 'days'}.${S.daily ? '' : " Finish today's review to keep it going."}` }) : null,
-        h('p', { class: 'sh-muted sh-drill-line', text: line }),
+    page.append(head(S, 'Round done'),
+      h('section', { class: 'sh-card sh-lp-card sh-lp-done' },
+        h('header', { class: 'sh-lp-band' }, h('div', null,
+          h('p', { class: 'sh-drill-score' }, h('b', { text: String(S.right) }), ` of ${S.qs.length} right`),
+          h('p', { class: 'sh-lp-text', text: `Longest run: ${S.bestStreak} in a row.${isBest && S.bestStreak > 1 ? ' That is a new best.' : ` Your best run is ${Math.max(prev.best || 0, S.bestStreak)}.`}` }))),
+        h('div', { class: 'sh-lp-work' },
+          run ? h('p', { class: 'sh-lp-text', text: `Drill day streak: ${run} ${run === 1 ? 'day' : 'days'}.${S.daily ? '' : " Finish today's review to keep it going."}` }) : null,
+          h('p', { class: 'sh-drill-line', text: line }),
+          h('button', { type: 'button', class: 'sh-btn', onclick: copy }, ico('ui.copy', 18), 'Copy result')),
         h('div', { class: 'sh-lp-nav' },
           h('a', { class: 'sh-btn sh-btn--ghost', href: '#/learn' }, 'Back to lessons'),
-          h('button', { type: 'button', class: 'sh-btn', onclick: copy }, ico('ui.copy', 18), 'Copy result'),
           h('button', { type: 'button', class: 'sh-btn sh-btn--primary', onclick: () => start(false) }, ico('ui.restart', 18), 'Another round'))));
   }
 

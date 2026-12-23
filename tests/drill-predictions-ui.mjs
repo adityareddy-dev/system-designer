@@ -25,14 +25,17 @@ try {
     });
     input.value = '80'; input.dispatchEvent(new Event('input')); commit.click();
     host.querySelector('.sh-choice').click();
-    const outcome = host.querySelector('.sh-quiz-result').textContent;
+    // the prediction stays on its own note above the choices, so the outcome does not repeat it
+    const receipt = host.querySelector('.sh-prediction-receipt');
+    const outcome = host.querySelector('.sh-quiz-result').textContent, kept = receipt.hidden ? '' : receipt.textContent;
     const visibleAfter = !choices.hidden && input.readOnly;
     drill.destroy(); host.remove();
-    return { hiddenBefore, cases, visibleAfter, outcome };
+    return { hiddenBefore, cases, visibleAfter, outcome, kept };
   });
   assert(result.hiddenBefore, 'keyboard answers cannot bypass committing a prediction');
   for (const test of result.cases) assert.equal(test.enabled, !!test.value.trim(), JSON.stringify(test.value));
   assert(result.visibleAfter);
-  assert.match(result.outcome, /Your prediction \(not graded\): 80\./);
+  assert.equal(result.kept, 'Your prediction (not graded): 80');
+  assert.match(result.outcome, /^(Your choice is correct|Revisit your choice)\. /);
   console.log('Blank predictions stay gated; one- and two-digit answers unlock choices and are preserved with the outcome.');
 } finally { await browser.close(); await site.close(); }

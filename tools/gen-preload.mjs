@@ -33,7 +33,8 @@ for (const [name, file] of Object.entries({
 })) routes[name] = graph(file, covered);
 // The workbench: loaded by the playable routes (the lesson, problem, intro, beat and sandbox pages).
 routes.play = graph('ui/play/play.js', new Set([...covered, ...Object.values(routes).flat().filter((f) => !f.startsWith('ui/play/') && !f.startsWith('render/') && !f.startsWith('sim/'))]));
-for (const k of Object.keys(routes)) if (k !== 'play') routes[k] = routes[k].filter((f) => !routes.play.includes(f));
+// Those routes fetch the workbench list as well. The others only get their own, so what they share with it stays in.
+for (const k of ['lesson', 'problem', 'sandbox']) routes[k] = routes[k].filter((f) => !routes.play.includes(f));
 
 const extra = ['catalog/elements.json', 'catalog/requests.json', 'catalog/events.json', 'catalog/world.json', 'content/data/lite.json'];
 const tags = [

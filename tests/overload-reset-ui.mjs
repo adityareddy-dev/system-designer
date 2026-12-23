@@ -47,7 +47,7 @@ try {
   assert(wires.every(e => !e.quiet && e.alpha === 1), JSON.stringify(wires));
   await page.mouse.wheel({deltaY:-2000});
   await page.waitForFunction(() => __game.getState().view.zoom > 1.05);
-  assert(await page.evaluate(look => [...window.__resetNodes.values()].every(v => look==='paper' ? !v.paperWaiting.visible && v.paperStatus.text==='ready' : !v.pile.visible),look), 'overload readings stay cleared when zooming back in after reset');
+  assert(await page.evaluate(look => [...window.__resetNodes.values()].every(v => look==='paper' ? v.paperStatus.text==='ready' : !v.pile.visible),look), 'overload readings stay cleared when zooming back in after reset');
   assert(await page.evaluate(() => [...window.__resetNodes.values()].every(v => !v.event)), 'event highlights clear without waiting for their minimum display time');
   assert(!await page.evaluate(() => __game.getState().view.diagram.labels.some(l => l.text.startsWith('First limit'))));
   await page.evaluate(() => { __game.placeComponent('queue',800,0); __game.startTraffic(); __game.pause(); __game.step(60000); });

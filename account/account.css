@@ -130,7 +130,7 @@
 .ac-tags { grid-column: 3 / -1; grid-row: 2; display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
 /* a long name takes a second line before it is cut */
 .ac-name-text { grid-column: 3; grid-row: 1; min-width: 0; max-width: 100%; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow-wrap: anywhere; line-height: 1.25; }
-.ac-you { flex: none; padding: 0 7px; border-radius: 999px; font-size: 10px; line-height: 16px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); }
+.ac-you { flex: none; padding: 0 7px; border-radius: 999px; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); }
 .ac-you--miss { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 45%, transparent); }
 .ac-row-stars { display: inline-flex; gap: 1px; color: var(--warn); }
 .ac-score { text-align: right; font-weight: 600; }

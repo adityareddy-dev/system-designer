@@ -99,7 +99,7 @@ try {
     if (!bounds.compact) assert(bounds.map.top >= bounds.goal.bottom + 8, `${width}px overview clears the lesson goal`);
     assert(bounds.button.bottom <= bounds.inspector.top, `${width}px full overview and Enlarge control clear the inspector`);
     assert(bounds.map.left >= 0 && bounds.map.right <= bounds.width && bounds.map.bottom <= bounds.height, `${width}px overview fits on screen`);
-    assert(bounds.inspector.bottom - bounds.inspector.top >= 148, `${width}x${height} keeps a usable inspector`);
+    assert(Math.round(bounds.inspector.bottom - bounds.inspector.top) >= 148, `${width}x${height} keeps a usable inspector`);
     assert(bounds.scrollHeight >= 44, `${width}x${height} keeps a touch-height scroll area`);
     const unitsBefore = await page.evaluate(() => window.__game.getState().nodes.find(n => n.id === 'app').units);
     const control = '.pl-inspector [data-knob="units"] button:last-child';

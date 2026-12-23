@@ -1,15 +1,14 @@
 // Practice view: the problem bank with search, difficulty, industry, concept and status filters.
 import { completionState } from '../play/completion.js';
-import { h, ico, clear, append, buildHash, groupsOf, groupIdOf, lessonOf, diffBadge, stars, GROUP_ICON, DIFF_ORDER } from './dom.js';
+import { h, ico, clear, append, buildHash, groupsOf, groupIdOf, lessonOf, diffBadge, stars, tally, GROUP_ICON, DIFF_ORDER } from './dom.js';
 import { nextProblem } from './home.js';
-import { sceneMarkup } from '../../assets/scenes/index.js';
+import { ZERO_TO_STAFF } from './paths.js';
+import { dayStrip, peakLine } from './day-strip.js';
 
 const DIFFS = ['Easy', 'Medium', 'Hard'];
 const STATUSES = [['new', 'New'], ['tried', 'Tried'], ['solved', 'Solved']];
 const SORTS = [['suggested', 'Suggested order'], ['difficulty', 'Difficulty'], ['title', 'Title'], ['score', 'Best score']];
 
-// Zero to Staff is an explicit beginner-to-Staff sequence. Its order is the teaching order, not difficulty or industry.
-const ZERO_TO_STAFF = ['url-shortener', 'news-site', 'status-page', 'game-patch-day', 'rate-limiter-service', 'login-sso', 'feature-flag-service', 'clickstream-analytics', 'browser-rum-vitals', 'firmware-rollout', 'observability-platform', 'logs-platform', 'tracing-platform', 'tenant-metrics', 'edge-cdn-telemetry', 'multi-region-identity', 'edge-routing-control-plane', 'device-notes'];
 const EDGE_OBSERVABILITY = new Set(['edge-cdn-telemetry', 'browser-rum-vitals', 'multi-region-identity', 'edge-routing-control-plane', 'firmware-rollout', 'game-patch-day', 'observability-platform', 'logs-platform', 'tracing-platform', 'tenant-metrics', 'clickstream-analytics', 'login-sso', 'rate-limiter-service', 'status-page']);
 
 // Named study paths. Most are filters on what a problem teaches, so new problems join them on their own.
@@ -177,14 +176,24 @@ export function renderPractice(host, ctx, route) {
     const step = opts?.step || null;
     const r = ctx.progress.get(p.id);
     const status = statusOf(p);
-    return h('li', null, h('a', { class: 'sh-card sh-card--link sh-prob', href: '#/practice/' + p.id, dataset: { status, diff: p.difficulty } },
-      h('span', { class: 'sh-prob-top' }, diffBadge(p.difficulty),
-        status === 'solved' ? h('span', { class: 'sh-prob-state is-ok' }, ico('ui.check', 14), completionState(p, {}, null, r).label) : status === 'tried' ? h('span', { class: 'sh-prob-state' + (warmed(p) ? ' is-ok' : '') }, warmed(p) ? ico('ui.check', 14) : null, warmed(p) ? 'Warm-up passed' : 'Tried') : null),
-      step ? h('span', { class: 'sh-eyebrow sh-path-step', text: step }) : null,
+    const solved = status === 'solved', teaches = (p.concepts || []).slice(0, 3).map(conceptName);
+    const passed = solved ? completionState(p, {}, null, r).label : '';
+    return h('li', null, h('a', { class: 'sh-prob', href: '#/practice/' + p.id, dataset: { status, diff: p.difficulty } },
+      dayStrip(p),
+      // the result is pressed onto the day it was earned on: stars and score, or how far the last try got
+      r ? h('span', { class: 'sh-stamp', dataset: { tone: solved ? 'ok' : 'next' } },
+        solved ? h('span', { class: 'sh-hidden', text: passed + ', ' }) : null, !solved ? 'Tried' : passed === 'Mastered' ? passed : stars(r.stars || 0), h('b', { text: String(r.bestScore) }))
+        : warmed(p) ? h('span', { class: 'sh-stamp', dataset: { tone: 'next' }, text: 'Warm-up passed' }) : null,
+      step ? h('span', { class: 'sh-path-step', text: step }) : null,
       h('span', { class: 'sh-prob-title', text: p.title }),
       h('span', { class: 'sh-prob-like', text: p.like || '' }),
-      h('span', { class: 'sh-prob-tags' }, (p.concepts || []).slice(0, 3).map((c) => h('span', { class: 'sh-tag', text: conceptName(c) }))),
-      h('span', { class: 'sh-prob-foot' }, stars(r?.stars || 0), r ? h('span', { class: 'sh-prob-score' }, h('span', { class: 'sh-num', text: String(r.bestScore) }), ' / 1000') : h('span', { class: 'sh-muted', text: warmed(p) ? 'Now play the real day' : 'Not tried' }))));
+      teaches.length ? h('span', { class: 'sh-prob-teaches' }, teaches.map((name) => h('span', { text: name }))) : null,
+      h('span', { class: 'sh-prob-foot' }, diffBadge(p.difficulty), h('span', { class: 'sh-prob-peak', text: peakLine(p) }))));
+  }
+
+  function groupHead(id, icon, title, blurb, items) {
+    const done = items.filter((p) => statusOf(p) === 'solved').length;
+    return h('div', { class: 'sh-group-head' }, ico(icon, 26), h('h2', { class: 'sh-h2', id, text: title }), h('span', { class: 'sh-group-count', text: `${done} of ${items.length} solved` }), blurb ? h('p', { text: blurb }) : null);
   }
 
   function renderResults() {
@@ -202,14 +211,14 @@ export function renderPractice(host, ctx, route) {
       // A fixed path reads as one numbered sequence, from its first step to its last.
       const stepOf = (p) => `Step ${path.order.indexOf(p.id) + 1} of ${path.order.length}`;
       results.append(h('section', { class: 'sh-group sh-path', 'aria-labelledby': 'sh-path-' + path.id },
-        h('div', { class: 'sh-group-head' }, ico('ui.grid', 22), h('div', null, h('h2', { class: 'sh-h2', id: 'sh-path-' + path.id, text: path.title }), h('p', { class: 'sh-muted', text: path.blurb }))),
+        groupHead('sh-path-' + path.id, 'ui.grid', path.title, path.blurb, list),
         h('ol', { class: 'sh-prob-grid' }, list.map((p) => card(p, { step: stepOf(p) })))));
     } else if (st.o === 'suggested') {
       for (const g of groups) {
         const items = list.filter((p) => groupOf.get(p.id) === g.id);
         if (!items.length) continue;
         results.append(h('section', { class: 'sh-group', 'aria-labelledby': 'sh-g-' + g.id },
-          h('div', { class: 'sh-group-head' }, h('div', { class: 'sh-industry-art', 'aria-hidden': 'true', html: sceneMarkup('industry-' + g.id) }), ico(GROUP_ICON[g.id] || 'ui.grid', 22), h('div', null, h('h2', { class: 'sh-h2', id: 'sh-g-' + g.id, text: g.title }), g.blurb ? h('p', { class: 'sh-muted', text: g.blurb }) : null)),
+          groupHead('sh-g-' + g.id, GROUP_ICON[g.id] || 'ui.grid', g.title, g.blurb, items),
           h('ul', { class: 'sh-prob-grid' }, items.map(card))));
       }
     } else {
@@ -242,7 +251,7 @@ export function renderPractice(host, ctx, route) {
       // A fixed path always hands out its next unsolved step, whatever order the list is sorted in.
       const open = x.order ? left.sort(byPathOrder(x.order)) : sorted(left);
       np = open[0] || null;
-      label = np ? `Up next in ${x.title}${x.order ? ` · Step ${x.order.indexOf(np.id) + 1} of ${x.order.length}` : ''}` : null;
+      label = np ? (x.order ? `Step ${x.order.indexOf(np.id) + 1} of ${x.order.length} in ${x.title}` : `Up next in ${x.title}`) : null;
     }
     if (!np && !st.set) {
       np = problems.find((p) => warmed(p)) || null;
@@ -251,15 +260,16 @@ export function renderPractice(host, ctx, route) {
     if (!np) { np = nextProblem(ctx); label = np?.weakConcept ? `Up next: ${np.weakConcept}` : stats.solved ? 'Up next' : 'Good first problem'; }
     if (!np) return;
     const tried = ctx.progress.get(np.id);
-    upNext.append(h('div', { class: 'sh-card sh-upnext' },
+    upNext.append(h('section', { class: 'sh-upnext', 'aria-label': label },
       h('div', { class: 'sh-upnext-body' },
-        h('span', { class: 'sh-eyebrow', text: label }),
-        h('span', { class: 'sh-teaser-title', text: np.title }),
-        h('span', { class: 'sh-muted', text: np.like || '' }),
-        h('span', { class: 'sh-teaser-meta' }, diffBadge(np.difficulty))),
-      h('div', { class: 'sh-upnext-actions' },
-        h('a', { class: 'sh-btn sh-btn--primary', href: '#/practice/' + np.id }, tried ? 'Open' : warmed(np) ? 'Play the real day' : 'Start'),
-        h('button', { type: 'button', class: 'sh-btn', 'data-act': 'decision', onclick: () => openQuick() }, ico('ui.clock', 16), '60-second decision'))));
+        h('p', { class: 'sh-upnext-why', text: label }),
+        h('h2', { class: 'sh-upnext-title', text: np.title }),
+        h('p', { class: 'sh-upnext-like' }, np.like || ''),
+        h('p', { class: 'sh-upnext-meta' }, diffBadge(np.difficulty), h('span', { class: 'sh-prob-peak', text: peakLine(np) })),
+        h('div', { class: 'sh-upnext-actions' },
+          h('a', { class: 'sh-btn sh-btn--primary', href: '#/practice/' + np.id }, tried ? 'Open' : warmed(np) ? 'Play the real day' : 'Start'),
+          h('button', { type: 'button', class: 'sh-btn', 'data-act': 'decision', onclick: () => openQuick() }, ico('ui.clock', 16), '60-second decision'))),
+      dayStrip(np, { big: true })));
   }
   function openQuick() {
     import('./decision.js').then((m) => m.openDecision(ctx, { pool: problems.filter(matches), onClose: () => { renderAll(); } }));
@@ -269,17 +279,11 @@ export function renderPractice(host, ctx, route) {
   function renderAll() { setsRow.hidden = !filtersOpen && !st.set; drawPanel(); drawSets(); drawUpNext(); renderResults(); }
 
   const stats = ctx.progress.stats();
-  const pct = problems.length ? (stats.solved / problems.length) * 100 : 0;
-  const bar = h('div', { class: 'sh-bar', role: 'presentation' }, h('span', { class: 'sh-bar-fill' }));
-  bar.firstChild.style.width = pct + '%';
-
   const head = h('header', { class: 'sh-page-head' },
     h('div', null,
-      h('p', { class: 'sh-eyebrow', text: 'Practice' }),
       h('h1', { class: 'sh-h1', text: 'Problem bank' }),
-      h('p', { class: 'sh-lead sh-lead--sm', text: 'Pick a problem, build your design, then survive a full day of traffic.' })),
-    h('div', { class: 'sh-progress-pill', role: 'img', 'aria-label': `${stats.solved} of ${problems.length} solved, ${stats.stars} stars` },
-      h('span', { class: 'sh-progress-num', text: `${stats.solved}/${problems.length}` }), h('span', { text: 'solved' }), h('span', { class: 'sh-progress-stars' }, ico('ui.star', 14), String(stats.stars))));
+      h('p', { class: 'sh-lead sh-lead--sm', text: 'Every card shows the day it sends you: how the traffic moves from midnight to midnight, and a flag where something goes wrong.' })),
+    tally(stats.solved, problems.length, 'solved', stats.stars));
 
   // Random: a problem from what the filters show, preferring ones not yet solved.
   const randomBtn = h('button', { type: 'button', class: 'sh-btn', 'aria-label': 'Open a random problem from this list', onclick: () => {
@@ -294,7 +298,7 @@ export function renderPractice(host, ctx, route) {
     h('label', { class: 'sh-search' }, ico('ui.search', 18), search),
     sortSel, filterBtn, randomBtn);
 
-  host.append(h('div', { class: 'sh-page sh-practice-page' }, head, bar, upNext, tools, panel, setsRow, countEl, results));
+  host.append(h('div', { class: 'sh-page sh-practice-page' }, head, upNext, tools, panel, setsRow, countEl, results));
   renderAll();
 
   return {

@@ -149,7 +149,7 @@ export function renderEditorial(host, { problem, catalog, passed, onLoad, onClos
           h('p', { text: `Measured result: ${measured.score}/1,000, ${measured.passed ? 'passes' : 'misses a target'}, ≈ ${fmtUsd(measured.cost)}/month. Stored data starts at ≈ ${r.storageTb} TB; the catalog prices storage according to each part’s model. Keep copies for safety, not as free write throughput.` })));
       }
     };
-    designs.forEach((d, i) => tabs.append(h('button', { class: 'pl-tab', type: 'button', role: 'tab', onClick: () => { cur = i; paint(); } }, d.name, d.expect?.passed === false ? ' · does not pass' : '')));
+    designs.forEach((d, i) => tabs.append(h('button', { class: 'pl-tab', type: 'button', role: 'tab', onClick: () => { cur = i; paint(); } }, d.name, d.expect?.passed === false ? ' (does not pass)' : '')));
 
     root.append(...[
       h('div', { class: 'pl-ed-top' }, h('div', {}, h('div', { class: 'pl-kicker', text: 'Editorial' }), h('h2', { class: 'pl-h2', text: problem.title })),

@@ -1,12 +1,10 @@
 /* Layout helpers loaded after the shell styles. The look itself (cards, outlines, shadows) is in assets/neo.css. */
 
 /* ---------- practice: a dense list of cards ---------- */
-.sh-industry-art { max-height: 150px; object-fit: contain; }
-.sh-industry-art svg { max-height: 150px; }
 
 /* ---------- small type: nothing important in dim 11px text ---------- */
-.sh-fine, .sh-section-stat, .sh-track-progress, .sh-lesson-min, .sh-tag, .sh-chapter-index, .sh-badge { font-size: max(13px, 1em); }
-.sh-section-stat { font-size: 13px; color: var(--text-2); }
+.sh-fine, .sh-badge { font-size: max(13px, 1em); }
+
 .sh-muted, .sh-fine { color: var(--text-2); }
 
 /* ---------- problem page: no duplicate brief, readable side panel ---------- */

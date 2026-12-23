@@ -2,11 +2,11 @@
 
 **Build the system. Survive the day. See why it held.**
 
-System Designer is a free, open-source browser game where you design real systems, from a URL shortener to a bank ledger to a concert ticket drop, then fast-forward through a traffic day full of viral spikes, outages and retry storms. Every request flows through your design as light you can watch, and a plain-words debrief shows what held, what broke, what it cost per month, and why.
+System Designer is a free, open-source browser game where you design real systems, from a URL shortener to a bank ledger to a concert ticket drop, then fast-forward through a traffic day full of viral spikes, outages and retry storms. Every request flows through your design where you can watch it, and a plain-words debrief shows what held, what broke, what it cost per month, and why.
 
 Static site at https://systemdesigner.io (GitHub Pages, custom domain). The hosted site needs a free sign-in with Google or GitHub (a small service at https://api.systemdesigner.io, see API.md) before any play; the readable pages stay public. Progress is kept on every device and leaderboards are added. Copies run anywhere else (forks, localhost, file serves) play with no account: that is the open source promise. `?preview=hosted` shows the hosted behaviour on any address with a stand-in sign-in.
 
-The name matches its home, https://systemdesigner.io (Adi bought the domain on Nov 3, 2026). The *hot path*, the route most requests take through a system, is literal in the game: the busiest edges glow.
+The name matches its home, https://systemdesigner.io (Adi bought the domain on Nov 3, 2026). The *hot path*, the route most requests take through a system, is literal in the game: the busiest wires carry the biggest crowds.
 
 ---
 
@@ -30,7 +30,7 @@ Every Practice and Challenge problem runs the same five steps. They are the inte
 1. **Clarify** (30 s). Read the brief and requirements card. Tap 2 to 4 questions to reveal hidden facts ("Can a link change after it is made?" "No."). Each answer changes what a good design looks like.
 2. **Numbers** (30 to 60 s). Estimate one to three figures on a log slider (peak reads per second, storage per year, bandwidth). Within 2 times of the worked answer counts as a good guess. Then the worked numbers are shown with the arithmetic.
 3. **Draw** (build phase, untimed). Drag elements from the toolbar, connect them, tune knobs in the inspector. A live cost meter and a live "will it hold at peak?" check update as you build. Validation shows plain warnings ("Payments never reach a payment processor").
-4. **Traffic day** (about 2.5 minutes at 1x). Press Start. The simulated clock runs 00:00 to 24:00 with the problem's daily traffic curve and its scheduled events. Requests flow as particles, busy parts glow, overloaded parts pulse and drop requests. Pause, change speed, and (in Practice only) adjust knobs during the day. Adding or removing elements is build-phase only.
+4. **Traffic day** (about 2.5 minutes at 1x). Press Start. The simulated clock runs 00:00 to 24:00 with the problem's daily traffic curve and its scheduled events. Requests stream along the wires, load bars fill, and overloaded parts rattle and throw off the requests they refuse. Pause, change speed, and (in Practice only) adjust knobs during the day. Adding or removing elements is build-phase only.
 5. **Debrief**. Score out of 1,000, stars, the four SLO cards, a timeline, the story of each event, the trade-offs you made, and one thing to try next. Then retry, read hints, open the editorial, share, or go to the next problem.
 
 Loop length: a first attempt takes 5 to 8 minutes; a retry about 3.
@@ -315,14 +315,14 @@ A passing design earns one star, two at 800 points or three at 920 points. The s
 
 ### 7.2 Debrief layout (top to bottom)
 
-1. **Verdict line**, plain words. "Held. 99.97 percent of requests succeeded against a 99.9 percent target." or "Broke at 18:42 when the viral spike hit your database."
-2. **Score dial** (counts up), stars, pass or not, personal best badge.
-3. **Four SLO cards**: Reliability, Latency, Data safety, Cost. Each shows target, actual, points, and one line of why. Every number carries ≈ and "approx." where it is an approximation.
-4. **Timeline**: 24 hours, traffic curve, red bands where requests failed, event markers. Tap a marker to jump to its story.
+1. **The stamp and the verdict**, plain words. A passed day is stamped "Held the day" or "Clean sweep". A missed one is stamped with what gave way. The sentence beside it names the numbers.
+2. **The day replayed.** The day's traffic draws itself from midnight to midnight under its own sky, with the requests that failed cut out of it in red and a flag at each event. This is the one big moment on the page.
+3. **Score dial** (counts up), stars, pass or not, personal best.
+4. **Four readings**: Reliability, Latency, Data safety, Cost. Each shows target, actual, points and one line of why. Every number carries ≈ and "approx." where it is an approximation. A reading with nothing to measure gets an empty dashed circle.
 5. **What happened**, one card per event: what hit you, what it did to your design (with numbers), what helped, what would have helped, and one real-world sentence. Text comes from the event's templates in `catalog/events.json`.
 6. **Trade-offs you made**: one line per element worth discussing, built from the element's `tradeoff` line plus its cost line and peak busy level ("3 read replicas: +$1,350 a month, reads spread out; they can be up to 1 s behind").
 7. **One thing to try next**: the single change that would have recovered the most points, chosen by the sim.
-8. **Actions**: Retry, Hints, Editorial, Share, Next problem.
+8. **Actions**, always in reach at the bottom of the screen: retry, hints, editorial, share, next problem.
 
 ---
 
@@ -332,11 +332,11 @@ For someone who has never heard of a load balancer. Plain words only; each new w
 
 | Time | What happens on screen | What the player does |
 |---|---|---|
-| 0:00 | A dark, calm canvas. A phone on the left, one server in the middle, one database on the right. Soft dots flow phone to server to database and back. Caption: "Every dot is someone tapping 'open' in your app." | Nothing. Watch for 8 seconds. |
-| 0:10 | Morning arrives (clock in the corner speeds up). Dots multiply. The server's ring fills amber, then red; dots start popping. Caption: "One server handles about 1,000 requests a second (approx.). You now have 3,000." | Tap the glowing "+" on the server twice. Now 3 servers. |
+| 0:00 | A calm sheet of cream paper. A phone on the left, one server in the middle, one database on the right. Soft dots flow phone to server to database and back. Caption: "Every dot is someone tapping 'open' in your app." | Nothing. Watch for 8 seconds. |
+| 0:10 | Morning arrives (clock in the corner speeds up). Dots multiply. The server's bar fills yellow, then red; it rattles and paper scraps of refused requests fly off it. Caption: "One server handles about 1,000 requests a second (approx.). You now have 3,000." | Tap the glowing "+" on the server twice. Now 3 servers. |
 | 0:35 | Dots still only go to the first server; the others sit idle. Caption: "Your app knows only one address. A **load balancer** is a receptionist that hands each request to a free server." The Load balancer item pulses in the toolbar. | Drag the load balancer between phone and servers. It snaps in and connects itself. Dots split evenly; all green. A soft chime. |
-| 1:15 | The database ring turns amber. Caption: "Most people ask for the same few things. A **cache** remembers recent answers, so the database is not asked again." Numbers chip: "cache ≈ 0.5 ms, database ≈ 2 ms (approx.)." | Drag the cache onto the line between servers and database. 90 percent of dots now bounce back from the cache with a small sparkle. The database calms down. |
-| 2:05 | Banner: "Viral spike! Traffic is 5 times normal." Rings climb. Caption: "New servers take 2 to 4 minutes to start. Keep some spare room, or let an **autoscaler** add servers for you." | Toggle Autoscale on the servers, or add units. Survive the spike. |
+| 1:15 | The database's bar turns yellow. Caption: "Most people ask for the same few things. A **cache** remembers recent answers, so the database is not asked again." Numbers chip: "cache ≈ 0.5 ms, database ≈ 2 ms (approx.)." | Drag the cache onto the line between servers and database. 90 percent of dots now bounce back from the cache with a small sparkle. The database calms down. |
+| 2:05 | Banner: "Viral spike! Traffic is 5 times normal." Bars climb. Caption: "New servers take 2 to 4 minutes to start. Keep some spare room, or let an **autoscaler** add servers for you." | Toggle Autoscale on the servers, or add units. Survive the spike. |
 | 2:40 | Mini debrief: "Held. 99.9 percent of requests worked. About $900 a month (approx.). You just did system design." Three stars burst softly. | Pick: "Learn the building blocks" (Learn) or "Try a real problem: URL shortener" (Practice, Easy). |
 
 Rules for the intro: no score pressure, no failure state (if the player waits, the caption repeats and the target item pulses), every caption under 25 words, total under 3 minutes.
@@ -345,105 +345,79 @@ Rules for the intro: no score pressure, no failure state (if the player waits, t
 
 ## 9. Art direction
 
-Modern, calm, precise. Think instrument panel at night in dark mode and a clean architect's table in light mode. Never blocky, never pixel art, never retro.
+**Living paper.** Everything is a cut-out card with a black outline and a hard offset shadow, lying on a desk of cream paper. The paper is alive: the light over the desk follows the simulated clock, so the hard shadows swing and stretch with the sun, the desk cools at night and warms at dusk, and a card has weight when you pick it up and put it down. There are no gradients on panels, no blur, no glow and no soft shadows.
+
+Three rules keep it honest:
+
+- **One material.** Cards, buttons, menus, maps, badges and dialogs are all the same paper, ink and hard shadow. Corners are small (6 to 14 px). Only meters and switches have round ends.
+- **The day is the picture.** Every problem has its real traffic day, drawn as paper hills under that day's sky with a flag at each event (`ui/shell/day-strip.js` in the game, `tools/site-day.mjs` on the readable pages). The same picture is on the Practice cards, the Clarify step, the run bar, the debrief, the readable pages and the link previews. It is always the engine's own curve, never decoration.
+- **One moment per screen.** A page has one thing that moves on its own. The rest moves when the player does something.
 
 ### 9.1 Palette tokens
 
-Defined once in `assets/tokens.css` (CSS) and `assets/palette.js` (the same values as numbers for PixiJS). Light is the default; dark applies with `[data-theme="dark"]`, or with the system setting when the player chose "system" (`@media (prefers-color-scheme: dark)` on `:root:not([data-theme="light"])`).
+Defined once in `assets/palette.css` (CSS) and `assets/palette.js` (the same values as numbers for PixiJS). The game ships one light theme.
 
-| Token | Light | Dark | Use |
-|---|---|---|---|
-| --bg | #F3F5FA | #0A0E18 | Page background |
-| --bg-2 | #E8ECF5 | #111827 | Background gradient end |
-| --canvas | #F6F8FC | #0C111D | Play canvas |
-| --grid-dot | rgba(30,41,59,0.10) | rgba(226,232,240,0.07) | Canvas dot grid |
-| --surface | rgba(255,255,255,0.72) | rgba(20,26,42,0.66) | Glass panels (with 16 px backdrop blur) |
-| --surface-strong | rgba(255,255,255,0.92) | rgba(24,31,50,0.88) | Panels when blur is off |
-| --surface-solid | #FFFFFF | #151B2C | Node cards, menus |
-| --border | rgba(15,23,42,0.08) | rgba(255,255,255,0.08) | Hairlines |
-| --border-strong | rgba(15,23,42,0.16) | rgba(255,255,255,0.16) | Inputs, focused panels |
-| --text | #0E1525 | #E9EDF5 | Primary text |
-| --text-2 | #3A4458 | #B7C0D1 | Secondary text |
-| --text-3 | #6B7486 | #8590A6 | Hints, labels |
-| --accent | #5146E5 | #8B85FF | Primary action, selection |
-| --accent-2 | #0E9F94 | #2DD4BF | Secondary highlight |
-| --accent-soft | rgba(81,70,229,0.12) | rgba(139,133,255,0.16) | Selected backgrounds |
-| --ok | #138A4B | #3DD68C | Healthy |
-| --warn | #B7791F | #F5B544 | Busy (70 to 90 percent) |
-| --hot | #D9622B | #FF8A4C | Very busy (90 to 100 percent) |
-| --bad | #C9372C | #FF6B6B | Overloaded, down, failed |
-| --info | #2563EB | #60A5FA | Notes |
-| --edge-idle | #C5CCDA | #2A3347 | Edges with no traffic |
-| --edge-flow | #8A93A6 | #46516A | Edges with traffic |
+| Token | Value | Use |
+|---|---|---|
+| --paper | #FFF4E0 | The desk, page background |
+| --card | #FFFCF4 | Cards, panels, menus, the play canvas |
+| --ink | #141414 | Outlines, hard shadows, main text |
+| --tomato | #FF5B3A | Overload, the main call to act |
+| --blue | #2D5BFF | Load bars, links in pictures |
+| --yellow | #FFC93C | Busy, the current step, warnings |
+| --mint | #7FD9A8 | Held, done, recovered |
+| --accent | #2850F5 | Links and focus rings on paper |
+| --accent-soft | #FFE59A | Selected backgrounds |
+| --bg-2 | #F7E7C6 | Quiet bands |
+| --border | #D9CFBB | Rules inside a card |
+| --text-2, --text-3 | #33312C, #55514A | Secondary text, labels |
+| --ok, --warn, --hot, --bad | #17663A, #7A4B00, #A33D0E, #B3261E | Status text and glyphs |
 
-Category tints (node badge and silhouette accent; silhouette shape also differs by category):
+The five learning tracks and the lesson sheets use the grounds `#FFE59A`, `#CFE0FF`, `#FFD9CF`, `#BFEBD3` and `#E2DAF6`. Categories (`--cat-*`) colour the header band of a part's card. Request families (`--req-*`) colour the moving requests.
 
-| Token | Light | Dark | Node silhouette |
-|---|---|---|---|
-| --cat-clients | #64748B | #94A3B8 | circle |
-| --cat-edge | #5146E5 | #8B85FF | hexagon |
-| --cat-compute | #0E9F94 | #2DD4BF | rounded square |
-| --cat-data | #C47F12 | #F2B544 | cylinder (rounded rect with top ellipse) |
-| --cat-messaging | #C2417E | #F472B6 | pill |
-| --cat-platform | #7C3AED | #A78BFA | shield |
-| --cat-ops | #15803D | #4ADE80 | dashed rounded square |
-| --cat-ai | #A21CAF | #E879F9 | octagon |
-| --cat-external | #0369A1 | #38BDF8 | double-outline square |
+**The light** (`render/daylight.js`). Shadows of a full-size card are long and to the right at sunrise, short at noon and long to the left at sunset, and the moon carries the same circle back overnight. The desk is mixed between ten hours of paper colour. Cards stay cream at every hour, so ink on a card always has the same contrast. With no day running, everything sits in one plain studio light.
 
-Request families (particle colours; every request type also has its own shape, see `catalog/requests.json`). Based on the Okabe-Ito colour-blind-safe set, adjusted for contrast per theme:
+**Colour-blind safety.** Status is always shape plus colour: ok is a check in a circle, busy is a triangle, overloaded is an octagon with an x, down is a slashed circle. Request types are told apart by shape first. A "high contrast" setting draws heavier outlines, turns grey text to ink and keeps the studio light all day.
 
-| Token | Light | Dark | Types |
-|---|---|---|---|
-| --req-read | #0072B2 | #4FA8E8 | read (circle), search (diamond), report (octagon) |
-| --req-write | #B86E00 | #F2B33D | write (square), sync (bowtie) |
-| --req-media | #A8538A | #E59AC6 | upload (triangle up), stream (capsule), live (ring) |
-| --req-trust | #00805C | #2FD1A0 | payment (hexagon), login (pentagon) |
-| --req-ai | #6A4BE8 | #A794FF | inference (star) |
-| --req-realtime | #2C8FC9 | #8FD4FF | message (chevron), location (triangle down), notify (dome) |
-| --req-background | #64748B | #94A3B8 | telemetry (dash), event (plus), batch (crate), webhook (trapezoid) |
-| --req-attack | #C2410C | #FF7A3D | attack (x) |
+### 9.2 Typography
 
-**Colour-blind safety.** Status is always shape plus colour: ok is a check in a circle, busy is a triangle, overloaded is an octagon with an x, down is a slashed circle. Request types are told apart by shape first. A "high contrast" setting thickens outlines and adds pattern fills to busy rings.
+Both families are served from `assets/fonts`, with no request to another site:
 
-### 9.2 Typography (Google Fonts)
+- **Space Grotesk** 700 for titles, tight and large, and 400 to 700 for everything a person reads.
+- **Space Mono** 700 for live numbers, with tabular figures.
 
-One `<link>` with `display=swap`:
-- **Sora** 600 and 700 for display: titles, the score, big numbers on cards.
-- **Inter** 400, 500 and 600 for all interface text.
-- **JetBrains Mono** 500 for live numbers in the HUD and inspector, with tabular figures.
+Titles use sentence case and one colour. Body text is 15 to 18 px. Nothing is set in small capitals.
 
-Scale: 12, 13, 15, 17, 20, 24, 32, 44 px. Body 15 px. Line height 1.45 for text, 1.15 for display. Fallbacks: system-ui stacks.
+### 9.3 Parts, wires, panels
 
-### 9.3 Nodes, edges, panels
-
-- **Nodes**: 72 by 72 world units, glass card in `--surface-solid` with soft shadow, silhouette by category, our SVG icon at 28 px in the category tint, label below in 12 px Inter. A busy ring hugs the silhouette and fills clockwise with the status colour; above 100 percent it turns `--bad` and pulses. Units show as a small "x3" chip; zones as 1 to 3 tiny dots under the chip. Locked starter nodes show a small lock.
-- **Edges**: smooth cubic curves with horizontal tangents between ports. 2 px idle; thickness grows with log of requests per second up to 6 px. Faint direction chevrons every 80 px. Control and observer links are dashed and never carry particles.
-- **Panels**: glass with 16 px backdrop blur (falls back to `--surface-strong` when blur is unsupported or quality is low), 14 px radius, 1 px `--border`, soft shadow. Toolbar 280 px left, inspector 320 px right, HUD strip bottom. Phones (under 720 px wide): toolbar becomes a bottom drawer with category tabs, the inspector becomes a bottom sheet, the HUD compacts to the top.
+- **Parts**: a paper card with the part's name on a category band, a load bar, its status in words and its number. Units show as "×3" on the band. Zoomed out, a card becomes a compact label whose name never drops under 14 px, grows into whatever room its neighbours leave and opens a second line for its number while the day runs. Neighbours always keep a stretch of wire between them. Saved coordinates never change: spreading parts apart belongs to rendering (`paperSpread`).
+- **Wires**: one thin smooth ink line with an arrow. A new wire is drawn by a moving pen, then rings once like a plucked string. Links that only watch or control a part are short dashes and never carry requests.
+- **Panels**: the parts list on the left, the brief on the right, the run bar along the bottom. Their hard shadows swing with the same light as the cards. On phones (under 720 px wide) the parts list becomes a drawer, the inspector a bottom sheet and the run bar moves to the top. Up to 800 px high (every phone browser with its own bars on screen) a running day gives the canvas more room: Add component is only its plus sign, and the event line sits beside it at the bottom. On screens from 2200 px wide the workbench scales up by 1.35, 1.7 or 2.
+- **The run bar** carries the clock, the day strip with a flag for each event ahead, the four readings and the speed. Before the start it says what the rough check found.
 
 ### 9.4 Motion
 
 | Token | Value | Use |
 |---|---|---|
 | --dur-1 | 120 ms | Hover, press |
-| --dur-2 | 200 ms | Toggles, chips, small panels |
-| --dur-3 | 320 ms | Page and panel transitions |
-| --dur-4 | 900 ms | Score count-up |
+| --dur-2 | 160 ms | Toggles, small panels |
+| --dur-3 | 240 ms | Page and panel transitions |
+| --dur-4 | 600 ms | Score count-up |
 | --ease-out | cubic-bezier(0.22, 1, 0.36, 1) | Entrances |
 | --ease-in-out | cubic-bezier(0.65, 0, 0.35, 1) | Moves |
 
-- Node placement uses a spring (stiffness 320, damping 24) with at most 6 percent overshoot and settles within 300 ms.
-- Camera pans with inertia (friction 0.92 per frame); zoom eases over 200 ms toward the cursor or pinch centre.
-- Nothing moves linearly except particles along edges.
-- **Reduced motion** (system setting or toggle): particles are replaced by static flow bands whose thickness shows load; no inertia, no springs, no pulsing; fades only, at most 120 ms; event banners appear without sliding.
+- **Weight.** A part that is picked up rises, its shadow opens and it leans into the move. Let go, it drops, bounces once, puffs dust and its shadow snaps shut. A whole design is laid out part by part, left to right.
+- **Buttons** press into their own shadow.
+- **Overload is felt.** An overloaded part rattles, and each request it refuses flies off as a torn paper scrap that piles up under it. When it recovers it lets out a burst of mint.
+- Camera pans with inertia, and zoom eases toward the cursor or pinch centre.
+- **Reduced motion** (system setting or toggle): requests become static flow bands whose thickness shows load. The desk still changes colour with the hour and the shadows stay still. No springs, no rattle, no drawing pen.
 
-### 9.5 Particles and glow rules
+### 9.5 Requests on the wires
 
-- Each request type has a pre-baked shape texture (10 px, 12 px on touch devices) tinted with its family colour and a 1.5 px outline in `--canvas` for separation.
-- Particles travel at constant screen speed (240 px per second at 1x, scaling with the square root of game speed), easing in over the first 80 ms.
-- **Cache hit**: the particle turns back from the cache with a tiny sparkle. **Completed** at a store or external service: shrinks into the node over 120 ms. **Failed**: bursts into 4 shards in `--bad` and fades over 300 ms. **Attack dropped** by a filter: the x fizzles at the filter.
-- Emission per edge and type is proportional to requests per second divided by the dot scale; the dot scale is a round number (1, 2 or 5 times a power of 10) chosen so the busiest edge emits at most 12 dots per second.
-- **Glow** appears only on (a) hot paths, meaning edges into elements above 70 percent busy, with strength growing to 100 percent; (b) the selected node; (c) elements hit by an active event, as a pulsing ring in the event's severity colour. At most 12 glowing edges at once (the busiest win). Glow is pre-baked gradient textures with additive blending; no runtime blur filters.
-- Overloaded elements pulse at 1.2 Hz and show a small pile of waiting particles at their input.
+- Each request type has a flat shape with an ink outline in its family colour. No trails and no glow.
+- Requests travel at constant screen speed (240 px per second at 1x, scaling with the square root of game speed).
+- **One dot means the same thing all day.** The scale is a round number chosen so the busiest wire carries about 18 dots a second at the day's normal peak. A quiet night looks quiet, and a spike looks like a crowd: the busiest wire may triple to 54 a second and spill over both sides of the line before the scale moves. The run bar says what one dot stands for.
+- **Cache hit**: the request turns back at the cache. **Completed**: it shrinks into the part. **Failed**: it becomes a scrap. **Attack dropped** by a filter: the x fizzles at the filter.
 
 ### 9.6 Icons
 
@@ -490,11 +464,11 @@ Target: a steady 60 fps on a mid laptop (4 cores, integrated graphics) and smoot
 
 - **Fixed-step simulation, decoupled from rendering.** The sim advances in fixed 10-second simulated ticks from an accumulator fed by wall time times speed; at most 16 ticks per frame (beyond that the game slows rather than stutters, and `__perf` reports it). Rendering interpolates particle positions in wall time. The sim is deterministic: seeded random numbers only, no `Date.now` or `Math.random`, arrays iterated in id order.
 - **No per-tick allocation.** Per-node and per-type values live in typed arrays allocated on graph change. Routing tables are rebuilt only when the graph changes.
-- **Pooling.** Particles, shard bursts, glow sprites and labels come from pools created at scene start; nothing is created or destroyed per frame.
-- **Particle caps**: high 1,500, medium 800, low 400 live particles; at most 48 per edge.
-- **Rendering**: one PixiJS application; static edge geometry rebuilt only on graph or theme change; particle shapes, node backgrounds and glows pre-baked to textures per theme; particles in a ParticleContainer; no runtime filters; off-screen culling; device pixel ratio capped at 2 (1.5 on low).
+- **Pooling.** Requests, paper scraps, dust and labels come from pools created at scene start; nothing is created or destroyed per frame.
+- **Request caps**: high 520, medium 260, low 110 moving requests (240 on phones); at most 96 per wire.
+- **Rendering**: one PixiJS application; static edge geometry rebuilt only on graph or theme change; request shapes, cards and glyphs pre-baked to textures; requests in a ParticleContainer; a card is redrawn only when something it shows has changed; no runtime filters; off-screen culling; device pixel ratio capped at 2 (1.5 on low).
 - **UI throttling**: HUD and inspector numbers update at 4 Hz, charts at 2 Hz, DOM writes batched in one animation frame.
-- **Auto quality**: if the rolling frame time is above 20 ms for 2 seconds, step down (halve particles, glow off, pixel ratio 1); if below 13 ms for 10 seconds, step back up.
+- **Auto quality**: if the rolling frame time is above 20 ms for 2 seconds, step down (fewer moving requests, pixel ratio 1); if below 13 ms for 10 seconds, step back up.
 - **Load**: first paint under 1.5 s on a 4G phone; our own JavaScript under 400 KB uncompressed for v1; the catalog JSON (about 210 KB, about 40 KB compressed) loads once.
 - **Memory**: JavaScript heap under 150 MB, textures under 64 MB.
 - **`window.__perf`** exposes rolling frame time, p95 frame time, sim time and render time per frame in ms, ticks per frame, live particles, fps and the current quality level.

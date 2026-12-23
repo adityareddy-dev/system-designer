@@ -121,7 +121,7 @@ export function renderSettings(hostEl, ctx) {
   // Data
   const statsText = () => {
     const stats = progress.stats();
-    return `Progress is saved in this browser. ${stats.solved} problems solved, ${stats.lessonsDone} lessons done, ${stats.stars} stars.`;
+    return `Progress is saved in this browser. ${stats.solved} problems solved, ${stats.lessonsDone} lessons done, ${stats.stars} ${stats.stars === 1 ? 'star' : 'stars'}.`;
   };
   const statsSummary = h('p', { class: 'sh-muted', text: statsText() });
   const fileIn = h('input', { type: 'file', accept: 'application/json,.json', class: 'sh-hidden', 'aria-label': 'Import progress file' });

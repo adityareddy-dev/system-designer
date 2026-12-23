@@ -1,11 +1,11 @@
-// The homepage lab runs the same engine and workload as the playable URL shortener.
+// The front page replays three designs through the same engine and workload as the playable URL shortener. The runs are
+// recorded by tools/gen-traffic-lab.mjs, so the page starts with real numbers instead of loading the engine first.
 import { createSim } from './engine.js';
 
-export const TRAFFIC_PROBLEM = 'url-shortener';
 export const TRAFFIC_DESIGNS = [
   { id: 'baseline', label: 'Six servers', units: 6, edge: false },
   { id: 'scale', label: 'Twelve servers', units: 12, edge: false },
-  { id: 'edge', label: 'Six + CDN', units: 6, edge: true },
+  { id: 'edge', label: 'Six servers and a CDN', units: 6, edge: true },
 ];
 
 const minute = 60_000;
@@ -62,4 +62,21 @@ export function runTrafficLab(catalog, problem, designId) {
     samples, spikeOffered: Math.round(spikeOffered), spikeDropped: Math.round(spikeDropped), peakApp,
     availability: slo.availability.actual, p99: slo.latency.worstP99Ms, cost: slo.cost.perMonth,
   };
+}
+
+// What the front page needs from the three runs: one reading every other minute, in whole requests a second.
+export function recordTrafficLab(catalog, problem) {
+  const designs = {};
+  for (const { id } of TRAFFIC_DESIGNS) {
+    const run = runTrafficLab(catalog, problem, id), kept = run.samples.filter((_, i) => i % 2 === 0);
+    const of = (read) => kept.map((s) => Math.round(read(s) || 0));
+    designs[id] = {
+      offered: of((s) => s.offeredRps), failed: of((s) => s.failRps),
+      lb: of((s) => s.nodes.lb.rps), api: of((s) => s.nodes.api.rps), cache: of((s) => s.nodes.cache.rps), db: of((s) => s.nodes.db.rps),
+      ...(run.samples[0].nodes.cdn ? { cdn: of((s) => s.nodes.cdn.rps) } : {}),
+      busy: of((s) => s.nodes.api.util * 100),
+      asked: run.spikeOffered, dropped: run.spikeDropped, served: Math.round(run.availability * 1e4) / 1e4, p99: Math.round(run.p99), cost: Math.round(run.cost),
+    };
+  }
+  return { from: 19 * 60 + 20, step: 2, spikeAt: 19 * 60 + 30, designs };
 }

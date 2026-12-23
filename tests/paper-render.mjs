@@ -46,7 +46,7 @@ try {
         const classic=designDiagram(problemById.get('chat-app').editorial.designs[0],catalog);
         await Promise.all([...svg.querySelectorAll('image')].map(img=>new Promise((resolve,reject)=>{let n=0;const poll=()=>img.getAttribute('href')?.startsWith('data:')?resolve():++n>100?reject(new Error('preview glyph timeout')):setTimeout(poll,20);poll();})));
         return {barCovered,inkPx,headers:[...layer.views.values()].map(n=>{const b=n.paperTitle.getLocalBounds();return {x:n.paperTitle.x+b.x*n.paperTitle.scale.x,y:n.paperTitle.y+b.y*n.paperTitle.scale.y,width:b.width*n.paperTitle.scale.x,height:b.height*n.paperTitle.scale.y};}),body:PAPER.body,duplicateName:v.labelT.visible,arc:v.retryG.visible,pile:v.pile.visible,reading:v.paperReading?.text,wideHit:layer.hit(v.x+110,v.y)?.id===v.id,edgeHit:layer.hit(v.x+43,v.y)?.id===v.id,ghost,glyphs,count:layer.views.size,states,ready,pixel,look:svg.dataset.look,classic:classic.dataset.look||'classic',
-          wires:[...svg.querySelectorAll('path[stroke-dasharray]')].map(e=>({d:e.getAttribute('d'),width:e.getAttribute('stroke-width'),dash:e.getAttribute('stroke-dasharray'),ink:e.getAttribute('stroke')})),type:v.labelT.style.fontFamily,title:v.paperTitle.style.fontFamily,bar:PAPER.bar};
+          wires:[...svg.children].filter(e=>e.tagName==='path'&&e.getAttribute('fill')==='none').map(e=>({d:e.getAttribute('d'),width:e.getAttribute('stroke-width'),dash:e.getAttribute('stroke-dasharray'),ink:e.getAttribute('stroke')})),type:v.labelT.style.fontFamily,title:v.paperTitle.style.fontFamily,bar:PAPER.bar};
       }finally{layer.destroy();parent.destroy();kit.destroy();}
     });
     assert(result.barCovered,'the painted card spans both ends of the load bar');
@@ -58,7 +58,7 @@ try {
     assert.deepEqual(result.states.slice(0,3).map(s=>s.color),[0x2d5bff,0xffc93c,0xff5b3a]);
     assert.equal(result.states[2].rejected,false);assert.equal(result.states[3].down,true);assert.equal(result.ready,'ready');
     assert.equal(result.look,'paper');assert.equal(result.classic,'classic');assert(result.wires.length>0);
-    for(const w of result.wires){assert.match(w.d,/C/);assert.equal(w.width,'2.5');assert.equal(w.dash,'6 10');assert.equal(w.ink,'#141414');}
+    for(const w of result.wires){assert.match(w.d,/C/);assert.equal(w.width,'2.5');assert.equal(w.dash,null,'a wire is one solid line');assert.equal(w.ink,'#141414');}
     assert.match(result.type,/Space Grotesk/);assert.match(result.title,/Space Grotesk/);assert.deepEqual(errors,[]);
     await page.close();
   });

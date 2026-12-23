@@ -2,7 +2,8 @@
 import { h, ico, clear, append, problemOf, diffBadge, scoreOf, buildHash, stars } from './dom.js';
 import { metrics } from '../../core/metrics.js';
 import { mountPlayHost } from './playhost.js';
-import { sceneMarkup } from '../../assets/scenes/index.js';
+import { dayTraffic, shortDay } from '../../sim/curve.js';
+import { dayStrip, peakLine } from './day-strip.js';
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -50,12 +51,13 @@ function poolCard(compete, date, isToday) {
   const again = st.repeats
     ? (st.lastPlayed ? `You played this one on ${shortDate(st.lastPlayed)}. This round it has a different twist.` : 'You played this one before. This round it has a different twist.')
     : null;
-  return h('section', { class: 'sh-card sh-pool-card', 'aria-label': 'Daily problem rounds' },
-    h('p', null, h('strong', { text: name + '.' }), ' ', isToday ? `Today is problem ${st.positionInRound} of ${st.poolSize} in this round.` : `This day was problem ${st.positionInRound} of ${st.poolSize} in its round.`),
+  return h('div', { class: 'sh-pool-card' },
+    h('p', null, h('strong', { text: name + '.' }), ' ', isToday ? `Today is problem ${st.positionInRound} of ${st.poolSize}.` : `This day was problem ${st.positionInRound} of ${st.poolSize}.`),
     h('progress', { max: String(st.poolSize), value: String(st.doneInRound), 'aria-label': name }),
-    st.totalProblems > st.poolSize ? h('p', { class: 'sh-fine', text: `The daily round uses ${st.poolSize} of the ${st.totalProblems} problems. The rest cannot be solved in one day, so they only appear in Practice.` }) : null,
     again ? h('p', null, again) : null,
-    h('p', { class: 'sh-fine', text: twist }));
+    h('details', null, h('summary', { text: 'How rounds work' }),
+      h('p', { text: twist }),
+      st.totalProblems > st.poolSize ? h('p', { text: `A round uses ${st.poolSize} of the ${st.totalProblems} problems. The rest cannot be solved in one day, so they only appear in Practice.` }) : null));
 }
 
 function noCompete(host) {
@@ -140,6 +142,7 @@ export function renderChallenge(host, ctx, route0) {
 
     const streakText = streakN ? `${streakN} ${streakN === 1 ? 'day' : 'days'} in a row` : (triedToday && isToday ? "Pass today's challenge to start your streak" : "Play today's challenge to start your streak");
 
+    const pool = poolCard(compete, date, isToday);
     const nav = h('div', { class: 'sh-date-nav' },
       h('a', { class: 'sh-icon-btn', href: buildHash('challenge/' + addDays(date, -1)), 'aria-label': 'Previous day' }, ico('ui.chevron-left', 20)),
       h('span', { class: 'sh-date-label', text: isToday ? `Today, ${prettyDate(date)}` : prettyDate(date) }),
@@ -147,9 +150,9 @@ export function renderChallenge(host, ctx, route0) {
         : h('a', { class: 'sh-icon-btn', href: buildHash('challenge/' + addDays(date, 1)), 'aria-label': 'Next day' }, ico('ui.chevron-right', 20)));
 
     const head = h('header', { class: 'sh-page-head' },
-      h('div', null, h('p', { class: 'sh-eyebrow', text: 'Challenge' }), h('h1', { class: 'sh-h1', text: isToday ? 'Daily challenge' : 'Past challenge' }),
+      h('div', null, h('h1', { class: 'sh-h1', text: isToday ? 'Daily challenge' : 'Past challenge' }),
         h('p', { class: 'sh-lead sh-lead--sm', text: 'Everyone gets the same scenario on the same date. Design it, survive the day, then send a friend a link to beat you.' })),
-      h('div', { class: 'sh-streak', role: 'img', 'aria-label': streakText }, ico('ui.streak', 28), streakN ? h('span', { class: 'sh-streak-num', text: String(streakN) }) : null, h('span', { class: 'sh-streak-label', text: streakN ? (streakN === 1 ? 'day in a row' : 'days in a row') : streakText })));
+      nav);
 
     const playHref = buildHash('challenge/' + date, { play: 1 });
     const playLabel = best ? 'Try again' : isToday ? "Play today's challenge" : 'Play this day';
@@ -157,20 +160,29 @@ export function renderChallenge(host, ctx, route0) {
     const solvedAny = items0(hist).length > 0;
     const hardNudge = problem.difficulty === 'Hard' && !solvedAny
       ? h('p', { class: 'sh-nudge' }, 'New here? ', h('a', { href: '#/learn/intro' }, 'Try the 3-minute lesson first'), ' (today is a Hard day).') : null;
-    const diffRow = h('div', { class: 'sh-diff-row' }, h('span', { class: 'sh-muted', text: isToday ? "Today's difficulty" : "This day's difficulty" }), diffBadge(problem.difficulty));
     const quickPlay = h('a', { class: 'sh-btn sh-btn--primary sh-btn--lg sh-quickplay', href: playHref, 'data-quick': '1' }, ico('ui.play', 20), playLabel);
 
-    const scenario = h('section', { class: 'sh-card sh-scenario' },
-      h('div', { class: 'sh-bench-scene', 'aria-hidden': 'true', html: sceneMarkup((problem.concepts || []).includes('queues-backpressure') ? 'draining-queue' : (problem.concepts || []).includes('caching') ? 'cached-reads' : 'shared-load') }),
-      h('div', { class: 'sh-scenario-top' }, diffBadge(problem.difficulty), h('span', { class: 'sh-muted', text: problem.like || '' })),
-      h('h2', { class: 'sh-scenario-title', text: problem.title }),
-      h('p', { class: 'sh-lp-text', text: problem.brief || '' }),
-      lines.length ? h('div', { class: 'sh-variant' }, h('h3', { class: 'sh-h3', text: "What's different today" }), h('ul', { class: 'sh-list' }, lines.map((t) => h('li', { text: t })))) : null,
-      h('div', { class: 'sh-scenario-foot' },
-        h('a', { class: 'sh-btn sh-btn--primary sh-btn--lg sh-playmain', href: playHref }, ico('ui.play', 20), playLabel),
-        best ? h('div', { class: 'sh-best' }, h('span', { class: 'sh-muted', text: 'Your best' }), h('span', { class: 'sh-best-num sh-num', text: String(bestScore) }), best.stars != null ? stars(best.stars) : null)
-          : h('span', { class: 'sh-muted', text: 'No score yet for this day.' })),
-      h('p', { class: 'sh-fine', text: 'No edits during the traffic day here: it is a pure design test.' }));
+    // The day itself, with today's times and strength. What the surprise is gets said below. When it comes does not.
+    const planned = (p) => ({ ...p, events: (p.events || []).filter((e) => e.id !== daily.variant?.extraEventId || (problem.events || []).some((x) => x.id === e.id)) });
+    const strip = h('div', { class: 'sh-scenario-day' }), peak = h('span', { class: 'sh-prob-peak' });
+    const showDay = (p) => { strip.replaceChildren(dayStrip(p, { big: true }) || ''); peak.textContent = peakLine(p); };
+    showDay({ ...planned(variantProblem), day: problem.day, peak: problem.peak });
+    ctx.content.ensureProblem?.(problem.id).then((full) => {
+      if (!strip.isConnected) return;
+      const p = planned(compete.daily.applyVariant(full, daily.variant));
+      showDay({ ...p, ...shortDay(dayTraffic(ctx.catalog.world, ctx.catalog.eventById, p)) });
+    }).catch(() => { /* the usual day stays on show */ });
+
+    const scenario = h('section', { class: 'sh-scenario', 'aria-labelledby': 'sh-scenario-h' }, strip,
+      h('div', { class: 'sh-scenario-say' },
+        h('h2', { class: 'sh-scenario-title', id: 'sh-scenario-h', text: problem.title }),
+        h('p', { class: 'sh-scenario-top' }, diffBadge(problem.difficulty), peak),
+        h('p', { class: 'sh-lp-text', text: problem.brief || '' }),
+        h('div', { class: 'sh-scenario-foot' },
+          h('a', { class: 'sh-btn sh-btn--primary sh-btn--lg sh-playmain', href: playHref }, ico('ui.play', 20), playLabel),
+          best ? h('p', { class: 'sh-best' }, 'Your best ', h('b', { text: String(bestScore) }), best.stars != null ? stars(best.stars) : null) : null)),
+      h('div', { class: 'sh-variant' }, h('h3', { class: 'sh-h3', text: isToday ? "What's different today" : 'What was different' }),
+        h('ul', { class: 'sh-list' }, lines.map((t) => h('li', { text: t })), h('li', { text: 'You cannot edit the design while the day runs.' }))));
 
     const items = hist.map((x) => ({
       score: scoreOf(x), stars: x.stars ?? x.result?.stars, mode: x.mode, problemId: x.problemId ?? (x.key ? x.key.split(':')[1] : null),
@@ -181,13 +193,16 @@ export function renderChallenge(host, ctx, route0) {
       items.length ? [sparkBars(recent), h('ul', { class: 'sh-hist-list' }, items.slice(0, 6).map((x) => {
         const dateStr = x.seed.startsWith('daily-') ? x.seed.slice(6) : null;
         const p = problemOf(ctx, x.problemId);
-        const row = [h('span', { class: 'sh-hist-title', text: p?.title || x.problemId }), h('span', { class: 'sh-muted', text: (dateStr || x.mode || '') + (x.attempts > 1 ? ` · ${x.attempts} tries` : '') }), h('span', { class: 'sh-num', text: String(x.score) })];
+        const row = [h('span', { class: 'sh-hist-title', text: p?.title || x.problemId }), h('span', { class: 'sh-muted', text: (dateStr ? shortDate(dateStr) : x.mode || '') + (x.attempts > 1 ? `, ${x.attempts} tries` : '') }), h('span', { class: 'sh-num', text: String(x.score) })];
         return h('li', null, dateStr ? h('a', { class: 'sh-hist-row', href: buildHash('challenge/' + dateStr) }, row) : h('div', { class: 'sh-hist-row' }, row));
       }))] : h('p', { class: 'sh-muted', text: 'Finish a day and it shows up here, with a count of the days you play in a row.' }));
 
     // Leaderboards appear only when the optional sign-in service is reachable. The account loads after the first
     // screen, so on a page opened directly or reloaded the card is added when the account arrives.
     const stack = h('div', { class: 'sh-stack' });
+    const streak = h('section', { class: 'sh-card sh-streak' }, h('h2', { class: 'sh-h2', text: 'Your streak' }),
+      streakN ? h('p', { class: 'sh-streak-big' }, h('b', { class: 'sh-streak-num', text: String(streakN) }), streakN === 1 ? ' day in a row' : ' days in a row') : h('p', { text: streakText }),
+      pool);
     const offline = h('section', { class: 'sh-card', role: 'status' });
     const accountInfo = h('li');
     const updateService = () => {
@@ -210,13 +225,13 @@ export function renderChallenge(host, ctx, route0) {
         accountInfo,
         h('li', null, h('strong', { text: 'Beat my design. ' }), 'After a finished day, share a link. Your friend sees your score as the target.')));
 
-    stack.append(offline, history, how);
+    stack.append(streak, offline, history, how);
     updateService();
     if (ctx.bus?.on) offAccount = ctx.bus.on('account', updateService);
     if (ctx.account?.leaderboardCard) mountBoard();
     else if (ctx.bus?.on) offAttach = ctx.bus.on('account:attached', () => { if (offAttach) { offAttach(); offAttach = null; } mountBoard(); updateService(); });
 
-    append(host, [h('div', { class: 'sh-page sh-challenge-page' }, head, nav, diffRow, poolCard(compete, date, isToday), hardNudge, quickPlay, h('div', { class: 'sh-two-col' }, scenario, stack))]);
+    append(host, [h('div', { class: 'sh-page sh-challenge-page' }, head, hardNudge, quickPlay, scenario, stack)]);
   }
 
   draw(route0);

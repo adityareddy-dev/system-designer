@@ -42,7 +42,7 @@ export function failureEvidence(result, catalog) {
     // The headline names the part the event hit; this card names the first part to fail. Say so when they are not the same part.
     const hit = /^Broke.* hit /.test(result.verdict || '') && !(result.verdict || '').toLowerCase().includes(String(name(first.nodeId)).toLowerCase());
     return { nodeId: first.nodeId, heading: saturated ? 'The part that reached its limit' : 'The part to inspect',
-      detail: `${name(first.nodeId)}: ${fmtNum(measure?.failed || 0)} failed requests · peak ${measure?.peakUtil > 5 ? 'over 500' : Math.round((measure?.peakUtil || 0) * 100)}% busy.${hit ? ' This part failed first. The headline names the part the event hit.' : ''}` };
+      detail: `${name(first.nodeId)}: ${fmtNum(measure?.failed || 0)} failed requests, peak ${measure?.peakUtil > 5 ? 'over 500' : Math.round((measure?.peakUtil || 0) * 100)}% busy.${hit ? ' This part failed first. The headline names the part the event hit.' : ''}` };
   }
   const cost = result.slo?.cost;
   if (cost?.budget > 0 && cost.perMonth > cost.budget) {
@@ -117,12 +117,14 @@ export function carryRunIntoReport({ host, stage, scene, result, catalog, traces
       : failureEvidence(result, catalog);
     const chain = h('div', { class: 'pl-run-chain', 'aria-label': parts.map(n => catalog.elementById.get(n.type)?.name).join(' to ') });
     parts.forEach((part, i) => {
-      if (i) chain.append(h('span', { class: 'pl-run-arrow', 'aria-hidden': 'true', text: result.graph.edges.some(e => e.from === parts[i - 1].id && e.to === part.id) ? '→' : '…' }));
+      if (i) chain.append(h('span', { class: 'pl-run-arrow', 'aria-hidden': 'true', 'data-gap': result.graph.edges.some(e => e.from === parts[i - 1].id && e.to === part.id) ? '' : '1' }));
       chain.append(badge(part, i));
     });
     const evidence = h('section', { class: 'pl-run-evidence', 'data-outcome': result.passed ? 'pass' : 'fail' }, chain,
-      h('div', { class: 'pl-run-evidence-copy' }, h('span', { class: 'pl-kicker', text: interview ? 'From traffic day to your defense' : 'From your traffic day' }),
-        h('h3', { text: heading }), h('p', { text: detail })));
-    report.prepend(evidence); report.classList.add('pl-report-arriving');
+      h('div', { class: 'pl-run-evidence-copy' }, h('h3', { text: heading }), h('p', { text: detail })));
+    // on the day's report the evidence belongs under the headline; an interview defense opens with it
+    const say = report.querySelector('.pl-sheet-say');
+    if (say) say.append(evidence); else report.prepend(evidence);
+    report.classList.add('pl-report-arriving');
   }, { reduced, direction: 'forward', kind: 'run' }).finally(() => sources.forEach(el => el.remove()));
 }

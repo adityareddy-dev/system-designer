@@ -201,7 +201,7 @@ export async function openDecision(ctx, { pool, onClose } = {}) {
     }
     const rq = q.problem.requirements || {};
     card.replaceChildren(
-      h('div', { class: 'sh-dec-head' }, h('p', { class: 'sh-eyebrow', text: 'One decision · 60 seconds' }), h('button', { type: 'button', class: 'sh-icon-btn', 'aria-label': 'Close', onclick: close }, ico('ui.close', 20))),
+      h('div', { class: 'sh-dec-head' }, h('p', { class: 'sh-eyebrow', text: 'One decision, 60 seconds' }), h('button', { type: 'button', class: 'sh-icon-btn', 'aria-label': 'Close', onclick: close }, ico('ui.close', 20))),
       h('div', { class: 'sh-dec-title' }, h('h2', { class: 'sh-h2', text: q.problem.title }), diffBadge(q.problem.difficulty)),
       brief,
       rq.peakRps ? h('p', { class: 'sh-muted sh-small', text: `Peak load ≈ ${Math.round(rq.peakRps).toLocaleString('en-US')} requests a second (approx.).` }) : null,

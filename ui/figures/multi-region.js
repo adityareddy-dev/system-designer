@@ -23,6 +23,6 @@ export const model={
   }
   return s;
  },
- view(s){return {svg:box(12,12,336,65,'Primary region',`v${s.primary} · ${s.down?'× fenced':'writable'}`,'is-'+(s.down?'bad':'good'))+box(12,170,336,65,'Standby region',`v${s.standby} · ${s.promoted?'writable':'read only'}`)+stored('primary',s.primary,300,55)+stored('standby',s.standby,300,210,300,s.promoted?210:55),caption:s.message,stats:{'primary version':s.primary,'standby version':s.standby,'unreplicated versions':missing(s)}};}
+ view(s){return {svg:box(12,12,336,65,'Primary region',`v${s.primary}, ${s.down?'× fenced':'writable'}`,'is-'+(s.down?'bad':'good'))+box(12,170,336,65,'Standby region',`v${s.standby}, ${s.promoted?'writable':'read only'}`)+stored('primary',s.primary,300,55)+stored('standby',s.standby,300,210,300,s.promoted?210:55),caption:s.message,stats:{'primary version':s.primary,'standby version':s.standby,'unreplicated versions':missing(s)}};}
 };
 export const mountFigure=(h,c,s)=>mount(h,c,s,model);

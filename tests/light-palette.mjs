@@ -28,21 +28,18 @@ assert(luminance(rgb(css['--canvas'])) >= luminance(rgb(css['--surface-solid']))
 assert.equal(css['--accent'], '#2850F5', 'the workbench blue');
 assert.equal(css['--ink'], '#141414');
 assert.equal(css['--paper'], '#FFF4E0');
-const playCss = fs.readFileSync('ui/play/play.css', 'utf8');
-const lightRule = sel => (playCss.split(':root[data-theme="light"] ' + sel + ' {')[1] || '').split('}')[0];
-const tokenOf = (rule, prop) => rule.split(';').map(d => d.trim()).find(d => d.startsWith(prop + ':'))?.match(/var\((--[\w-]+)\)/)?.[1];
-const offered = tokenOf(lightRule('.pl-tl-offered'), 'fill'), outline = tokenOf(lightRule('.pl-tl-offered'), 'stroke'), served = tokenOf(lightRule('.pl-tl-success'), 'fill');
-assert(offered && outline && served, 'light day chart sets its own offered, outline and served colors');
-assert.equal(tokenOf(lightRule('.pl-key--offered'), 'background'), offered, 'offered legend swatch matches the chart');
-assert(/inset/.test(lightRule('.pl-key--offered')) && lightRule('.pl-key--offered').includes(`var(${outline})`), 'offered legend swatch shows the outline');
-assert(playCss.includes(`.pl-key--ok { background: var(${served}); }`), 'served legend swatch matches the chart');
-for (const surface of ['--bg', '--surface-solid']) {
-  const bg = rgb(css[surface]);
-  assert(contrast(rgb(css[served]), bg) >= 3, 'served band on ' + surface);
-  assert(contrast(rgb(css[outline]), bg) >= 3, 'offered outline on ' + surface);
-}
-assert(contrast(rgb(css[served]), rgb(css[offered])) >= 3, 'served band against offered band');
-assert(contrast(rgb(css[outline]), rgb(css[offered])) >= 3, 'offered outline against its band');
+// The report draws the day as paper: an ink line for what came in, mint for what was answered, striped tomato for what was turned away.
+const neo = fs.readFileSync('assets/neo.css', 'utf8');
+const rule = sel => (neo.split('\n' + sel + ' {')[1] || '').split('}')[0];
+const value = (sel, prop) => { const v = rule(sel).split(';').map(d => d.trim()).find(d => d.startsWith(prop + ':'))?.slice(prop.length + 1).trim(); const token = v?.match(/^var\((--[\w-]+)\)$/)?.[1]; return token ? css[token] : v; };
+const line = value('.pl-tl-offered', 'stroke'), served = value('.pl-tl-success', 'fill'), stripe = value('.pl-tl-bad-fg', 'fill'), pale = value('.pl-tl-bad-bg', 'fill'), card = value('.pl-tl-svg', 'background');
+for (const [name, color] of Object.entries({ line, served, stripe, pale, card })) assert.match(color || '', /^#[\da-f]{6}$/i, 'the day chart sets its own ' + name + ' color');
+assert.equal(value('.pl-tl-success', 'stroke'), line, 'the answered area has the ink outline');
+assert.equal(value('.pl-key--ok', 'background'), served, 'answered key matches the chart');
+assert(rule('.pl-key--bad').includes('var(--tomato)') && rule('.pl-key--bad').includes(pale), 'turned away key matches the chart');
+assert(rule('.pl-key').includes('var(--ink)'), 'every key has the ink outline');
+for (const [name, color] of Object.entries({ served, stripe, pale, card })) assert(contrast(rgb(line), rgb(color)) >= 3, 'the ink line stands out on ' + name);
+assert(contrast(rgb(stripe), rgb(pale)) >= 1.8, 'the stripes can be told apart, so being turned away never rests on hue alone');
 for (const file of fs.readdirSync('assets/scenes').filter(f => f.endsWith('.svg'))) {
   assert(!/#(?:F5F2E9|FFFEFA|EAE8DF)/i.test(fs.readFileSync('assets/scenes/' + file, 'utf8')), file + ' has no cream');
 }

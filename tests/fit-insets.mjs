@@ -9,10 +9,10 @@ const card = { x: 1108, y: 64, width: 332, height: 46 };       // a folded card 
 const button = { x: 12, y: 64, width: 172, height: 48 };       // a single button in the top left corner
 const gap = { x: 46, y: 20 };
 
-function place(box, insets) {
+function place(box, insets, more = {}) {
   const camera = createCamera({ position: { set() {} }, scale: { set() {} } });
   camera.resize(view.w, view.h);
-  camera.fitBounds(box.minX, box.minY, box.maxX, box.maxY, insets, false, { maxZ: 1.4 });
+  camera.fitBounds(box.minX, box.minY, box.maxX, box.maxY, insets, false, { maxZ: 1.4, ...more });
   const a = camera.worldToScreen(box.minX, box.minY), b = camera.worldToScreen(box.maxX, box.maxY);
   return { x: a.x, y: a.y, width: b.x - a.x, height: b.y - a.y, zoom: camera.zoom };
 }
@@ -22,6 +22,13 @@ const inside = (rect) => rect.x >= base.l - 0.5 && rect.y >= base.t - 0.5 && rec
 const tall = { minX: 0, minY: 0, maxX: 1112, maxY: 1196 }, wide = { minX: 0, minY: 0, maxX: 2400, maxY: 500 }, small = { minX: 0, minY: 0, maxX: 300, maxY: 200 };
 
 assert.deepEqual(fitInsets(tall, view, base, [], 1.4, gap), base, 'no corner panels: the plain insets');
+
+// room for a caption comes only out of height the drawing leaves unused, and never changes its size
+{
+  const plain = place(small, base), roomy = place(small, base, { headroom: 44 }), full = place(tall, base), pressed = place(tall, base, { headroom: 44 });
+  assert.equal(roomy.zoom, plain.zoom); assert(roomy.y >= base.t + 44 && inside(roomy), 'a small diagram keeps the caption room free above it');
+  assert.deepEqual(pressed, full, 'a diagram that fills the height stays where it was');
+}
 
 for (const [name, box] of [['tall', tall], ['wide', wide], ['small', small]]) {
   for (const blocks of [[card], [button], [card, button]]) {

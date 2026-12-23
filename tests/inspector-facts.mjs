@@ -22,8 +22,8 @@ for (const [status, name] of [['overload', 'overload'], [3, 'overload'], ['down'
   assert.ok(!inspectorStatus({ status }).text.includes('Healthy'));
 }
 assert.equal(inspectorStatus({ status: 'ok' }).text, 'Available');
-assert.equal(inspectorStatus({ status: 'ok', failRps: 20 }).text, 'Available · Requests failing');
-assert.equal(inspectorStatus({ status: 'overload', failRps: 20 }).text, 'Available · Overloaded · Requests failing');
+assert.equal(inspectorStatus({ status: 'ok', failRps: 20 }).text, 'Available, requests failing');
+assert.equal(inspectorStatus({ status: 'overload', failRps: 20 }).text, 'Available, overloaded, requests failing');
 const setup = lesson.steps.find((s) => s.kind === 'demo').setup;
 const sim = createSim({ catalog, problem: { id: 'load-balancing', ...setup }, mode: 'lesson', seed: 'inspector' });
 assert.ok(sim.estimate().nodes.find((n) => n.id === 'app').util <= 3.01);
@@ -34,5 +34,5 @@ assert.ok(app.util > 2.4 && app.util < 3.1, `Demo busy level: ${app.util}`);
 assert.equal(inspectorStatus(app).name, 'overload');
 console.log('Inspector facts and load-balancing demo checks passed.');
 
-assert.equal(inspectorStatus({status:'overload',util:.03,failRps:20}).text, 'Available · Requests failing');
+assert.equal(inspectorStatus({status:'overload',util:.03,failRps:20}).text, 'Available, requests failing');
 assert.equal(inspectorStatus({}).text, 'Not measured yet');

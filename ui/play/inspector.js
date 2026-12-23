@@ -257,9 +257,9 @@ export function createInspector(host, { catalog, getNode, getHome, getProblem, o
         const load = share.busy;
         cell.dataset.failed = String(failed);
         cell.querySelector('i').style.transform = `scaleX(${load})`;
-        cell.title = failed ? 'Unavailable capacity' : `${Math.round(share.available * 100)}% capacity available · ${Math.round(Math.min(1, util) * 100)}% busy across survivors`;
+        cell.title = failed ? 'Unavailable capacity' : `${Math.round(share.available * 100)}% capacity available, ${Math.round(Math.min(1, util) * 100)}% busy across survivors`;
       });
-      refs.pool.querySelector('small').textContent = `${alive}/${count} units available · ${fmtNum(s.incomingRps || 0)} requests/s shared across survivors. ${count > 6 ? 'Six groups summarize this fleet. ' : ''}Bars illustrate distribution, not separately simulated replicas. This box includes internal routing; production still needs discovery and health checks.`;
+      refs.pool.querySelector('small').textContent = `${alive}/${count} units available, ${fmtNum(s.incomingRps || 0)} requests/s shared across survivors. ${count > 6 ? 'Six groups summarize this fleet. ' : ''}Bars illustrate distribution, not separately simulated replicas. This box includes internal routing; production still needs discovery and health checks.`;
       refs.pool.classList.toggle('is-flowing', !!s.incomingRps);
     }
     const { name, text } = inspectorStatus(s);
@@ -274,7 +274,7 @@ export function createInspector(host, { catalog, getNode, getHome, getProblem, o
     if (s.p99Ms != null) bits.push('p99 ' + fmtMs(s.p99Ms));
     if (s.failRps > 0.5) bits.push(fmtNum(s.failRps) + ' req/s failing');
     if (s.queueDepth > 0.5) bits.push('queue ' + fmtNum(s.queueDepth));
-    refs.sub.textContent = bits.join(' · ');
+    refs.sub.textContent = bits.join(', ');
   }
 
   const api = {

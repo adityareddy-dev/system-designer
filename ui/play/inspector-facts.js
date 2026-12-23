@@ -17,5 +17,5 @@ export function inspectorStatus(s) {
   const service = name === 'ok' || (lowLoad && name !== 'down') ? '' : STATUS_TEXT[name];
   const failing = s.failRps > 0.5 ? 'Requests failing' : '';
   if (s.status == null) return { name: 'ok', text: 'Not measured yet' };
-  return { name, text: name === 'down' ? 'Down' : ['Available', service, failing].filter(Boolean).join(' · ') };
+  return { name, text: name === 'down' ? 'Down' : ['Available', service && service.toLowerCase(), failing && failing.toLowerCase()].filter(Boolean).join(', ') };
 }

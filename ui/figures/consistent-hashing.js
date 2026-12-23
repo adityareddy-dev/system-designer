@@ -24,7 +24,7 @@ export const model={
     else svg=box(30,30,300,80,'Hash modulo N',`owner = hash(key) % ${s.n}`);
     const seen=Array(s.n).fill(0);
     svg+=counts.map((n,i)=>text(15+i*(336/s.n),159,`${i}: ${n}`,'fg-small')).join('');
-    svg+=assigned.map((owner,i)=>{const j=seen[owner]++,cols=Math.floor((336/s.n-12)/11);const x=18+owner*(336/s.n)+(j%cols)*11,y=180+Math.floor(j/cols)*10;return dot(keys[i],x,y,'',old[i]!==owner?'is-good':'fg-owner-'+owner).replace('<circle',`<title>${keys[i]} · hash ${hash(keys[i])} · owner ${owner}</title><circle`);}).join('');
+    svg+=assigned.map((owner,i)=>{const j=seen[owner]++,cols=Math.floor((336/s.n-12)/11);const x=18+owner*(336/s.n)+(j%cols)*11,y=180+Math.floor(j/cols)*10;return dot(keys[i],x,y,'',old[i]!==owner?'is-good':'fg-owner-'+owner).replace('<circle',`<title>${keys[i]}, hash ${hash(keys[i])}, owner ${owner}</title><circle`);}).join('');
     const hotOwner=assigned[0];return {svg,caption:`${moved} of 48 keys changed owner. Columns label owner: key count; green keys moved. ${s.hot?`user:0 sends 100 requests to owner ${hotOwner}; it is still one key.`:'Each key sends one request.'}`,stats:{'keys moved':moved,'largest owner':Math.max(...counts),'requests at hot key':s.hot?100:1}};
   }
 };

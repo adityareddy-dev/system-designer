@@ -86,7 +86,9 @@ export function createCamera(world) {
       // Overflow follows the requested focus, clamped to avoid blank space. Other callers keep the start (the users).
       const midX = bw * tz > pw ? Math.max(minX + pw / 2 / tz, Math.min(maxX - pw / 2 / tz, opts.center?.x ?? minX + pw / 2 / tz)) : (minX + maxX) / 2;
       const midY = bh * tz > ph ? Math.max(minY + ph / 2 / tz, Math.min(maxY - ph / 2 / tz, opts.center?.y ?? minY + ph / 2 / tz)) : (minY + maxY) / 2;
-      const to = { x: midX - (P.l - P.r) / 2 / tz, y: midY - (P.t - P.b) / 2 / tz, z: tz };
+      // headroom: space kept above the drawing for a caption, taken only from height the drawing does not use
+      const top = P.t + Math.min(opts.headroom || 0, Math.max(0, ph - bh * tz));
+      const to = { x: midX - (P.l - P.r) / 2 / tz, y: midY - (top - P.b) / 2 / tz, z: tz };
       if (!animate || reduced) { cx = to.x; cy = to.y; z = to.z; tween = null; lastZoomChange = performance.now(); apply(); return; }
       tween = { from: { x: cx, y: cy, z }, to, t: 0, dur: 320 };
     },

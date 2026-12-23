@@ -42,13 +42,12 @@
 .sd-signin:active, .ac-signin-btn:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--ink); }
 .sh-topbar :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
 
+/* small laptops and tablets: still one row, first without the name, then with icons for the sections */
 @media (min-width: 721px) and (max-width: 1140px) {
   .sh-brand-name { display: none; }
-  .sh-nav { position: static; transform: none; margin: 0 auto; }
-  .sh-actions { margin-left: 0; }
   .sh-tab { padding: 8px; }
 }
-@media (max-width: 900px) and (min-width: 721px) {
+@media (max-width: 1010px) and (min-width: 721px) {
   .sh-tab-label { display: block; position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .sh-tab { padding: 8px 14px; }
 }

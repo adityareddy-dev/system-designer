@@ -1,6 +1,7 @@
 // Node views: cream card with a hard shadow, icon, label, load bar, status glyphs, chips; spring placement.
 
-import { PAPER, cardLook, drawPaperLoad, layoutPaperLabels } from './paper.js';
+import { PAPER, cardLook, drawPaperLoad, layoutPaperLabels, placePaperShadow } from './paper.js';
+import { STUDIO } from './daylight.js';
 import { drawE08Load, e08IconSize } from './e08.js';
 import { poolCells } from './pool.js';
 import { outline, HALF } from './geom.js';
@@ -59,7 +60,7 @@ export function makeMini(PIXI, kit, env, type, { faint = false } = {}) {
   const icon = new PIXI.Sprite(tex || PIXI.Texture.EMPTY);
   icon.anchor.set(0.5); icon.width = icon.height = kit.look === 'paper' ? PAPER.icon.size : cardLook(kit.look) ? e08IconSize : 28; icon.y = cardLook(kit.look) ? 0 : iconOffset(shape);
   icon.tint = cardLook(kit.look) ? kit.P.ink : 0xffffff;
-  if(kit.look==='paper'){body.texture=kit.bodyFor(cat,0,type);icon.position.set(PAPER.icon.x,PAPER.icon.y);icon.tint=type.endsWith('-lb')?kit.P.ink:kit.P.card;}
+  if(kit.look==='paper'){body.texture=kit.miniFor(cat,type);icon.position.set(PAPER.icon.x,PAPER.icon.y);icon.tint=type.endsWith('-lb')?kit.P.ink:kit.P.card;}
   c.addChild(icon);
   c.__icon = icon; c.__type = type; c.__cat = cat; c.__shape = shape; c.__body = body; c.__faint = faint && kit.look !== 'paper';
   return c;
@@ -71,7 +72,7 @@ export function refreshMini(kit, c) {
   const tex = kit.icons.get('el.' + c.__type, kit.P.ink);
   if (tex) c.__icon.texture = tex;
   c.__icon.tint = cardLook(kit.look) ? kit.P.ink : 0xffffff;
-  if(kit.look==='paper'){c.__body.texture=kit.bodyFor(c.__cat,0,c.__type);c.__icon.position.set(PAPER.icon.x,PAPER.icon.y);c.__icon.tint=c.__type.endsWith('-lb')?kit.P.ink:kit.P.card;}
+  if(kit.look==='paper'){c.__body.texture=kit.miniFor(c.__cat,c.__type);c.__icon.position.set(PAPER.icon.x,PAPER.icon.y);c.__icon.tint=c.__type.endsWith('-lb')?kit.P.ink:kit.P.card;}
 }
 
 export function createNodeLayer(PIXI, parent, env) {
@@ -89,6 +90,11 @@ export function createNodeLayer(PIXI, parent, env) {
   let mainRegion = null; // most common region; only nodes elsewhere get a region chip
   let selected = null, hovered = null;
   let validation = new Map();
+  let grow = 1;          // how much larger than their smallest size the zoomed-out paper cards are drawn
+  let tall = false;      // whether those cards have room for a line with their number
+  const compactWidths = new Map();
+  const spacing = { list: null, zoom: 0, narrow: false, live: false, grow: 1 };
+  const isPaper = () => env.kit().look === 'paper';
 
   function makeText(text, size, fill, mono = false, weight = '500', wrapW = 116) {
     const t = new PIXI.Text({
@@ -108,7 +114,9 @@ export function createNodeLayer(PIXI, parent, env) {
     const shape = env.shapeOf(cat);
     const v = {
       id: n.id, type: n.type, el, cat, shape, kind: el?.kind || 'compute',
-      x: n.x, y: n.y, tx: n.x, ty: n.y, vx: 0, vy: 0, s: env.reduced() ? 1 : 0.96, vs: 0, fade: 0,
+      x: n.x, y: n.y, tx: n.x, ty: n.y, vx: 0, vy: 0, s: env.reduced() || kit.look === 'paper' ? 1 : 0.96, vs: 0, fade: 0,
+      // height above the desk (1 = just picked up), its speed, the lean while carried and the wait before a first appearance
+      lift: env.reduced() || kit.look !== 'paper' ? 0 : 1.35, vl: 0, tilt: 0, wait: 0, px: n.x, eventPop: 1, paintKey: '',
       appearAt: env.reduced() ? 0 : performance.now() + ([...views.values()].some(o => Math.abs(o.x - n.x) < 90 && Math.abs(o.y - n.y) < 90) ? 160 : 0),
       drag: null, dragUntil: 0, removing: false,
       live: false, tu: 0, du: 0, drawnU: -1, drawnColor: -1, status: 0, down: false, queue: 0, drawnQ: -1, over: 0, pileType: -1,
@@ -162,7 +170,7 @@ export function createNodeLayer(PIXI, parent, env) {
     v.paperReading = makeText('', PAPER.status.size, P.ink, true, PAPER.type.weight);
     v.paperOutline = new PIXI.Graphics();
     v.paperCard = new PIXI.Graphics();
-    v.paperWaiting = makeText('', 11, P.ink, true, PAPER.type.weight);v.paperWaiting.anchor.set(0,.5);
+    v.paperShadow = new PIXI.Graphics();
     v.leader = new PIXI.Graphics();
     v.captionC = new PIXI.Container();
     v.captionC.addChild(v.leader, v.labelBg, v.labelT, v.evidenceBg, v.evidenceT);
@@ -173,8 +181,8 @@ export function createNodeLayer(PIXI, parent, env) {
     v.badgeBg = new PIXI.Graphics(); v.badge.addChild(v.badgeBg);
     v.badgeIcon = new PIXI.Sprite(PIXI.Texture.EMPTY); v.badgeIcon.anchor.set(0.5); v.badgeIcon.width = v.badgeIcon.height = 15;
     v.badge.addChild(v.badgeIcon);
-    c.addChild(v.pulse, v.body, v.lead, v.select, v.paperCard, v.icon, v.busy, v.pool, v.poolT, v.qbar, v.retryG, v.pile, v.statusG, v.valid, v.lock,
-      v.chip, v.regionC, v.badge, v.captionC, v.rejected, v.paperTitle, v.paperUnitsBg, v.paperUnits, v.paperStatus, v.paperReading, v.paperOutline, v.paperWaiting);
+    c.addChild(v.paperShadow, v.pulse, v.body, v.lead, v.select, v.paperCard, v.icon, v.busy, v.pool, v.poolT, v.qbar, v.retryG, v.pile, v.statusG, v.valid, v.lock,
+      v.chip, v.regionC, v.badge, v.captionC, v.rejected, v.paperTitle, v.paperUnitsBg, v.paperUnits, v.paperStatus, v.paperReading, v.paperOutline);
     c.alpha = 0;
     c.scale.set(v.s);
     v.captionC.scale.set(1 / v.s);
@@ -243,10 +251,83 @@ export function createNodeLayer(PIXI, parent, env) {
     if (hovered === v.id) hovered = null;
   }
 
+  // Card size a zoomed-out part needs for its name at the smallest text size, in screen px.
+  function compactWidth(v) {
+    const key=shortName(v)+'|'+(v.units>1?v.units:0);
+    if(!compactWidths.has(key)){
+      const t=makeText(shortName(v),PAPER.detail.namePx,0,false,'700');t.style.wordWrap=false;
+      const units=makeText(v.units>1?`×${v.units}`:'',PAPER.units.size,0,true,'700');
+      const extra=v.units>1?units.width+2*PAPER.units.pad+PAPER.units.gap:0;
+      compactWidths.set(key,Math.max(PAPER.detail.minWidth,t.width+PAPER.detail.glyphPx+24+extra)+4.5);t.destroy();units.destroy();
+    }
+    return compactWidths.get(key);
+  }
+  // Zoomed-out cards grow into the room their neighbours leave, up to a limit, and always keep a stretch of wire between them.
+  // Worked out again only when the zoom, a position, a name, a unit count or the start of the day changes.
+  function growFor(z) {
+    const narrow=!!env.narrow?.();let live=false,same=spacing.list===list&&spacing.zoom===z&&spacing.narrow===narrow;
+    for(const v of list){
+      if(v.live)live=true;
+      if(v.roomX===v.tx&&v.roomY===v.ty&&v.roomUnits===v.units&&v.roomLabel===v.label)continue;
+      v.roomX=v.tx;v.roomY=v.ty;v.roomUnits=v.units;v.roomLabel=v.label;same=false;
+    }
+    if(same&&spacing.live===live)return spacing.grow;
+    spacing.list=list;spacing.zoom=z;spacing.narrow=narrow;spacing.live=live;
+    for(const v of list)v.roomWidth=compactWidth(v);
+    const d=PAPER.detail;let k=narrow?1.25:d.grow,gapY=Infinity;
+    for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){
+      const a=list[i],b=list[j];if(Math.abs(a.tx-b.tx)*z<(a.roomWidth+b.roomWidth)/2+12)gapY=Math.min(gapY,Math.abs(a.ty-b.ty)*z);
+    }
+    // While the day runs each card opens one more line for its number, unless the row below is too close.
+    tall=gapY>=d.height+d.reading+22;
+    const h=d.height+4.5+(tall&&live?d.reading:0);
+    for(let i=0;i<list.length&&k>1;i++)for(let j=i+1;j<list.length;j++){
+      const a=list[i],b=list[j],dx=Math.abs(a.tx-b.tx)*z,dy=Math.abs(a.ty-b.ty)*z;
+      k=Math.min(k,Math.max((dx-d.air)/((a.roomWidth+b.roomWidth)/2),(dy-d.airY)/h));
+    }
+    return spacing.grow=Math.max(1,k);
+  }
   function paintPaper(v) {
     v.paperShortName=shortName(v);v.paperZoom=env.zoom?.()||1;
-    v.paperCompact=v.paperZoom*Math.abs(v.c.scale.x||1)<PAPER.detail.fullZoom;
-    v.paperSelected=selected===v.id;drawPaperLoad(v,env.kit());v.select.visible=false;
+    v.paperCompact=v.paperZoom*Math.abs(v.c.scale.x||1)<PAPER.detail.fullZoom;v.paperGrow=grow;v.paperTall=tall;
+    v.paperSelected=selected===v.id;
+    // A card is only drawn again when something it shows has changed.
+    const strong=!!env.highContrast?.(),key=[strong,v.paperZoom.toFixed(4),v.paperCompact?grow.toFixed(3)+tall:1,v.c.scale.x,v.paperSelected,v.live,v.live?v.du.toFixed(3):0,v.status,v.down,Math.round(v.queue),Math.round(v.failRps||0),Math.round(v.outRps||0),v.units,v.label,v.event?.id,v.eventPop.toFixed(2),v.fontKey|0].join();
+    if(key!==v.paintKey){drawPaperLoad(v,env.kit(),strong);v.paintKey=key;}
+    v.busy.visible=true;v.select.visible=v.qbar.visible=v.pile.visible=v.lead.visible=v.chip.visible=false;
+    v.lock.visible=!v.paperCompact&&v.locked&&!v.live;
+    v.regionC.visible=!v.paperCompact&&multiRegion&&v.region!==mainRegion&&!v.event;
+    placePaperShadow(v,env.light?.()||STUDIO,v.lift,1/Math.min(1,v.paperZoom));
+  }
+
+  // Parts have weight. One that is picked up rises, its shadow opens and it leans into the move; let go, it drops,
+  // lands with one small bounce and its shadow snaps shut. An overloaded part rattles until it recovers.
+  function stepPaper(v, dt, reduced, time) {
+    const L=PAPER.lift,u=1/Math.min(1,env.zoom?.()||1);
+    if(reduced){v.lift=v.drag?L.drag:0;v.vl=0;v.tilt=0;v.eventPop=1;v.c.rotation=v.down?-.035:0;v.c.alpha=Math.min(1,v.c.alpha+dt/120);v.c.position.set(v.x,v.y-v.lift*L.px*u);return;}
+    const goal=v.drag?L.drag:0;
+    if(v.lift!==goal||v.vl){
+      let rem=Math.min(dt,400)/1000;
+      while(rem>0){
+        const h=Math.min(rem,.004);v.vl+=(-L.k*(v.lift-goal)-L.c*v.vl)*h;v.lift+=v.vl*h;rem-=h;
+        if(!v.drag&&v.lift<=0){const hit=-v.vl;v.lift=0;v.vl=hit>2.5&&!v.bounced?hit*.9:0;if(!v.bounced){v.bounced=true;env.onLand?.(v,hit);v.quietLanding=false;}if(!v.vl)break;}
+      }
+      if(Math.abs(v.lift-goal)<.004&&Math.abs(v.vl)<.05){v.lift=goal;v.vl=0;}
+    }
+    if(v.drag)v.bounced=false;
+    const speedX=dt>0?(v.x-v.px)/dt/u:0;v.px=v.x;
+    const lean=v.drag?Math.max(-.075,Math.min(.075,speedX*.05)):v.down?-.035:0;
+    v.tilt+=(lean-v.tilt)*(1-Math.exp(-dt/70));if(Math.abs(v.tilt-lean)<.0005)v.tilt=lean;
+    if(v.eventPop!==1){v.eventPop=Math.min(1,v.eventPop+dt/220);}
+    let shakeX=0,shakeR=0;
+    if(v.live&&v.status===3){
+      const a=Math.max(.7,Math.min(1.5,.7+(v.du-1)*.35)),p=v.eventPhase*9;
+      shakeR=(Math.sin(time*.052+p)*.0065+Math.sin(time*.083+p*2)*.004)*a;shakeX=Math.sin(time*.071+p)*.9*a*u;
+    }
+    const now=performance.now(),since=now-v.shoveAt;
+    if(since<200)shakeX+=Math.sin(since/200*Math.PI*3)*(1-since/200)*5*u*v.shoveDir;
+    v.c.rotation=v.tilt+shakeR;
+    v.c.position.set(v.x+shakeX,v.y-v.lift*L.px*u);
   }
 
   function drawBusy(v, P) {
@@ -313,7 +394,8 @@ export function createNodeLayer(PIXI, parent, env) {
   }
 
   function step(v, dt, now, P, reduced, time) {
-    if (now < v.appearAt && !reduced) { v.c.alpha = 0; return; }
+    if (v.wait > 0) { v.wait = reduced ? 0 : v.wait - dt; if (v.wait > 0) return; }
+    if (now < v.appearAt && !reduced && !isPaper()) { v.c.alpha = 0; return; }
     // placement spring
     if (v.drag) {
       v.x = v.drag.x; v.y = v.drag.y; v.vx = v.vy = 0;
@@ -333,6 +415,8 @@ export function createNodeLayer(PIXI, parent, env) {
         v.x = v.tx; v.y = v.ty; v.vx = v.vy = 0;
       }
     }
+    if (isPaper()) stepPaper(v, dt, reduced, time);
+    else {
     // A part that takes a hit jumps a few pixels for a moment; a reduced-motion player gets no movement at all.
     let sx = 0, sy = 0;
     if (!reduced && now - v.shoveAt < SHOVE_MS) {
@@ -351,12 +435,13 @@ export function createNodeLayer(PIXI, parent, env) {
       v.c.scale.set(v.s);
       if (v.c.alpha < 1) v.c.alpha = Math.min(1, v.c.alpha + dt / 120);
     }
+    }
 
     // live load
     if (v.live) {
       v.du = reduced ? v.tu : v.du + (v.tu - v.du) * (1 - Math.exp(-dt / 140));
       const color = barColor(P, v.status, v.down);
-      if (Math.abs(v.du - v.drawnU) > 0.004 || color !== v.drawnColor) drawBusy(v, P);
+      if (!isPaper() && (Math.abs(v.du - v.drawnU) > 0.004 || color !== v.drawnColor)) drawBusy(v, P);
       const over = v.down || v.tu > 1 || v.status >= 3;
       if (over && !reduced) {
         const k = 0.5 + 0.5 * Math.sin(time * 0.001 * Math.PI * 2 * 1.2);
@@ -364,7 +449,7 @@ export function createNodeLayer(PIXI, parent, env) {
       } else v.busy.alpha = 1;
       if (v.kind === 'queue' && !cardLook(env.kit().look)) drawQueue(v, P, dt, reduced);
       // waiting pile at the input of an overloaded element
-      const count = v.over > 0.01 ? Math.min(6, Math.ceil(v.over * 6)) : 0;
+      const count = v.over > 0.01 && !isPaper() ? Math.min(6, Math.ceil(v.over * 6)) : 0;
       v.pile.visible = count > 0;
       if (count) {
         for (let i = 0; i < 6; i++) {
@@ -391,7 +476,7 @@ export function createNodeLayer(PIXI, parent, env) {
   return {
     views,
     get list() { return list; },
-    get moving() { return dying.length > 0 || list.some(v => v.s !== 1 || v.vs !== 0 || v.x !== v.tx || v.y !== v.ty); },
+    get moving() { return dying.length > 0 || list.some(v => v.s !== 1 || v.vs !== 0 || v.x !== v.tx || v.y !== v.ty || v.wait > 0 || (v.lift !== 0 && !v.drag) || v.vl !== 0); },
     get selected() { return selected; },
     get hovered() { return hovered; },
     sync(graph) {
@@ -404,11 +489,12 @@ export function createNodeLayer(PIXI, parent, env) {
       for (const [r, c] of regions) if (c > best || (c === best && r < main)) { best = c; main = r; }
       const mrChanged = mr !== multiRegion || main !== mainRegion;
       multiRegion = mr; mainRegion = main;
+      const fresh = [];
       for (const n of graph?.nodes || []) {
         seen.add(n.id);
         let v = views.get(n.id);
         if (v && v.type !== n.type) { remove(v); v = null; }
-        if (!v) { create(n); changed = true; }
+        if (!v) { fresh.push(create(n)); changed = true; }
         else {
           if (v.drag && v.dragUntil) { v.drag = null; v.dragUntil = 0; } // the build answered our dragend
           const moved = n.x !== v.tx || n.y !== v.ty;
@@ -419,6 +505,11 @@ export function createNodeLayer(PIXI, parent, env) {
       }
       for (const v of [...views.values()]) if (!seen.has(v.id)) { remove(v); changed = true; }
       list = [...views.values()];
+      // A whole design is laid out on the desk part by part, left to right; a single part just drops.
+      if (isPaper() && !env.reduced() && fresh.length > 2) {
+        const gap = Math.min(34, 300 / fresh.length);
+        fresh.sort((a, b) => a.x - b.x || a.y - b.y).forEach((v, i) => { v.wait = i * gap; v.quietLanding = true; });
+      }
       for (const v of list) {
         const lv = validation.get(v.id);
         v.valid.visible = !!lv;
@@ -428,13 +519,20 @@ export function createNodeLayer(PIXI, parent, env) {
     },
     update(dt, now, time) {
       const P = env.kit().P;
-      const reduced = env.reduced();
+      const reduced = env.reduced(), paper = isPaper();
+      if (paper) {
+        const goal = growFor(env.zoom?.() || 1);
+        grow = reduced || dt >= 400 || Math.abs(goal - grow) < .002 ? goal : grow + (goal - grow) * (1 - Math.exp(-dt / 80));
+      }
       for (const v of list) {
         step(v, dt, now, P, reduced, time);
         v.captionC.scale.set(1 / Math.max(.01, v.c.scale.x));
+        // Captions stay level while their card leans or rattles.
+        v.captionC.rotation = -v.c.rotation;
       }
       // Keep names and facts in their own caption lanes.
       for (const v of list) {
+        if (paper) { paintPaper(v); continue; }
         v.labelT.scale.set(labelK);
         const detail = detailZoom || selected === v.id;
         v.chip.visible = detail && v.units > 1;
@@ -449,8 +547,7 @@ export function createNodeLayer(PIXI, parent, env) {
         v.statusG.visible = e08 || (v.live && v.status > 0);
         if (!e08 && !detailZoom) { v.statusG.context = env.kit().glyphs.status[v.status]; v.statusG.scale.set(Math.max(1, labelK * .7)); }
         else v.statusG.scale.set(1);
-        if (env.kit().look === 'paper') paintPaper(v);
-        else {v.paperReading.visible=v.paperWaiting.visible=false;v.paperOutline.clear();if (e08) drawE08Load(v, env.kit(), time, reduced);}
+        v.paperReading.visible=false;v.paperOutline.clear();v.paperShadow.clear();v.shadowKey='';if (e08) drawE08Load(v, env.kit(), time, reduced);
 
       }
       for (let i = dying.length - 1; i >= 0; i--) {
@@ -609,35 +706,38 @@ export function createNodeLayer(PIXI, parent, env) {
     },
     // Live values from the flow frame; pass live = false to hide them (build phase).
     setLive(v, live, util = 0, status = 0, queue = 0, over = 0, pileType = -1, failRps = 0) {
-      const recovering = live && failRps < .5 && v.failRps > .5;
-      if (recovering) v.recoverUntil = performance.now() + 1000;
+      const now = performance.now();
+      if (live && failRps < .5 && v.failRps > .5) v.recoverUntil = now + 1000;
+      // A part celebrates once for each outage, after it has held for a moment. A breaker that flickers stays calm.
+      if (live && failRps > .5) v.failedAt = now;
+      else if (live && v.failedAt && now - v.failedAt > 800) { v.failedAt = 0; if (isPaper() && !env.reduced()) { v.vl = 9; env.onRecover?.(v); } }
       v.failRps = failRps;
-      const recovered = performance.now() < (v.recoverUntil || 0);
+      const recovered = now < (v.recoverUntil || 0);
       v.evidenceT.visible = live && ((!cardLook(env.kit().look) && failRps > .5) || queue > 1 || recovered || v.kind === 'queue' || v.telemetry?.retryRps > .5);
       v.evidenceT.text = failRps > .5 ? `× ${count(failRps)}/s rejected` : queue > 1 ? `${Math.round(queue).toLocaleString('en-US')} waiting` : recovered ? 'Requests recovered' : '';
       if (live && v.kind === 'queue' && v.telemetry) v.evidenceT.text = queuePressure(v.telemetry).text;
       else if (live && v.telemetry?.retryRps > .5) v.evidenceT.text += `\n↶ ${count(v.telemetry.retryRps)}/s retry`;
       v.evidenceT.style.fill = cardLook(env.kit().look) ? env.kit().P.text2 : (v.kind === 'queue' && queuePressure(v.telemetry).late) || failRps > .5 ? env.kit().P.bad : recovered ? env.kit().P.ok : env.kit().P.warn;
       if (!live) {
-        v.queue = v.over = 0; v.pileType = -1; v.down = false; v.status = 0; v.recoverUntil = 0; v.isLead = false;
+        v.queue = v.over = 0; v.pileType = -1; v.down = false; v.status = 0; v.recoverUntil = v.failedAt = 0; v.isLead = false;
         if (v.live) {
           v.live = false; v.busy.clear(); v.drawnU = -1; v.drawnColor = -1; v.statusG.visible = false;
           v.pile.visible = false; v.qbar.visible = false; v.icon.alpha = 1; v.body.texture = env.kit().bodyTex[v.cat]; v.icon.tint = cardLook(env.kit().look) ? env.kit().P.ink : 0xffffff; v.rejected.visible = false; v.tu = v.du = 0;
         }
         return;
       }
-      if (!v.live) { v.live = true; v.qbar.visible = v.kind === 'queue'; v.drawnQ = -1; v.statusG.visible = cardLook(env.kit().look) || status > 0; }
+      if (!v.live) { v.live = true; v.qbar.visible = v.kind === 'queue'; v.drawnQ = -1; }
       v.tu = util;
       const down = status === 4;
       if (status !== v.status || down !== v.down) {
         v.status = status; v.down = down; v.statusAt = nowForStatus();
         if (!cardLook(env.kit().look)) v.statusG.context = env.kit().glyphs.status[Math.min(4, status)];
         v.icon.alpha = 1;
-        v.body.texture = env.kit().bodyFor?.(v.cat, status) || (down || status >= 3 ? env.kit().downTex : env.kit().bodyTex[v.cat]);
+        v.body.texture = env.kit().bodyFor?.(v.cat, status, v.type) || (down || status >= 3 ? env.kit().downTex : env.kit().bodyTex[v.cat]);
         v.icon.tint = cardLook(env.kit().look) ? (down ? env.kit().P.text3 : env.kit().P.ink) : 0xffffff;
         if (!down && status >= 3 || down) { v.shoveAt = performance.now(); v.shoveDir = -v.shoveDir; }
       }
-      v.statusG.visible = cardLook(env.kit().look) || status > 0;
+      v.statusG.visible = isPaper() ? status >= 3 : cardLook(env.kit().look) || status > 0;
       if (!cardLook(env.kit().look)) v.statusG.alpha = 1;
       v.queue = queue; v.over = over; v.pileType = pileType;
     },
@@ -645,7 +745,7 @@ export function createNodeLayer(PIXI, parent, env) {
     setLead(id) { for (const v of list) v.isLead = v.id === id; },
     setSelection(id) {
       selected = id;
-      for (const v of list) { v.select.visible = v.id === id; showLabel(v); }
+      for (const v of list) { v.select.visible = v.id === id && !isPaper(); showLabel(v); }
     },
     setHover(id) { hovered = id; if (tiny) for (const v of list) showLabel(v); },
     setValidation(map) {
@@ -659,7 +759,8 @@ export function createNodeLayer(PIXI, parent, env) {
     },
     setEvent(v, ev) {
       // ev: { color, iconId } | null
-      v.event = ev;
+      if (ev && v.event?.id !== ev.id) v.eventPop = env.reduced() ? 1 : .2;
+      v.event = ev; v.paintKey = '';
       const kit = env.kit();
       if (ev) {
         v.badge.visible = true;
@@ -675,7 +776,7 @@ export function createNodeLayer(PIXI, parent, env) {
       for (const v of list) {
         if (!id || id === 'el.' + v.type) {
           const t = kit.icons.get('el.' + v.type, kit.P.ink);
-          if (t) { v.icon.texture = t; v.icon.width = v.icon.height = cardLook(kit.look) ? e08IconSize : 28; }
+          if (t) { v.icon.texture = t; v.icon.width = v.icon.height = cardLook(kit.look) ? e08IconSize : 28; v.paintKey = ''; }
         }
         if (v.event && (!id || id === v.event.iconId)) {
           const t = kit.icons.get(v.event.iconId, v.event.color);
@@ -687,7 +788,7 @@ export function createNodeLayer(PIXI, parent, env) {
       this.captionKey = null;
       const P = kit.P;
       for (const v of [...list, ...dying]) {
-        v.paperCard.clear();v.body.visible=true;v.paperTitle.visible=false;v.paperUnits.visible=v.paperUnitsBg.visible=false;v.renderWidth=kit.look==='paper'?PAPER.body.width:null;v.renderHeight=kit.look==='paper'?PAPER.body.height:null;
+        v.paintKey='';v.shadowKey='';v.paperShadow.clear();v.c.rotation=0;v.paperCard.clear();v.body.visible=true;v.paperTitle.visible=false;v.paperUnits.visible=v.paperUnitsBg.visible=false;v.renderWidth=kit.look==='paper'?PAPER.body.width:null;v.renderHeight=kit.look==='paper'?PAPER.body.height:null;
         v.valid.position.set(HALF-7,-HALF+7);v.lock.position.set(-HALF+9,-HALF+20);v.regionC.position.set(0,-HALF-12);
         v.labelT.visible=kit.look!=='paper';
         v.paperTitle.visible = v.paperStatus.visible = kit.look === 'paper';
@@ -727,12 +828,12 @@ export function createNodeLayer(PIXI, parent, env) {
     redrawAll() { for (const v of list) { v.drawnU = -1; v.drawnColor = -1; } },
     // Hides nodes outside the world rectangle (cheap culling; their state keeps updating).
     cull(x0, y0, x1, y1) {
-      for (const v of list) v.c.visible = v.x + (env.kit().look==='paper'?(v.renderWidth||PAPER.body.width)/2:90) > x0 && v.x - (env.kit().look==='paper'?(v.renderWidth||PAPER.body.width)/2:90) < x1 && v.y + (env.kit().look==='paper'?(v.renderHeight||PAPER.body.height)/2+4:90) > y0 && v.y - (env.kit().look==='paper'?(v.renderHeight||PAPER.body.height)/2+4:90) < y1;
+      for (const v of list) v.c.visible = !(v.wait > 0) && v.x + (env.kit().look==='paper'?(v.renderWidth||PAPER.body.width)/2:90) > x0 && v.x - (env.kit().look==='paper'?(v.renderWidth||PAPER.body.width)/2:90) < x1 && v.y + (env.kit().look==='paper'?(v.renderHeight||PAPER.body.height)/2+4:90) > y0 && v.y - (env.kit().look==='paper'?(v.renderHeight||PAPER.body.height)/2+4:90) < y1;
     },
     // Keep names readable through zoom and part entry motion.
     setLabelScale(z) {
       detailZoom = z >= 1.05;
-      for (const v of list) { v.icon.width = v.icon.height = cardLook(env.kit().look) ? e08IconSize : detailZoom ? 28 : Math.max(28, 16 / Math.max(.01, z)); v.evidenceT.scale.set(1 / Math.max(.01, z)); }
+      for (const v of list) { if (!isPaper()) v.icon.width = v.icon.height = cardLook(env.kit().look) ? e08IconSize : detailZoom ? 28 : Math.max(28, 16 / Math.max(.01, z)); v.evidenceT.scale.set(1 / Math.max(.01, z)); }
       const px = 13;
       const k = Math.max(1, px / ((cardLook(env.kit().look) ? 14 : 12) * Math.max(0.01, z)));
       if ((z < .65) !== compact) { compact = z < .65; for (const v of list) showLabel(v); }
@@ -740,6 +841,17 @@ export function createNodeLayer(PIXI, parent, env) {
       if (Math.abs(k - labelK) < 0.0001) return;
       labelK = k;
       for (const v of list) v.labelT.scale.set(k);
+    },
+    // Paper names keep a fixed size on screen while zoomed out, so their sharpness follows the card size instead of the zoom.
+    setPaperResolution(screen) {
+      if (!isPaper()) return;
+      for (const v of list) {
+        const want = v.paperCompact ? screen * grow : screen * Math.max(1, v.paperZoom || 1);
+        const r = Math.max(2, Math.min(4, Math.ceil(want * 2) / 2));
+        if (r === v.paperRes) continue;
+        v.paperRes = r;
+        for (const t of [v.paperTitle, v.paperStatus, v.paperReading, v.paperUnits, v.evidenceT]) t.resolution = r;
+      }
     },
     setTextResolution(r) {
       if (r === textRes) return;
@@ -751,7 +863,11 @@ export function createNodeLayer(PIXI, parent, env) {
       }
     },
     refreshLabels() {
-      for (const v of list) { const s = v.labelT.text; v.labelT.text = s + ' '; v.labelT.text = s; }
+      compactWidths.clear();spacing.list=null;
+      for (const v of list) {
+        const s = v.labelT.text; v.labelT.text = s + ' '; v.labelT.text = s;
+        v.paperTitle.text = ''; v.paperUnits.text = ''; v.fontKey = (v.fontKey | 0) + 1;
+      }
     },
     hit(x, y, tol = 0) {
       const paper = env.kit().look === 'paper';
@@ -780,13 +896,7 @@ export function createNodeLayer(PIXI, parent, env) {
     },
     minimumPaperZoom() {
       if(env.kit().look!=='paper')return 0;
-      const sizes=list.map(v=>{
-        const t=makeText(shortName(v),PAPER.detail.namePx,0,false,'700');t.style.wordWrap=false;
-        const units=makeText(v.units>1?`×${v.units}`:'',PAPER.units.size,0,true,'700');
-        const extra=v.units>1?units.width+2*PAPER.units.pad+PAPER.units.gap:0;
-        const width=Math.max(PAPER.detail.minWidth,t.width+PAPER.detail.glyphPx+24+extra)+4.5;t.destroy();units.destroy();
-        return {v,width,height:PAPER.detail.height+4.5};
-      });
+      const sizes=list.map(v=>({v,width:compactWidth(v),height:PAPER.detail.height+4.5}));
       let min=0;
       for(let i=0;i<sizes.length;i++)for(const b of sizes.slice(i+1)){
         const a=sizes[i],dx=Math.abs(a.v.tx-b.v.tx),dy=Math.abs(a.v.ty-b.v.ty);

@@ -11,6 +11,8 @@ import { renderReflection } from './reflection.js';
 import { h, iconEl, fmtNum, fmtUsd, fmtMs, fmtPct, clockLabel, minuteLabel, fill, approx } from './util.js';
 import { eventDescription } from './event-copy.js';
 import { renderCorrectness } from './correctness.js';
+import { MARK } from './hud.js';
+import { daylight, cssHex, SKY_HOURS } from '../../render/daylight.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const svg = (tag, attrs = {}, ...kids) => {
@@ -156,11 +158,14 @@ export function verdictLine(result, catalog, problem) {
 
 export function dial(total) {
   const r = 54, C = 2 * Math.PI * r;
-  const arc = svg('circle', { cx: 70, cy: 70, r, fill: 'none', 'stroke-width': 10, 'stroke-linecap': 'round', class: 'pl-dial-arc', transform: 'rotate(-90 70 70)', 'stroke-dasharray': `0 ${C}` });
+  const arc = svg('circle', { cx: 70, cy: 70, r, fill: 'none', 'stroke-width': 14, class: 'pl-dial-arc', transform: 'rotate(-90 70 70)', 'stroke-dasharray': `0 ${C}` });
   const num = h('div', { class: 'pl-dial-n pl-display' + (total >= 1000 ? ' pl-dial-n--4' : ''), text: '0' });
+  // the band is drawn like everything else on the page: colour inside two ink lines, with a tick where the score stops
+  const ring = (at) => svg('circle', { cx: 70, cy: 70, r: at, fill: 'none', class: 'pl-dial-edge' });
+  const tick = (part) => svg('path', { d: 'M70 9V23', class: 'pl-dial-edge', transform: `rotate(${part * 360} 70 70)` });
   const root = h('div', { class: 'pl-dial', role: 'img', 'aria-label': `Score ${total} out of 1000` },
-    svg('svg', { viewBox: '0 0 140 140', width: 140, height: 140 }, svg('circle', { cx: 70, cy: 70, r, fill: 'none', 'stroke-width': 10, class: 'pl-dial-track' }), arc),
-    h('div', { class: 'pl-dial-c' }, num, h('div', { class: 'pl-dial-of' }, 'points', h('br'), 'out of 1,000')));
+    svg('svg', { viewBox: '0 0 140 140', width: 140, height: 140 }, svg('circle', { cx: 70, cy: 70, r, fill: 'none', 'stroke-width': 14, class: 'pl-dial-track' }), arc, ring(47), ring(61), tick(0), tick(total / 1000)),
+    h('div', { class: 'pl-dial-c' }, num, h('div', { class: 'pl-dial-of' }, 'points', h('span', { class: 'pl-dial-max' }, 'out of 1,000'))));
   const set = (v) => { num.textContent = Math.round(v).toLocaleString('en-US'); arc.setAttribute('stroke-dasharray', `${(v / 1000) * C} ${C}`); };
   set(total);
   return root;
@@ -176,47 +181,70 @@ function sloCard({ key, title, iconId, pts, max, lines, ok, target, actual, flag
     h('ul', { class: 'pl-slo-why' }, lines.map((l) => h('li', {}, l))));
 }
 
-function timeline(result, catalog, onMarker) {
-  const W = 720, H = 150, padL = 8, padR = 8, top = 22, bot = 22;
-  const x = (ms) => padL + (ms / 86400000) * (W - padL - padR);
+// One word for the whole day, stamped on the report. The headline under it goes on from there.
+export function stampWord(result, problem, warm) {
+  if (result.passed) return warm ? 'Warmed up' : 'Held';
+  const c = result.checks || {}, a = result.slo.availability;
+  if (a.actual <= 0.001) return 'Broke';
+  if (c.availability === false || (c.availability == null && a.actual < a.target)) return 'Broke';
+  if (c.latency === false || result.slo.latency.shareOk < latBarOf(problem)) return 'Too slow';
+  if (c.safety === false || result.score.safety < 150) return 'Data at risk';
+  return 'Over budget';
+}
+
+// The four bars of the day, read the same way as the ones on the run bar.
+function barsRow(items) {
+  return h('ul', { class: 'pl-bars', 'aria-label': 'The four bars' }, items.map(({ name, value, need, state, points }) => {
+    const mark = h('span', { class: 'pl-ic pl-m-mark', 'aria-hidden': 'true' });
+    mark.innerHTML = MARK[state] || '';
+    return h('li', { class: 'pl-reading', 'data-state': state }, mark, h('span', { class: 'pl-bar-name' }, name, h('span', { class: 'sh-hidden', text: state === 'ok' ? ', met' : state === 'bad' ? ', missed' : ', not measured' })),
+      h('b', { class: 'pl-bar-v', text: value }), h('span', { class: 'pl-bar-need', text: need }), points ? h('span', { class: 'pl-bar-pts', text: points }) : null);
+  }));
+}
+
+// The whole day on one strip, drawn like the strip on the run bar: requests that came in, the part of them that was answered
+// in mint, the rest in striped tomato, and the light of the hour behind them.
+function timeline(result, catalog, onMarker, minutes) {
+  // a phone and the two-column sheet on a big screen have a narrower column for it
+  const narrow = globalThis.innerWidth < 720, big = globalThis.innerWidth >= 1700;
+  const W = narrow ? 400 : big ? 860 : 1200, H = narrow ? 176 : big ? 400 : 210, top = narrow ? 44 : 48, bot = 30, base = H - bot, DAY = 1440;
+  const x = (min) => (min / DAY) * W;
   const root = h('div', { class: 'pl-tl' });
-  const s = svg('svg', { viewBox: `0 0 ${W} ${H}`, class: 'pl-tl-svg', role: 'img', 'aria-label': 'Traffic across the day with failed minutes in red stripes' });
-  const defs = svg('defs', {}, (() => {
-    const p = svg('pattern', { id: 'pl-stripe', width: 6, height: 6, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' });
-    p.append(svg('rect', { width: 6, height: 6, class: 'pl-tl-bad-bg' }), svg('rect', { width: 2.5, height: 6, class: 'pl-tl-bad-fg' }));
-    return p;
-  })());
-  s.append(defs);
-  const tl = result.timeline || [];
-  const maxRps = Math.max(1, ...tl.map((t) => t.offeredRps));
-  const y = (v) => top + (1 - v / maxRps) * (H - top - bot);
-  const areaPath = (key) => {
-    if (!tl.length) return '';
-    let d = `M ${x(0)} ${H - bot}`;
-    tl.forEach((t, i) => { d += ` L ${x((i + 0.5) * 3600000)} ${y(t[key])}`; });
-    return d + ` L ${x(86400000)} ${H - bot} Z`;
-  };
-  for (let hr = 0; hr <= 24; hr += 3) {
-    s.append(svg('line', { x1: x(hr * 3600000), x2: x(hr * 3600000), y1: top, y2: H - bot, class: 'pl-tl-grid' }));
-    const t = svg('text', { x: x(hr * 3600000), y: H - 6, class: 'pl-tl-axis', 'text-anchor': hr === 0 ? 'start' : hr === 24 ? 'end' : 'middle' });
-    t.textContent = String(hr).padStart(2, '0') + ':00'; s.append(t);
-  }
-  s.append(svg('path', { d: areaPath('offeredRps'), class: 'pl-tl-offered' }), svg('path', { d: areaPath('successRps'), class: 'pl-tl-success' }));
-  // failed runs
+  const s = svg('svg', { viewBox: `0 0 ${W} ${H}`, class: 'pl-tl-svg', role: 'img', 'aria-label': 'Traffic across the day. Answered requests are solid, requests that were turned away are striped' });
+  const stripe = svg('pattern', { id: 'pl-stripe', width: 7, height: 7, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, svg('rect', { width: 7, height: 7, class: 'pl-tl-bad-bg' }), svg('rect', { width: 2, height: 7, class: 'pl-tl-bad-fg' }));
+  const sky = svg('linearGradient', { id: 'pl-sky' }, ...SKY_HOURS.map((at) => svg('stop', { offset: at / 24, 'stop-color': cssHex(daylight(at * 3600000).paper) })));
+  s.append(svg('defs', {}, stripe, sky));
+  // per minute when the day is at hand, per hour for a saved result
+  const hourly = result.timeline || [], step = minutes ? 4 : 60;
+  const mean = (list, at) => { let sum = 0, n = 0; for (let m = at; m < Math.min(DAY, at + step); m++) { sum += list[m] || 0; n++; } return n ? sum / n / 60 : 0; };
+  const points = minutes
+    ? Array.from({ length: DAY / step }, (_, i) => [i * step + step / 2, mean(minutes.offered, i * step), mean(minutes.served, i * step)])
+    : hourly.map((t, i) => [(i + 0.5) * 60, t.offeredRps, t.successRps]);
+  const most = Math.max(1, ...points.map((p) => p[1])) * 1.04;
+  const y = (v) => base - (Math.min(v, most) / most) * (base - top);
+  const line = (k) => points.map((p, i) => `${i ? 'L' : 'M'}${x(p[0]).toFixed(1)} ${y(k === 2 ? Math.min(p[1], p[2]) : p[1]).toFixed(1)}`).join('');
+  const area = (k) => points.length ? `M0 ${base}L0 ${y(k === 2 ? Math.min(points[0][1], points[0][2]) : points[0][1]).toFixed(1)}${line(k).replace('M', 'L')}L${W} ${y(k === 2 ? Math.min(points.at(-1)[1], points.at(-1)[2]) : points.at(-1)[1]).toFixed(1)}L${W} ${base}Z` : '';
+  s.append(svg('rect', { width: W, height: base, fill: 'url(#pl-sky)' }));
+  s.append(svg('path', { d: area(1), fill: 'url(#pl-stripe)', class: 'pl-tl-lost' }), svg('path', { d: area(2), class: 'pl-tl-success' }), svg('path', { d: line(1), class: 'pl-tl-offered' }));
+  // the minutes below target, as a bar on the ruler
   const m = result.minuteSuccess || [];
   let start = -1;
-  const flush = (end) => { if (start >= 0) { s.append(svg('rect', { x: x(start * 60000), y: top, width: Math.max(2, x(end * 60000) - x(start * 60000)), height: H - top - bot, fill: 'url(#pl-stripe)', class: 'pl-tl-fail' })); start = -1; } };
+  const flush = (end) => { if (start >= 0) { s.append(svg('rect', { x: x(start), y: base, width: Math.max(3, x(end) - x(start)), height: 7, class: 'pl-tl-fail' })); start = -1; } };
   m.forEach((v, i) => { if (v < 0.97) { if (start < 0) start = i; } else flush(i); });
   flush(m.length);
-  root.append(s);
+  s.append(svg('path', { d: `M0 ${base}H${W}`, class: 'pl-tl-rule' }));
+  for (let hr = 0; hr <= 24; hr += narrow ? 6 : 3) {
+    const t = svg('text', { x: hr === 24 ? W - 8 : x(hr * 60) + (hr ? 0 : 8), y: H - 6, class: 'pl-tl-axis', 'text-anchor': hr === 0 ? 'start' : hr === 24 ? 'end' : 'middle' });
+    t.textContent = String(hr).padStart(2, '0') + ':00'; s.append(t);
+  }
+  const frame = h('div', { class: 'pl-tl-frame' }, s);
   (result.events || []).forEach((ev, i) => {
-    const def = catalog.eventById.get(ev.id);
-    const b = h('button', { class: 'pl-tl-mark', type: 'button', style: { left: (x(ev.atMs) / W) * 100 + '%' }, 'aria-label': `${def?.name || ev.id} at ${clockLabel(ev.atMs)}: jump to the story`, title: `${def?.name || ev.id} · ${clockLabel(ev.atMs)}`, onClick: () => onMarker(i) }, iconEl('ev.' + ev.id, 16));
-    root.append(b);
+    const def = catalog.eventById.get(ev.id), at = ev.atMs / 86400000;
+    frame.append(h('button', { class: 'pl-tl-mark' + (at > 0.93 ? ' pl-tl-mark--left' : ''), type: 'button', style: { left: at * 100 + '%', '--foot': (bot / H) * 100 + '%' }, 'aria-label': `${def?.name || ev.id} at ${clockLabel(ev.atMs)}: jump to the story`, title: `${def?.name || ev.id}, ${clockLabel(ev.atMs)}`, onClick: () => onMarker(i) }, iconEl('ev.' + ev.id, 16)));
   });
-  root.append(h('div', { class: 'pl-tl-key' },
-    h('span', {}, h('i', { class: 'pl-key pl-key--offered' }), 'Requests offered'), h('span', {}, h('i', { class: 'pl-key pl-key--ok' }), 'Served'),
-    h('span', {}, h('i', { class: 'pl-key pl-key--bad' }), 'Failed minutes (striped)')));
+  root.append(frame, h('div', { class: 'pl-tl-key' },
+    h('span', {}, h('i', { class: 'pl-key pl-key--offered' }), 'Requests that came in'), h('span', {}, h('i', { class: 'pl-key pl-key--ok' }), 'Answered'),
+    h('span', {}, h('i', { class: 'pl-key pl-key--bad' }), 'Turned away'), m.some((v) => v < 0.97) ? h('span', {}, h('i', { class: 'pl-key pl-key--fail' }), 'Minutes below target') : null));
   return root;
 }
 
@@ -238,15 +266,16 @@ function eventStory(ev, i, result, catalog, demanding = false) {
   const card = h('article', { class: 'pl-story', id: 'pl-ev-' + i, tabindex: '-1' },
     h('header', { class: 'pl-story-head' }, iconEl('ev.' + ev.id, 28, 'pl-ic pl-story-ic'),
       h('div', {}, h('b', { text: ev.name || def?.name || ev.id }), h('div', { class: 'pl-muted pl-small', text: `${clockLabel(ev.atMs)} to ${clockLabel(ev.endMs || ev.atMs)}` }))),
-    h('div', { class: 'pl-story-body' },
-      ev.durations ? h('p', { class: 'pl-muted', text: `Ramp: ${duration(ev.durations.rampSec)}. Spike duration at peak: ${duration(ev.durations.spikeSec)}. Traffic recovery duration: ${duration(ev.durations.recoverySec)} to return to normal. Overload duration: ≈ ${Math.round(ev.durations.overloadSec / 60)} min on the most overloaded part during the ${Math.round(ev.durations.observedSec / 60)} min observation window, including up to 10 min after the event. Recovery of your design may take longer.` }) : null,
+    h('div', { class: 'pl-story-body' }, h('div', { class: 'pl-story-say' },
       lines[0] && h('p', { class: 'pl-story-1', text: lines[0] }),
-      lines[1] && h('p', {}, h('span', { class: 'pl-tag pl-tag--bad', text: 'What it did' }), lines[1]),
-      would ? h('p', {}, h('span', { class: 'pl-tag pl-tag--info', text: 'What it would have done' }), would) : null,
-      lines[2] && h('p', {}, h('span', { class: 'pl-tag pl-tag--ok', text: 'What helped' }), lines[2]),
-      lines[3] && h('p', {}, h('span', { class: 'pl-tag pl-tag--info', text: 'What would help' }), lines[3]),
-      missing.length ? h('div', { class: 'pl-counters' }, missing.slice(0, 5).map((c) => h('span', { class: 'pl-chip', title: c.how }, iconEl('el.' + c.element, 14), catalog.elementById.get(c.element)?.name || c.element))) : null,
-      def?.realWorld ? h('p', { class: 'pl-muted pl-real' }, iconEl('ui.info', 14), ' ' + def.realWorld) : null));
+      lines[1] && h('p', {}, h('span', { class: 'pl-tag', text: 'What it did' }), lines[1]),
+      would ? h('p', {}, h('span', { class: 'pl-tag', text: 'What it would have done' }), would) : null,
+      lines[2] && h('p', {}, h('span', { class: 'pl-tag', text: 'What helped' }), lines[2]),
+      lines[3] && h('p', {}, h('span', { class: 'pl-tag', text: 'What would help' }), lines[3]),
+      missing.length ? h('div', { class: 'pl-counters' }, missing.slice(0, 5).map((c) => h('span', { class: 'pl-chip', title: c.how }, iconEl('el.' + c.element, 14), catalog.elementById.get(c.element)?.name || c.element))) : null),
+      ev.durations || def?.realWorld ? h('div', { class: 'pl-story-facts' },
+        def?.realWorld ? h('p', { text: def.realWorld }) : null,
+        ev.durations ? h('p', { class: 'pl-muted', text: `Ramp: ${duration(ev.durations.rampSec)}. Spike duration at peak: ${duration(ev.durations.spikeSec)}. Traffic recovery duration: ${duration(ev.durations.recoverySec)} to return to normal. Overload duration: ≈ ${Math.round(ev.durations.overloadSec / 60)} min on the most overloaded part during the ${Math.round(ev.durations.observedSec / 60)} min observation window, including up to 10 min after the event. Recovery of your design may take longer.` }) : null) : null));
   return card;
 }
 
@@ -326,7 +355,7 @@ export function predictionVerdict(prediction, result, catalog) {
   return `${said.name} peaked at ${busyWords(said.m.peakUtil)} busy, so it was not the limit. ${tail}`;
 }
 
-export function renderDebrief(host, { result, problem, catalog, ctx, hintsUsed = 0, prevBest = null, opponent = null, hasNext = false, reduced = false, handlers = {}, correctnessAnswer = null, assistWhy = [] }) {
+export function renderDebrief(host, { result, problem, catalog, ctx, hintsUsed = 0, prevBest = null, opponent = null, hasNext = false, reduced = false, handlers = {}, correctnessAnswer = null, assistWhy = [], minutes = null }) {
   host.replaceChildren();
   const sc = result.score;
   const slo = result.slo;
@@ -338,12 +367,12 @@ export function renderDebrief(host, { result, problem, catalog, ctx, hintsUsed =
     [1, 2, 3].map((n) => iconEl(n <= result.stars ? 'ui.star' : 'ui.star-empty', 28, 'pl-ic pl-star' + (n <= result.stars ? ' pl-star--on' : ''))));
   // The warm-up is a practice run: it shows no stars or points and says plainly that the full day is next.
   const warm = !!problem?.warmUp && !problem.twistDay;
-  const isBest = prevBest == null || sc.total > prevBest;
+  const isBest = sc.total > prevBest;
   const bestBadge = result.warmUp
     ? h('span', { class: 'pl-badge' }, iconEl('ui.info', 14), result.twistDay ? 'New twist: mastery check, traffic best unchanged' : 'Warm-up: not saved')
     : result.reference
     ? h('span', { class: 'pl-badge' }, iconEl('ui.info', 14), 'Reference design: not saved to your results')
-    : prevBest == null
+    : !prevBest
     ? h('span', { class: 'pl-badge pl-badge--best' }, iconEl('ui.trophy', 14), 'First result saved')
     : isBest ? h('span', { class: 'pl-badge pl-badge--best' }, iconEl('ui.trophy', 14), `New personal best (was ${Math.round(prevBest)})`)
       : h('span', { class: 'pl-badge' }, iconEl('ui.trophy', 14), `Personal best ${Math.round(prevBest)}`);
@@ -366,7 +395,7 @@ export function renderDebrief(host, { result, problem, catalog, ctx, hintsUsed =
     ? h('span', { class: 'pl-badge pl-badge--ok' }, iconEl('ui.check', 14), completion.label)
     : near
     ? h('span', { class: 'pl-badge pl-badge--near', 'data-near': missedKeys[0] }, iconEl('ui.info', 14), `Almost there: one bar missed (${CHECK_NAME[missedKeys[0]]})`)
-    : h('span', { class: 'pl-badge pl-badge--bad' }, iconEl('ui.warn', 14), 'Not passed yet');
+    : null; // the stamp has said it
   const TRY = {
     availability: 'Check that every part is connected, then add spare capacity so the busiest part stays under about 70 percent busy.',
     latency: 'Put a cache or a CDN in front of the slowest part so fewer requests wait in line.',
@@ -375,22 +404,70 @@ export function renderDebrief(host, { result, problem, catalog, ctx, hintsUsed =
   };
   const tryText = result.nextStep?.text || (missedKeys.length ? TRY[missedKeys[0]] : null);
   const tryNext = demanding && !result.passed && !result.reference ? renderRepair(result, problem, catalog, handlers) : !result.passed && !result.reference && tryText
-    ? h('div', { class: 'pl-try' + (near ? ' pl-try--near' : ''), 'data-act': 'try-next' }, iconEl('ui.hint', 20),
+    ? h('div', { class: 'pl-try', 'data-act': 'try-next' }, iconEl('ui.hint', 20),
       h('div', { class: 'pl-try-body' }, h('b', { text: 'Next experiment' }), h('p', { text: tryText.split(/(?<=\.)\s+/).slice(0, 2).join(' ') }), h('details', { class: 'pl-sizing-detail' }, h('summary', { text: 'Evidence and sizing assumptions' }), h('p', { text: tryText }))),
       (result.nextStep?.elementId || result.nextStep?.nodeId) ? h('div', { class: 'pl-try-btns' },
         h('button', { class: 'pl-btn', type: 'button', onClick: () => handlers.onShowNext?.(result.nextStep) }, 'Show me'),
         (() => { const f = handlers.nextFix?.(result.nextStep); return f ? h('button', { class: 'pl-btn pl-btn--primary', type: 'button', 'data-act': 'set-servers', onClick: () => handlers.onSetNext?.(f) }, f.label) : null; })()) : null)
     : null;
-  root.append(h('section', { class: 'pl-verdict-sec' + (near ? ' pl-verdict-sec--near' : '') },
-    h('div', { class: 'pl-kicker', text: 'Step 5 · Debrief' }),
-    h('h2', { class: 'pl-verdict-line', text: warm && result.passed ? 'Warm-up passed. Now run the full day.' : `${result.passed ? 'Passed' : 'Not passed'}: ${verdictLine(result, catalog, problem)}` }),
-    h('div', { class: 'pl-score-row' + (warm ? ' pl-score-row--practice' : '') }, warm ? null : dial(Math.round(sc.total)),
-      h('div', { class: 'pl-score-side' }, warm ? null : stars,
-        passBadge,
-        warm ? null : bestBadge,
-        result.reference || result.warmUp ? null : h('button', { class: 'pl-btn pl-btn--primary pl-challenge-friend', type: 'button', 'data-act': 'challenge-friend', onClick: () => handlers.onShare?.() }, iconEl('ui.share', 16), 'Challenge a friend'),
-        h('span', { class: 'pl-muted pl-small', text: `Hints used: ${hintsUsed}. Hints are free and never lower the score.` }),
-        assistNote)),
+  // what was measured, and against what
+  const a = slo.availability, l = slo.latency, s = slo.safety, c = slo.cost;
+  const nines = a.actual < a.target ? Math.log10((1 - a.actual) / Math.max(1e-9, 1 - a.target)) : 0;
+  const worst = Object.entries(l.byType || {});
+  const compNames = (s.compliance?.failed || []).map((id) => wld.complianceChecks.find((x) => x.id === id)?.name || id);
+  const topCost = [...(c.lines || [])].sort((x, y) => y.usd - x.usd).slice(0, 2);
+  const costNote = 'Each amount is the part\'s monthly price for the units you set, plus storage and usage at your traffic, so it can be above the price in the parts list.';
+  const checks = result.checks || {};
+  const LAT_BAR = latBarOf(problem);
+  const okLat = checks.latency ?? l.shareOk >= LAT_BAR;
+  // the targets the day was judged on, one per request type
+  const tgts = [...new Set(Object.values(l.byType || {}).map((v) => v.targetMs))].sort((x, y) => x - y);
+  const latTarget = tgts.length > 1 ? `p99 ≤ ${fmtMs(tgts[0])} to ${fmtMs(tgts[tgts.length - 1])} by type` : `p99 ≤ ${fmtMs(tgts[0] ?? l.targetMs)}`;
+  const lateNote = result.lateRequests > 0 ? `${fmtNum(result.lateRequests)} requests failed because their work waited in a queue past its limit.` : null;
+  const okSafe = checks.safety ?? sc.safety >= 150;
+  const okCost = checks.cost ?? c.perMonth <= c.budget;
+  const slowTypes = Object.entries(l.byType || {}).filter(([, v]) => v.measured !== false && v.shareOk < 0.8).map(([k]) => catalog.requestById.get(k)?.plural || k);
+  const none = a.actual <= 0.001;
+  const overTarget = Object.values(l.byType || {}).some((v) => (v.worstP99Ms ?? v.p99Ms) > v.targetMs);
+  // almost nothing served: speed, safety and cost describe too little traffic to judge
+  const thin = !none && a.actual < 0.5;
+  const thinNote = thin ? `Not measured: only ${fmtPct(a.actual)} of requests were served, so this says little about a real day.` : null;
+  const servedNote = a.actual < a.target ? `Points count only for the share of requests that were served (${fmtPct(a.actual)}).` : null;
+  const safeWhy = [];
+  for (const f of s.promiseFailures || []) safeWhy.push(f.message);
+  if (!okSafe && !none && s.staleShare > STALE_MAX && problem?.requirements?.readYourWrites) {
+    safeWhy.push(`${fmtPct(s.staleShare, 1)} of reads showed people an old copy of their own change; this problem allows at most ${fmtPct(STALE_MAX, 1)}.`);
+  }
+  const bar = (ok) => (none || thin ? 'idle' : ok ? 'ok' : 'bad');
+  const pts = (n, max) => (warm ? '' : `${Math.round(n)} of ${max} points`);
+  const lost = [s.lostWrites && `${fmtNum(s.lostWrites)} lost`, s.duplicates && `${fmtNum(s.duplicates)} twice`, s.staleReads && `${fmtNum(s.staleReads)} stale`].filter(Boolean);
+  const bars = [
+    { name: 'Requests served', value: fmtPct(a.actual), need: `target ${fmtPct(a.target)}`, state: a.actual >= a.target ? 'ok' : 'bad', points: pts(sc.reliability, 400) },
+    { name: 'On time', value: none ? '–' : fmtPct(l.shareOk, l.shareOk > 0.995 && l.shareOk < 1 ? 2 : 1), need: `at least ${Math.round(LAT_BAR * 100)}% within ${tgts.length > 1 ? 'their targets' : fmtMs(tgts[0] ?? l.targetMs)}`, state: bar(okLat), points: pts(sc.latency, 200) },
+    { name: 'Data safety', value: none ? '–' : okSafe ? 'Safe' : 'At risk', need: lost.length ? lost.slice(0, 2).join(', ') : compNames.length ? `${compNames.length} missing ${compNames.length === 1 ? 'proof' : 'proofs'}` : 'nothing lost', state: bar(okSafe), points: pts(sc.safety, 200) },
+    { name: 'Cost per month', value: fmtUsd(c.perMonth), need: `budget ${fmtUsd(c.budget)}`, state: bar(okCost), points: pts(sc.cost, 200) },
+  ];
+  // the stamp says how the day went, and the headline goes on from it without repeating the word
+  const word = stampWord(result, problem, warm);
+  const full = warm && result.passed ? 'Warm-up passed. Now run the full day.' : verdictLine(result, catalog, problem);
+  const rest = full.startsWith(word) ? full.slice(word.length).replace(/^[.:]?\s+/, '') : full;
+  const lead = `${warm && result.passed ? '' : result.passed ? 'Passed: ' : 'Not passed: '}${full.slice(0, full.length - rest.length)}`;
+  const stories = h('section', { class: 'pl-stories', 'aria-label': 'What happened' });
+  const day = h('section', { class: 'pl-day-recap', 'aria-label': 'Your day' },
+    timeline(result, catalog, (i) => { const el = stories.querySelector('#pl-ev-' + i); el?.scrollIntoView({ block: 'center', behavior: reduced ? 'auto' : 'smooth' }); el?.focus({ preventScroll: true }); }, minutes));
+  root.append(h('section', { class: 'pl-verdict-sec', 'data-outcome': result.passed ? 'pass' : near ? 'near' : 'fail' },
+    h('div', { class: 'pl-sheet-head' },
+      h('div', { class: 'pl-sheet-say' },
+        h('div', { class: 'pl-seal', 'aria-hidden': 'true' }, h('span', { text: word })),
+        h('h2', { class: 'pl-verdict-line' }, lead ? h('span', { class: 'sh-hidden', text: lead }) : null, h('span', { class: 'pl-verdict-rest', text: rest }))),
+      h('div', { class: 'pl-score-row' + (warm ? ' pl-score-row--practice' : '') }, warm ? null : dial(Math.round(sc.total)),
+        h('div', { class: 'pl-score-side' }, warm ? null : stars,
+          passBadge,
+          warm ? null : bestBadge,
+          !result.passed || result.reference || result.warmUp ? null : h('button', { class: 'pl-btn', type: 'button', 'data-act': 'challenge-friend', onClick: () => handlers.onShare?.() }, iconEl('ui.share', 16), 'Challenge a friend'),
+          h('span', { class: 'pl-muted pl-small', text: hintsUsed ? `Hints used: ${hintsUsed}. Hints are free and never lower the score.` : 'No hints used.' }),
+          assistNote))),
+    barsRow(bars), day,
     result.passed && problem?.correctness && !problem?.warmUp ? h('p', { class: 'pl-learning-status', role: 'status', text: learningMessage }) : null,
     result.passed && completion.next === 'twist' && handlers.onTwist ? h('button', { class: 'pl-btn pl-btn--primary', type: 'button', 'data-act': 'mastery-twist', onClick: handlers.onTwist, text: 'Next: New twist without hints' }) : null,
     result.passed && ['original','retry'].includes(completion.next) ? h('button', { class: 'pl-btn pl-btn--primary', type: 'button', onClick: completion.next === 'original' ? handlers.onTwist : handlers.onIndependentRetry, text: completion.next === 'original' ? 'Next: Pass the original day with its trace' : 'Next: Retry twist without hints' }) : null,
@@ -433,38 +510,10 @@ export function renderDebrief(host, { result, problem, catalog, ctx, hintsUsed =
     root.append(h('section', { class: 'pl-learn', 'aria-label': 'Learn this' }, iconEl('ui.learn', 22),
       h('div', {}, h('b', { text: 'Learn this' }),
         h('ul', { class: 'pl-learn-list' }, learn.map((m) => h('li', { 'data-check': m.check },
-          h('span', {}, `${m.name} missed${m.event ? ` around ${m.event.toLowerCase()}` : m.part ? `, mostly at ${m.part.toLowerCase()}` : ''}. `),
+          h('span', {}, `${m.name} missed${m.event ? ` around ${m.event.toLowerCase()}` : m.part ? `, mostly at ${m.part.replace(/\b[A-Z][a-z]+/g, (w) => w.toLowerCase())}` : ''}. `),
           h('a', { class: 'pl-learn-link', href: '#/learn/' + m.lessonId }, `Learn this: ${m.lesson?.title || m.lessonId}`)))))));
   }
 
-  // 3: SLO cards
-  const a = slo.availability, l = slo.latency, s = slo.safety, c = slo.cost;
-  const nines = a.actual < a.target ? Math.log10((1 - a.actual) / Math.max(1e-9, 1 - a.target)) : 0;
-  const worst = Object.entries(l.byType || {});
-  const compNames = (s.compliance?.failed || []).map((id) => wld.complianceChecks.find((x) => x.id === id)?.name || id);
-  const topCost = [...(c.lines || [])].sort((x, y) => y.usd - x.usd).slice(0, 2);
-  const costNote = 'Each amount is the part\'s monthly price for the units you set, plus storage and usage at your traffic, so it can be above the price in the parts list.';
-  const checks = result.checks || {};
-  const LAT_BAR = latBarOf(problem);
-  const okLat = checks.latency ?? l.shareOk >= LAT_BAR;
-  // the targets the day was judged on, one per request type
-  const tgts = [...new Set(Object.values(l.byType || {}).map((v) => v.targetMs))].sort((x, y) => x - y);
-  const latTarget = tgts.length > 1 ? `p99 ≤ ${fmtMs(tgts[0])} to ${fmtMs(tgts[tgts.length - 1])} by type` : `p99 ≤ ${fmtMs(tgts[0] ?? l.targetMs)}`;
-  const lateNote = result.lateRequests > 0 ? `${fmtNum(result.lateRequests)} requests failed because their work waited in a queue past its limit.` : null;
-  const okSafe = checks.safety ?? sc.safety >= 150;
-  const okCost = checks.cost ?? c.perMonth <= c.budget;
-  const slowTypes = Object.entries(l.byType || {}).filter(([, v]) => v.measured !== false && v.shareOk < 0.8).map(([k]) => catalog.requestById.get(k)?.plural || k);
-  const none = a.actual <= 0.001;
-  const overTarget = Object.values(l.byType || {}).some((v) => (v.worstP99Ms ?? v.p99Ms) > v.targetMs);
-  // almost nothing served: speed, safety and cost describe too little traffic to judge
-  const thin = !none && a.actual < 0.5;
-  const thinNote = thin ? `Not measured: only ${fmtPct(a.actual)} of requests were served, so this says little about a real day.` : null;
-  const servedNote = a.actual < a.target ? `Points count only for the share of requests that were served (${fmtPct(a.actual)}).` : null;
-  const safeWhy = [];
-  for (const f of s.promiseFailures || []) safeWhy.push(f.message);
-  if (!okSafe && !none && s.staleShare > STALE_MAX && problem?.requirements?.readYourWrites) {
-    safeWhy.push(`${fmtPct(s.staleShare, 1)} of reads showed people an old copy of their own change; this problem allows at most ${fmtPct(STALE_MAX, 1)}.`);
-  }
   const cards = h('section', { class: 'pl-slo-grid', 'aria-label': 'Score cards' },
     sloCard({ key: 'reliability', title: 'Reliability', iconId: 'ui.availability', pts: sc.reliability, max: 400, ok: a.actual >= a.target, target: fmtPct(a.target), actual: fmtPct(a.actual),
       lines: [a.actual >= a.target ? 'You met the uptime target.' : `${nines.toFixed(1)} "nines" short of the target. Each nine is ten times fewer failures.`, lateNote, 'Real user requests only; attacks and retries are not counted.'].filter(Boolean) }),
@@ -472,7 +521,7 @@ export function renderDebrief(host, { result, problem, catalog, ctx, hintsUsed =
       lines: none ? ['Not measured: nothing was served, so there is no speed to score.'] : [thinNote, `Compliance weights each interval by its served requests. To pass: aggregate compliance must reach ${Math.round(LAT_BAR * 100)}%, and every request type at least 80%.`,
         `Slowest moment: ${fmtMs(l.worstP99Ms)} (p99, approx.).${okLat && overTarget ? ' That slow stretch is inside the allowance: the required share of served requests still met the target.' : ''}`, ...worst.map(([t, v]) => v.measured === false ? `${catalog.requestById.get(t)?.name || t}: Not measured: no requests of this type were served. Target ${fmtMs(v.targetMs)}.` : `${catalog.requestById.get(t)?.name || t}: ${fmtPct(v.shareOk, 1)} of served requests within target. ${fmtMs(v.worstP99Ms ?? v.p99Ms)} at the slowest, target ${fmtMs(v.targetMs)}${okLat && (v.worstP99Ms ?? v.p99Ms) > v.targetMs ? ` (over it in ${fmtPct(1 - (v.shareOk ?? 1), 1)} of served requests, within the allowance)` : ''}`),
         slowTypes.length ? `Too often slow: ${slowTypes.join(', ')}.` : null, servedNote].filter(Boolean) }),
-    sloCard({ key: 'safety', title: 'Data safety', iconId: 'ui.safety', pts: sc.safety, max: 200, ok: okSafe, flag: none || thin ? 'none' : null, target: problem?.requirements?.dataSafety === 'no-loss' ? 'no lost writes' : problem?.requirements?.dataSafety === 'rpo-1m' ? 'lose at most a minute of writes' : problem?.requirements?.dataSafety || '–', actual: `${fmtNum(s.lostWrites)} lost · ${fmtNum(s.duplicates)} duplicate`,
+    sloCard({ key: 'safety', title: 'Data safety', iconId: 'ui.safety', pts: sc.safety, max: 200, ok: okSafe, flag: none || thin ? 'none' : null, target: problem?.requirements?.dataSafety === 'no-loss' ? 'no lost writes' : problem?.requirements?.dataSafety === 'rpo-1m' ? 'lose at most a minute of writes' : problem?.requirements?.dataSafety || '–', actual: `${fmtNum(s.lostWrites)} lost, ${fmtNum(s.duplicates)} duplicate`,
       lines: none ? ['Not measured: nothing was served, so no data was kept to score. Safety points are only awarded for served requests.'] : [thinNote, s.lostWrites ? `${fmtNum(s.lostWrites)} acknowledged writes were lost.` : 'No acknowledged write was lost.', s.duplicates ? `${fmtNum(s.duplicates)} duplicate effects (such as a double charge).` : 'No duplicate effects.',
         s.staleReads ? `${fmtNum(s.staleReads)} stale reads.` : null, compNames.length ? `Missing proof: ${compNames.join(', ')}.` : null, ...safeWhy, servedNote].filter(Boolean) }),
     sloCard({ key: 'cost', title: 'Cost', iconId: 'ui.cost', pts: sc.cost, max: 200, ok: okCost, flag: none || thin ? 'none' : null, target: `≤ ${fmtUsd(c.budget)} a month`, actual: `≈ ${fmtUsd(c.perMonth)} a month`,
@@ -483,12 +532,7 @@ export function renderDebrief(host, { result, problem, catalog, ctx, hintsUsed =
 
   root.append(h('p', { class: 'pl-muted', text: loadSummary(problem) }));
 
-  // 4: timeline
-  const stories = h('section', { class: 'pl-stories', 'aria-label': 'What happened' });
-  root.append(h('section', { class: 'pl-sec' }, h('h3', { text: 'Your day' }),
-    timeline(result, catalog, (i) => { const el = stories.querySelector('#pl-ev-' + i); el?.scrollIntoView({ block: 'center', behavior: reduced ? 'auto' : 'smooth' }); el?.focus({ preventScroll: true }); })));
-
-  // 5: what happened
+  // what happened
   stories.append(h('h3', { text: 'What happened' }));
   if (!(result.events || []).length) {
     const busy = busiestPart(result, catalog);
@@ -497,16 +541,14 @@ export function renderDebrief(host, { result, problem, catalog, ctx, hintsUsed =
   }
   (result.events || []).forEach((ev, i) => stories.append(eventStory(ev, i, result, catalog, demanding)));
   root.append(stories);
-  const evidence = root.querySelector('.pl-sec:has(.pl-tl)');
   const summary = root.querySelector('.pl-verdict-sec');
-  if (evidence) summary.after(evidence, stories);
+  summary.after(stories);
   if (tryNext) summary.after(tryNext);
   const loopWarning = root.querySelector('.pl-loop-warning');
   if (loopWarning) summary.after(loopWarning);
   const details = h('details', { class: 'pl-score-details' }, h('summary', { text: 'Score details and calculations' }), cards);
   root.querySelector('.pl-learn')?.after(details);
   if (!details.isConnected) root.append(details);
-  if (!result.passed && !warm) { const row = root.querySelector('.pl-score-row'); if (row) details.append(row); summary.append(h('p', { class: 'pl-small pl-muted', text: `Traffic score: ${Math.round(sc.total).toLocaleString('en-US')} / 1,000. Full score details below.` })); }
 
   // 6: trade-offs
   const tr = h('section', { class: 'pl-sec' }, h('h3', { text: 'Trade-offs you made' }));
@@ -514,7 +556,7 @@ export function renderDebrief(host, { result, problem, catalog, ctx, hintsUsed =
   (result.tradeoffs || []).forEach((t) => {
     const n = (result.nodes || []).find((x) => x.id === t.nodeId);
     list.append(h('li', {}, iconEl('el.' + t.type, 22, 'pl-ic pl-to-ic'),
-      h('div', {}, h('div', { text: t.text }), n ? h('div', { class: 'pl-muted pl-small', text: `Peak ${n.peakUtil > 5 ? 'over 500' : Math.round(n.peakUtil * 100)}% busy${n.usd ? ` · ≈ ${fmtUsd(n.usd)} a month` : ''}${n.minutesOverloaded ? ` · overloaded ${n.minutesOverloaded} min` : ''}` }) : null)));
+      h('div', {}, h('div', { text: t.text }), n ? h('div', { class: 'pl-muted pl-small', text: `Peak ${n.peakUtil > 5 ? 'over 500' : Math.round(n.peakUtil * 100)}% busy${n.minutesOverloaded ? `, overloaded for ${n.minutesOverloaded.toLocaleString('en-US')} minutes` : ''}${n.usd ? `, ≈ ${fmtUsd(n.usd)} a month` : ''}` }) : null)));
   });
   if (!list.children.length) list.append(h('li', { class: 'pl-muted', text: 'Nothing stood out. Try a leaner or a sturdier design and compare.' }));
   tr.append(list);

@@ -2,6 +2,7 @@
 
 import { resolvePalette, severityColor } from './theme.js';
 import { PAPER, paperPalette, paperPoint, paperGraph, paperSpread } from './paper.js';
+import { daylight, STUDIO, mix } from './daylight.js';
 import { e08Palette } from './e08.js';
 import { createKit } from './textures.js';
 import { createCamera } from './camera.js';
@@ -24,9 +25,9 @@ export { regionLayout } from './diagram.js';
 const EDGE_DROP_MIN = 64, EDGE_DROP_PX = 40, EDGE_DROP_MAX = 150;
 
 const QUALITY = {
-  high: { cap: 160, glow: true, res: 2 },
-  medium: { cap: 120, glow: true, res: 1.5 },
-  low: { cap: 80, glow: false, res: 1 },
+  high: { cap: 160, paperCap: 520, glow: true, res: 2 },
+  medium: { cap: 120, paperCap: 260, glow: true, res: 1.5 },
+  low: { cap: 80, paperCap: 110, glow: false, res: 1 },
 };
 // Touch screens are dense. The canvas draws at up to three device pixels per CSS pixel while its backing store stays
 // within what a phone fills comfortably; slow frames still step the quality down.
@@ -41,6 +42,9 @@ function webglAvailable() {
   } catch { return false; }
 }
 const MAX_DOTS_PER_SEC = 12;      // busiest edge, DESIGN.md 9.5
+// On paper one dot keeps its meaning through the whole day, so a crowd on the wires is a real crowd: the busiest wire
+// carries about this many dots a second at the day's normal peak, and a spike may triple that before the scale moves.
+const PAPER_PEAK_DOTS = 18, PAPER_MOST_DOTS = 54;
 const SEVERITY_DEFAULT = 2;
 
 function normalizeCatalog(c = {}) {
@@ -119,6 +123,13 @@ export async function createScene(hostEl, { catalog, palette, theme = 'light', r
     reduced: () => reduced,
     visualTime: () => visualTime,
     highContrast: () => highContrast,
+    light: () => light,
+    narrow: () => viewW < 768,
+    onLand: (v, hit) => {
+      if (v.quietLanding || !(hit > 2.5)) return;
+      fx.puff(v.x, v.y + (v.renderHeight || 118) / 2, (v.renderWidth || 230) * .42, camera.zoom, P.text3, Math.min(1.4, hit / 5));
+    },
+    onRecover: v => fx.cheer(v.x, v.y, (v.renderWidth || 230) / 2, (v.renderHeight || 118) / 2, camera.zoom, P.mint),
     pathEdge: id => !!pathFocus?.edges.has(id),
     element: type => cat.elementById.get(type),
     shapeOf: () => 'rounded-square',
@@ -217,14 +228,14 @@ export async function createScene(hostEl, { catalog, palette, theme = 'light', r
   const guides = new PIXI.Graphics();
   const dropWires = new PIXI.Graphics();
   uiLayer.addChild(guides, dropWires, connectionInk, portRing, portHint, band, target);
-  let ringNode = null, ringHot = false;
+  let ringNode = null, ringHot = false, ringWidth = 0;
   const bandLut = makeLut();
   let previewPair = null;
 
   function drawPortRing() {
     portRing.clear();
     if (!ringNode) { portRing.visible = false; return; }
-    portRing.visible = true;
+    portRing.visible = true; ringWidth = ringNode.renderWidth;
     const k = Math.max(1, 1 / camera.zoom);
     if(look==='paper'){const x=(ringNode?.renderWidth/2||PAPER.body.width/2)+22/camera.zoom;portRing.moveTo(ringNode?.renderWidth/2||PAPER.body.width/2,0).lineTo(x,0).stroke({width:2*k,color:P.ink});portRing.rect(x-6*k,-6*k,12*k,12*k).fill({color:P.card}).stroke({color:P.ink,width:2*k});return;}
     const n = 40;
@@ -410,6 +421,9 @@ export async function createScene(hostEl, { catalog, palette, theme = 'light', r
   let speed = 1;
   let map = null;               // flow-frame index maps
   let dotScale = 1, dotCheckAt = 0;
+  let clockMs = null, dayShare = 1;   // the simulated time, and this minute's share of the day's normal peak
+  const light = { ...STUDIO }, sun = { ...STUDIO };
+  let lightOn = false;
   let glowAt = 0;
   let autoFit = true;
   const flashes = new Map();    // eventId → { nodeIds: Set | null, severity, color, iconId, minUntil }
@@ -492,10 +506,16 @@ export async function createScene(hostEl, { catalog, palette, theme = 'light', r
       else edges.setLoad(v, success);
     }
     // dot scale: a round number so the busiest edge shows at most 12 dots a second
-    if (now >= dotCheckAt) {
+    if (maxEdge > 0 && now >= dotCheckAt) {
       dotCheckAt = now + 500;
-      const need = niceCeil(maxEdge / dotsPerSec);
-      if (need > dotScale || need < dotScale * 0.4) {
+      let need = niceCeil(maxEdge / dotsPerSec), move = need > dotScale || need < dotScale * 0.4;
+      if (look === 'paper') {
+        need = niceCeil(maxEdge / Math.max(.02, dayShare) / PAPER_PEAK_DOTS);
+        move = !paperScaled || maxEdge / dotScale > PAPER_MOST_DOTS || need < dotScale * 0.3;
+        if (maxEdge / need > PAPER_MOST_DOTS) need = niceCeil(maxEdge / PAPER_MOST_DOTS * 1.4);
+        paperScaled = true;
+      }
+      if (move && need !== dotScale) {
         dotScale = need;
         emitter.emit('scale', { dotScale });
       }
@@ -537,7 +557,8 @@ export async function createScene(hostEl, { catalog, palette, theme = 'light', r
         map.srcAcc[i] += (fail * inv * dt) / 1000;
         if (map.srcAcc[i] >= 1) {
           map.srcAcc[i] = Math.min(map.srcAcc[i] - 1, 1);
-          fx.burst(v.x + HALF + 6, v.y + (Math.random() - 0.5) * 30, P.tomato, particleSize() / 10);
+          if (look === 'paper') reject(v, v.x - (v.renderWidth || 230) / 2, v.y);
+          else fx.burst(v.x + HALF + 6, v.y + (Math.random() - 0.5) * 30, P.tomato, particleSize() / 10);
         }
       }
     }
@@ -549,8 +570,29 @@ export async function createScene(hostEl, { catalog, palette, theme = 'light', r
     return map;
   }
 
+  let paperScaled = false;
+  function reject(v, x, y) { fx.scrap(v, x, y, camera.zoom, P.tomato, coarse ? 11 : viewW > 2000 ? 11 : 9.5, v.paperCompact); }
+  const failAtTarget = (edge, x, y) => { const v = nodes.views.get(edge.to); if (v) reject(v, x, y); };
+
+  // The light over the desk follows the simulated clock, a little behind it, so jumps in time glide.
+  function updateLight(dt) {
+    if (look !== 'paper') return;
+    const goal = flow && clockMs != null && !highContrast ? daylight(clockMs) : STUDIO;
+    const k = lightOn && !reduced ? 1 - Math.exp(-dt / 220) : 1;
+    lightOn = true;
+    sun.x += (goal.x - sun.x) * k; sun.y += (goal.y - sun.y) * k;
+    if (Math.abs(sun.x - goal.x) < .02 && Math.abs(sun.y - goal.y) < .02) { sun.x = goal.x; sun.y = goal.y; }
+    if (sun.paper !== goal.paper) { const next = mix(sun.paper, goal.paper, Math.max(k, .12)); sun.paper = next === sun.paper ? goal.paper : next; }
+    // with less motion asked for, the paper still changes with the hour and the shadows stay where they are
+    light.x = reduced ? STUDIO.x : sun.x; light.y = reduced ? STUDIO.y : sun.y;
+    if (light.paper !== sun.paper) { light.paper = sun.paper; app.renderer.background.color = light.paper; }
+    lightMoving = sun.x !== goal.x || sun.y !== goal.y || sun.paper !== goal.paper;
+  }
+  let lightMoving = false;
+
   function particleSize() {
     const z = camera.zoom;
+    if (look === 'paper') return (coarse ? 12.5 : viewW > 2000 ? 14 : 12) / z;
     return ((coarse ? 12 : 10) * Math.min(1.35, Math.max(0.85, Math.sqrt(z)))) / z;
   }
 
@@ -602,6 +644,7 @@ export async function createScene(hostEl, { catalog, palette, theme = 'light', r
   function updateTextRes(now) {
     nodes.setLabelScale(camera.zoom);
     if (now - camera.lastZoomChange < 250) return;
+    nodes.setPaperResolution(resFor(level));
     const r = Math.max(1, Math.min(4, Math.ceil(camera.zoom * resFor(level) * 2) / 2));
     if (r !== lastTextRes) { lastTextRes = r; nodes.setTextResolution(r); }
   }
@@ -630,8 +673,10 @@ export async function createScene(hostEl, { catalog, palette, theme = 'light', r
       for (const v of nodes.list) {
         const b = v.paperBox, p = camera.worldToScreen(v.x, v.y), k = z * Math.abs(v.c.scale.x);
         const box = { x: p.x+b.x*k, y: p.y+b.y*k, width: b.width*k, height: b.height*k };
-        v.c.visible = box.x >= a.l && box.y >= a.t && box.x+box.width <= w-a.r && box.y+box.height <= h-a.b
-          && !(a.blocks || []).some(block => intersects(box, block));
+        // the area keeps 8 px of air around panels for captions; a card that only comes into that air is still complete
+        const air = 6;
+        v.c.visible = box.x >= a.l-air && box.y >= a.t-air && box.x+box.width <= w-a.r+air && box.y+box.height <= h-a.b+air
+          && !(v.wait > 0) && !(a.blocks || []).some(block => intersects(box, block));
       }
     }
     edges.cull(x0, y0, x1, y1);
@@ -649,6 +694,7 @@ export async function createScene(hostEl, { catalog, palette, theme = 'light', r
       emitter.emit('view', { zoom: camera.zoom, x: c.x, y: c.y });
     }
     updateTextRes(now);
+    updateLight(wallDt);
     nodes.update(wallDt, now, visualTime);
     const m = applyFlows(dt, now);
     const captionsMoved = nodes.layoutLabels(camera, captionArea);
@@ -674,22 +720,25 @@ export async function createScene(hostEl, { catalog, palette, theme = 'light', r
     particleLayer.visible = !pathFocus;
     glowLayer.visible = !pathFocus;
     fxLayer.visible = !pathFocus;
-    if (reduced || kit.look === 'paper') {
+    if (reduced) {
       if (particles.count) particles.clear();
     } else {
       particles.update(dt, {
         edges: m ? m.carrying : null,
         speed: flow ? speed : 1,
         zoom: camera.zoom,
-        cap: Math.min(QUALITY[level].cap, hostEl.clientWidth < 768 ? 80 : 160),
+        cap: look === 'paper' ? Math.min(QUALITY[level].paperCap, viewW < 768 ? 240 : 520) : Math.min(QUALITY[level].cap, viewW < 768 ? 80 : 160),
         size: particleSize(),
         colorBad: P.tomato,
         colorHit: P.mint,
         fx,
+        fail: look === 'paper' ? failAtTarget : null,
       });
     }
-    fx.update(dt);
+    fx.update(dt, camera.zoom, !flow || speed > 0);
     connectionInk.clear();
+    // a new wire on paper is drawn by a pen, which already shows the connection was made; with less motion it is marked instead
+    if (look === 'paper' && !reduced) connection = null;
     if (connection) {
       const edge = edges.views.get(connection.id);
       const elapsed = now - connection.start;
@@ -712,15 +761,24 @@ export async function createScene(hostEl, { catalog, palette, theme = 'light', r
       if (ringNode.removing || !nodes.views.has(ringNode.id)) ui.setPortRing(null);
       else portRing.position.set(ringNode.x, ringNode.y);
     }
-    portHint.visible = !!ringNode && ringNode.id === selected && editable && !flow && input.mode !== 'connect';
-    if (portHint.visible) { portHint.position.set(ringNode.x, ringNode.y - (look==='paper'?PAPER.body.height/2:PORT_R) - 16 / camera.zoom); portHint.scale.set(1 / camera.zoom); portHint.style.fill = P.accent; }
-    if (viewChanged && ringNode) drawPortRing();
+    portHint.visible = !!ringNode && ringNode.id === selected && editable && !flow && input.mode !== 'connect' && (look !== 'paper' || hintFits(ringNode));
+    if (portHint.visible && look === 'paper') { portHint.anchor.set(0, .5); portHint.text = 'Drag to connect'; portHint.position.set(ringNode.x + (ringNode.renderWidth || PAPER.body.width) / 2 + 36 / camera.zoom, ringNode.y); portHint.scale.set(1 / camera.zoom); portHint.style.fill = P.ink; }
+    else if (portHint.visible) { portHint.position.set(ringNode.x, ringNode.y - PORT_R - 16 / camera.zoom); portHint.scale.set(1 / camera.zoom); portHint.style.fill = P.accent; }
+    // the handle stands on the card's edge, so it follows the card when a new name or count changes the width
+    if (ringNode && (viewChanged || ringNode.renderWidth !== ringWidth)) drawPortRing();
     if (!editable && ringNode) ui.setPortRing(null);
     else if (editable && !ringNode && selected && input.mode === 'idle' && !nodes.hovered) {
       const v = nodes.views.get(selected);
       if (v) ui.setPortRing(v, false);
     }
     if (ghost.view && ghost.ring) ghost.ring.alpha = 1;
+  }
+
+  // The hint sits beside the handle, on a part that leads nowhere yet, and only where nothing else is drawn.
+  function hintFits(v) {
+    if (graph?.edges.some(e => e.from === v.id)) return false;
+    const z = camera.zoom, x = v.x + (v.renderWidth || 230) / 2, w = 150 / z, h = 16 / z;
+    return !nodes.list.some(o => o !== v && Math.abs(o.y - v.y) < (o.renderHeight || 118) / 2 + h && o.x + (o.renderWidth || 230) / 2 > x && o.x - (o.renderWidth || 230) / 2 < x + w);
   }
 
   function renderCanvas() {
@@ -744,7 +802,7 @@ export async function createScene(hostEl, { catalog, palette, theme = 'light', r
     }
     if (destroyed || app.renderer.context.isLost) { lastRenderMs = 0; return; }
     // nothing is moving: skip drawing and the GPU pass until something wakes the scene
-    if (now - lastActive > IDLE_AFTER_MS && !camera.moving && !nodes.moving && !particles.count && !fx.count && !flashes.size && !flashDirty && !(flow && speed > 0) && !ghost.view) {
+    if (now - lastActive > IDLE_AFTER_MS && !camera.moving && !nodes.moving && !(particles.count && (!flow || speed > 0)) && !fx.moving && !edges.drawing && !lightMoving && !flashes.size && !flashDirty && !(flow && speed > 0) && !ghost.view) {
       idleFrames++; isIdle = true;
       lastRenderMs = 0;
       return;
@@ -820,10 +878,12 @@ export async function createScene(hostEl, { catalog, palette, theme = 'light', r
     setFlows(frameData, opts = {}) {
       if (opts.nodeStates) for (const state of opts.nodeStates) { const v = nodes.views.get(state.id); if (v) { v.fleetUnits = state.units; v.availableUnits = state.availableUnits; v.motionActive = opts.speed > 0; v.telemetry = state; } }
       if (opts && typeof opts.speed === 'number') speed = opts.speed;
+      clockMs = Number.isFinite(opts?.clockMs) ? opts.clockMs : null;
+      dayShare = opts?.dayShare > 0 ? opts.dayShare : 1;
       if (!!frameData !== !!flow) wake();
       if (!frameData) {
         if (flow) {
-          flow = null; map = null;
+          flow = null; map = null; paperScaled = false;
           failureLead = null;
           particles.clear(); fx.clear(); flashes.clear(); flashDirty = true;
           for (const v of nodes.list) nodes.setLive(v, false);
@@ -902,7 +962,7 @@ export async function createScene(hostEl, { catalog, palette, theme = 'light', r
         const old = kit;
         P = nextP; kit = nextKit;
         canvas.dataset.look = kit.look || 'classic';
-        app.renderer.background.color = P.canvas;
+        app.renderer.background.color = light.paper = P.canvas; lightOn = false; Object.assign(sun, STUDIO);
         grid.invalidate();
         nodes.applyKit(kit);
         graph = displayGraph(sourceGraph);
@@ -943,6 +1003,7 @@ export async function createScene(hostEl, { catalog, palette, theme = 'light', r
       highContrast = !!b;
       nodes.redrawAll();
       edges.redrawAll();
+      wake();
     },
     // Extra: hides port rings and stops node moves and connects (traffic day).
     setEditable(b) { editable = !!b; if (!editable) { input.cancel(); ui.setPortRing(null); } },
@@ -990,6 +1051,15 @@ export async function createScene(hostEl, { catalog, palette, theme = 'light', r
     stopCamera() { paperFit = null; paperWindow = false; camera.stop(); },
     screenToWorld(x, y) { const p = camera.screenToWorld(x, y); return modelPoint(p.x, p.y); },
     worldToScreen(x, y) { const p = displayPoint(x, y); return camera.worldToScreen(p.x, p.y); },
+    // Extra: where a part's card is on screen right now, for anything drawn around it. Fills the object you pass.
+    partRect(id, out = {}) {
+      const v = nodes.list.find(n => n.id === id);
+      if (!v) return null;
+      const z = camera.zoom, half = v.renderHalf || 36, p = camera.worldToScreen(v.x, v.y);
+      out.x = p.x - (v.renderWidth / 2 || half) * z; out.y = p.y - (v.renderHeight / 2 || half) * z;
+      out.width = (v.renderWidth || 2 * half) * z; out.height = (v.renderHeight || 2 * half) * z;
+      return out;
+    },
     // Extra: the connection whose middle part lies under a world point, for drop-to-insert.
     edgeAt(x, y) { const p = displayPoint(x, y); const ev = edges.hitMiddle(p.x, p.y, dropTol()); return ev ? ev.id : null; },
     onFrame(fn) { frameFns.add(fn); return () => frameFns.delete(fn); },

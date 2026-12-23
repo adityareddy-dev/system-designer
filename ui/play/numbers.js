@@ -12,7 +12,7 @@ export function renderNumbers(host, { problem, guesses, onNext, onBack, snd, pro
   if (saved) rows.forEach((row, i) => { if (row.ask) guesses[i] = saved[i] ?? null; });
   const save = () => { if (!problem.twistDay) progress?.saveEstimates(problem.id, rows.map((row, i) => row.ask ? guesses[i] ?? null : null)); };
   const list = h('div', { class: 'pl-nlist' });
-  if (problem.requirements?.notes?.length) list.append(h('aside', { class: 'pl-number-assumptions' }, h('b', { text: 'Use these assumptions' }), h('ul', {}, problem.requirements.notes.map(text => h('li', { text })))));
+  const notes = problem.requirements?.notes || [], load = loadSummary(problem);
   const checks = [];
 
   const canonical = guesses;
@@ -94,11 +94,13 @@ export function renderNumbers(host, { problem, guesses, onNext, onBack, snd, pro
   }
   syncReveal();
   host.append(
-    h('div', { class: 'pl-kicker', text: 'Step 2 · Numbers' }),
-    h('h2', { class: 'pl-h2', text: 'Do the numbers first' }),
-    h('p', { class: 'pl-muted', text: 'A rough estimate is enough. Within 2 times of the worked answer counts as a good guess.' }),
-    h('p', { class: 'pl-muted', text: loadSummary(problem) }),
-    list,
+    h('div', { class: 'pl-sheet pl-sheet--numbers' },
+      h('div', { class: 'pl-sheet-say' },
+        h('h2', { class: 'pl-h2', text: 'Do the numbers first' }),
+        h('p', { class: 'pl-lead', text: 'A rough estimate is enough. Within 2 times of the worked answer counts as a good guess.' }),
+        notes.length ? h('aside', { class: 'pl-number-assumptions' }, h('b', { text: 'Use these assumptions' }), h('ul', {}, notes.map(text => h('li', { text })))) : '',
+        load ? h('details', { class: 'pl-brief-more' }, h('summary', { text: 'Traffic numbers for this problem' }), h('p', { class: 'pl-muted', text: load })) : ''),
+      h('div', { class: 'pl-sheet-ask' }, list)),
     h('div', { class: 'pl-panel-foot' },
       h('button', { class: 'pl-btn pl-btn--ghost', type: 'button', onClick: onBack }, 'Back'),
       reveal,
