@@ -883,7 +883,7 @@ export async function mountPlay(hostEl, ctx, opts = {}) {
   function updateCameraMap() {
     const rect = root.querySelector('.pl-camera-window'); if (!rect) return;
     const a = freeArea(), p = scene.screenToWorld(a.l, a.t), q = scene.screenToWorld(a.w-a.r, a.h-a.b);
-    for (const [key,value] of Object.entries({ x:p.x,y:p.y,width:q.x-p.x,height:q.y-p.y })) rect.setAttribute(key,value);
+    for (const [key,value] of Object.entries({ x:p.x,y:p.y,width:Math.max(0,q.x-p.x),height:Math.max(0,q.y-p.y) })) rect.setAttribute(key,value);
   }
   // The red badge on a part is a warning, not a Delete button: hovering it says what is wrong.
   const badgeTip = (e) => {
@@ -1952,7 +1952,8 @@ export async function mountPlay(hostEl, ctx, opts = {}) {
     onStart: () => startFromUi(), onPause: pause, onResume: resume, onSpeed: setSpeed,
     onReset: () => reset(),
   });
-  hud.el.querySelector('.pl-buildnote').addEventListener('click', () => { const rk = riskyIssues().find((i) => i.nodeId != null); if (rk && !S.issues?.some((i) => i.level === 'error')) select(rk.nodeId); if (S.issues?.length || riskyIssues().length) { paintIssues(); issuesBox.hidden = !issuesBox.hidden; } });
+  // the warning opens its part and the list; the chevron and the rough check only open their own text
+  hud.el.querySelector('.pl-buildnote').addEventListener('click', (e) => { if (e.target.closest('.pl-note-more, .pl-preview-limits')) return; const rk = riskyIssues().find((i) => i.nodeId != null); if (rk && !S.issues?.some((i) => i.level === 'error')) select(rk.nodeId); if (S.issues?.length || riskyIssues().length) { paintIssues(); issuesBox.hidden = !issuesBox.hidden; } });
   let reqCard = null;
   let trafficPanel = null;
   function syncInterviewRequirements() {

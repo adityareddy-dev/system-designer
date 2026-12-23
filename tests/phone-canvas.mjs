@@ -70,6 +70,8 @@ try {
   console.log('Phone Undo and Redo work by touch.');
   // the status beside Start day opens to stacked lines, each clear of the next
   await page.waitForSelector('.pl-note-more');
+  const covered = () => page.evaluate(() => [...document.querySelectorAll('.pl-issues, .pl-inspector')].filter(e => e.checkVisibility()).map(e => e.className));
+  const already = await covered();
   await page.evaluate(() => document.querySelector('.pl-note-more').click());
   await page.waitForSelector('.pl-buildnote--open');
   const lines = await page.evaluate(() => {
@@ -83,6 +85,10 @@ try {
     assert(line.right <= lines.bar.right, 'the rough check stays inside the bar');
     assert(!lines.chip.some(other => line.left < other.right && line.right > other.left && line.top < other.bottom && line.bottom > other.top), 'the opened lines never overlap');
   }
+  // opening the status or its rough check is not a tap on the warning, so no list or settings card covers the text
+  assert.deepEqual(await covered(), already, 'the chevron opens the status alone');
+  await page.evaluate(() => document.querySelector('.pl-buildnote--open .pl-preview-limits summary').click());
+  assert.deepEqual(await covered(), already, 'the rough check opens alone');
   console.log('The opened phone status keeps every line clear of the next.');
   console.log('Large phone diagrams keep readable headers on entry and resize in both themes. Live captions clear panels.');
 } finally { await browser.close(); await site.close(); }
