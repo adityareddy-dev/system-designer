@@ -62,8 +62,10 @@ export function createInspector(host, { catalog, getNode, getHome, getProblem, o
       label = `${(el.units.label || 'Units')[0].toUpperCase()}${(el.units.label || 'Units').slice(1)}s`;
       control = stepper(val, el.units.min ?? 1, el.units.max, set, label);
     } else if (knob === 'zones') {
-      if (el.managed) return h('div', { class: 'pl-knob' }, h('div', { class: 'pl-knob-top' }, h('span', { class: 'pl-knob-l', text: 'Zones' }), h('span', { class: 'pl-muted', text: 'Managed: spread over several zones for you' })));
-      control = segmented(def.options, val, (z) => { set(+z); if ((node.units ?? 1) < +z) onKnob(node.id, 'units', +z); }, 'Zones');
+      control = segmented(def.options, val, (z) => {
+        set(+z);
+        if (el.knobs.includes('units') && (node.units ?? 1) < +z) onKnob(node.id, 'units', +z);
+      }, 'Zones');
     } else if (knob === 'tier') {
       control = segmented(def.options, val, set, 'Size', (o) => `${o}`);
     } else if (knob === 'region') {
@@ -107,7 +109,9 @@ export function createInspector(host, { catalog, getNode, getHome, getProblem, o
     }
     const help = knob === 'mode'
       ? (el.params?.modes?.includes('round-robin') ? 'Round robin sends requests to each server in turn. Least requests chooses the server with the fewest requests in progress, useful when some requests take longer.' : 'Choose how this part routes requests. ' + (el.description || ''))
-      : def.help || '';
+      : knob === 'zones' && !el.knobs.includes('units')
+        ? (el.knobs.includes('replication') ? 'Choose at least two zones and enable replication for standby failover.' : 'Spread this service across availability zones.')
+        : def.help || '';
     const row = h('div', { class: 'pl-knob', 'data-knob': knob }, h('div', { class: 'pl-knob-top' }, h('span', { class: 'pl-knob-l', text: label })), control, h('div', { class: 'pl-knob-help', text: help }));
     row.querySelectorAll('button,input,select').forEach((n) => { n.disabled = !editable; });
     return row;
