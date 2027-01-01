@@ -107,6 +107,7 @@
 .pl-toolbar { height: 100%; display: flex; flex-direction: column; overflow: hidden; pointer-events: auto; transition: opacity var(--dur-2); }
 .pl-toolbar--off .pl-tb-body { opacity: 0.45; pointer-events: none; }
 .pl-tb-grab { display: none; }
+.pl-toolbar--off .pl-tb-grab:disabled { display: none; }
 .pl-tb-head { position: relative; padding: 10px 10px 6px; }
 .pl-tb-head .pl-input { padding-left: 36px; }
 .pl-tb-sicon { position: absolute; left: 22px; top: 21px; color: var(--text-3); pointer-events: none; }
