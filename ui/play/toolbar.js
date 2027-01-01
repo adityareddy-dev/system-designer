@@ -229,6 +229,7 @@ export function createToolbar(host, { catalog, palette = null, onArm, onPlace, o
     setSuggested(list, title = 'Start with these') { suggested = list && list.length ? list : null; suggestedTitle = title; render(); },
     setEnabled(on, reason = '') {
       enabled = on;
+      grab.disabled = !on;
       note.textContent = on ? '' : reason;
       root.classList.toggle('pl-toolbar--off', !on);
       root.classList.toggle('pl-toolbar--slim', !on);
@@ -245,7 +246,7 @@ export function createToolbar(host, { catalog, palette = null, onArm, onPlace, o
       });
     },
     armed: () => armed,
-    focusSearch() { root.classList.remove('pl-toolbar--folded'); root.classList.add('pl-toolbar--open'); search.focus(); search.select(); },
+    focusSearch() { if (!enabled) return; root.classList.remove('pl-toolbar--folded'); root.classList.add('pl-toolbar--open'); search.focus(); search.select(); },
     pulse(elementId) {
       // on a phone the drawer stays shut so the diagram stays visible; the Add button pulses instead
       const narrow = !!globalThis.matchMedia?.('(max-width: 899px)').matches;
